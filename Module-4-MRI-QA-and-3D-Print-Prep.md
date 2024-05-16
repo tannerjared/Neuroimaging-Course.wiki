@@ -16,10 +16,7 @@ The processed brains are in /blue/clp7934/share/Module4
 
 Again, you'll only need to copy those if your processing for Module3 failed and I already gave you credit for it.
 
-1. Watch this tutorial and follow along.
-
-[https://youtu.be/5svhiqgO6g0](https://youtu.be/5svhiqgO6g0)
-
+1. Watch this tutorial and follow along: [https://youtu.be/5svhiqgO6g0](https://youtu.be/5svhiqgO6g0)
 
 Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths).
 
@@ -37,9 +34,7 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/clp7934/share/fsqc.sif --s
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
 
-2. Then watch this video and follow along
-
-[https://youtu.be/c2z2FwUEWp0Links to an external site.](https://youtu.be/c2z2FwUEWp0)
+2. Then watch this video and follow along: [https://youtu.be/c2z2FwUEWp0](https://youtu.be/c2z2FwUEWp0)
 
 There isn't really a script or standard commands for this. You'll just need to follow along because it's more "visual" than command line.
 
@@ -55,8 +50,7 @@ If you use the script, it's in /blue/clp7934/share/Module4
 
 Please copy (not move) it from there into somewhere in your own directory. Then edit it to match your paths and files.
 
-[https://youtu.be/ROm5F_075acLinks to an external site.](https://youtu.be/ROm5F_075ac)
-
+[https://youtu.be/ROm5F_075ac](https://youtu.be/ROm5F_075ac)
 
 At the end of this you will have 1 or 2 .stl files that are 3D models of human brains. These could be imported into 3D modeling software, or, with some additional minor preparation, are ready for 3D printing.
 
