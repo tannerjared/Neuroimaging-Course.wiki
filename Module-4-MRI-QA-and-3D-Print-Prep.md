@@ -18,7 +18,7 @@ Again, you'll only need to copy those if your processing for Module3 failed and 
 
 1. Watch this tutorial and follow along.
 
-[https://youtu.be/5svhiqgO6g0Links to an external site.](https://youtu.be/5svhiqgO6g0)
+[https://youtu.be/5svhiqgO6g0](https://youtu.be/5svhiqgO6g0)
 
 
 Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths).
