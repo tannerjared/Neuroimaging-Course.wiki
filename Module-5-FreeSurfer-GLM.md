@@ -7,9 +7,9 @@ Walk-through video here (most of this is repeated in the Zoom link below, if you
 
 Commands of interest
 
-[https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2tableLinks to an external site.](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table)
+[https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table)
 
-[https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2tableLinks to an external site.](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table)
+[https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table)
 
 Reminder: You will need to set your FreeSurfer subjects directory: `export SUBJECTS_DIR=/path/to/directory`
 
