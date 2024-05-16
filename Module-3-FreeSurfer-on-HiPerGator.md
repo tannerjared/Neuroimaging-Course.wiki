@@ -4,7 +4,7 @@ The video will walk you through setting up and processing the sample data. If yo
 
 Also, this video requests 6 CPU cores. Some students ran out of memory requesting 6 cores and 24GB of RAM. You can request 2-4 cores and keep the amount of RAM (just change the recon-all command to mirror the number of cores: recon-all .... --openmp 4). Or, you can request more RAM. 36GB should be fine but at least one student ran out of RAM with that much, so maybe 48GB. The easiest fix is to cut the number of requested cores down.
 
-[NIfTI, BIDS, and FreeSurferLinks to an external site.](https://youtu.be/47VHTOjJkh0?si=LSEhA7LuqkvyFTt8)
+[NIfTI, BIDS, and FreeSurfer](https://youtu.be/47VHTOjJkh0?si=LSEhA7LuqkvyFTt8)
 
 NOTE: You can load older versions of FreeSurfer. We won't get into why you might but you can do it by specifying a particular version.
 
