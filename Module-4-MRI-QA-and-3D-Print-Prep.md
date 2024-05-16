@@ -138,3 +138,11 @@ apptainer run --env FREESURFER_HOME=/opt/freesurfer --env PATH=/opt/freesurfer/b
 
 apptainer run -B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in -B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/clp7934/share/3dprintprep.sif /in /out/sub-011S6367.stl
 ```
+# What you submit
+The goal will be to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.
+
+What you submit
+
+1. The fsqc-results.html and fsqc-results.csv files in the fsqc output directory you created.
+2. The two .jpg or .pdf reports from the CAT12 processing (this processing is run on the original T1 NIfTI images and not any FreeSurfer-processed ones). These should be in your CAT12 output directory you created within the report subdirectory.
+3. You only need to do the 3D printing preparation on one brain. If you ran a script, submit the .log file and/or a screenshot of the open .stl file (in Paraview on HiPerGator or, you can download the file and open in Preview on a Mac or 3D Viewer or similar on Windows).
