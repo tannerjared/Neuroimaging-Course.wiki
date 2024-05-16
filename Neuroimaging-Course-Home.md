@@ -1,0 +1,10 @@
+Welcome to the Neuroimaging Course Wiki. This will have instructions for each course module.
+
+### Module 3 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-3-FreeSurfer-on-HiPerGator
+
+### Module 4 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-4-MRI-QA-and-3D-Print-Prep
+
+### Module 5 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-5-FreeSurfer-GLM
