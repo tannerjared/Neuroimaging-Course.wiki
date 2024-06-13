@@ -25,9 +25,12 @@ cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/
 
 #Run the following to load the freesurfer and fsl modules module load freesurfer fsl
 #Run the following to convert the brain.mgz files to nifti format
-mri_convert /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/sub-011S6303/mri/brain.mgz /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/tmp/sub-011S6303_brain.nii.gz
 
-mri_convert /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/sub-011S6367/mri/brain.mgz /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/tmp/sub-011S6367_brain.nii.gz
+mri_convert /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/sub-011S6303/mri/brain.mgz \
+/blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/tmp/sub-011S6303_brain.nii.gz
+
+mri_convert /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/sub-011S6367/mri/brain.mgz \
+/blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/tmp/sub-011S6367_brain.nii.gz
 
 #Run the following to reorient the images to standard orientation
 
