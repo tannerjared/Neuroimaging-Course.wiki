@@ -13,7 +13,7 @@ All code and containers used are available in the Module8 directory on the class
 Here is the walk-through video:
 [https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM](https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM)
 
-You can download the commands from the Module8 directory.
+You can download the commands from the Module8 directory. They are also below. Remember to update paths and anything else that is different for where your data are.
 
 ```
 #Run the following to create a directory and subdirectories for the pyment analysis
