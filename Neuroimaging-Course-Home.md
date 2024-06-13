@@ -17,3 +17,8 @@ https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-7-CAT12-VBM
 
 ### Module 8 instructions
 https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-8-Brain-Age
+
+### Module 9 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-9-Resting-State-fMRI-with-CONN
+
+### Module 10 instructions
