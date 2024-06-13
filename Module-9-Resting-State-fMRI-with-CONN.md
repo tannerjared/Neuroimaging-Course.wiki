@@ -27,7 +27,7 @@ If you get stuck, I strongly recommend going through these tutorials. They are n
 If you are missing the HPC Slurm profile in CONN follow these instructions to add one:
 [https://youtu.be/JREsfLO3ukI](https://youtu.be/JREsfLO3ukI)
 
-When you add this, **check the box to make it the default profile**.
+When you add this, **check the box to make it the default profile**. Also, **make sure Check job status automatically is checked**.
 
 Here is what goes in the profile (also in the YouTube video description):
 
@@ -59,8 +59,6 @@ squeue --jobs=JOBID
 #SBATCH --account=clp7934
 
 #SBATCH --qos=clp7934-b
-
-**Make sure Check job status automatically is checked**
 ```
 
 
