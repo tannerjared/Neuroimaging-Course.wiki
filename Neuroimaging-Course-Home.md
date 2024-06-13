@@ -22,3 +22,4 @@ https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-8-Brain-Age
 https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-9-Resting-State-fMRI-with-CONN
 
 ### Module 10 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-10-Diffusion-Imaging
