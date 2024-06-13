@@ -59,8 +59,10 @@ squeue --jobs=JOBID
 #SBATCH --account=clp7934
 
 #SBATCH --qos=clp7934-b
-```
+
 **Make sure Check job status automatically is checked**
+```
+
 
 The videos below are from past years and can be referenced for more discussion but do not have to be viewed because much of the information is covered above.
 
