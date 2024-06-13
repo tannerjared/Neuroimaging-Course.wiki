@@ -30,7 +30,7 @@ For example, these lines needs to change to match your path (remember, don't lea
 -B /blue/clp7934/share/jjtanner/Module10:/in \
 -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
 ```
-Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should only take about 2 hours to finish though.
+Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should only take about 2 hours to finish though. Please change the email address and paths.
 ```
 #!/bin/bash
 #SBATCH --time=6:00:00
@@ -42,7 +42,7 @@ Here is the script for sub-005 (also in the code directory). This will use the G
 #SBATCH --account=clp7934
 #SBATCH --qos=clp7934
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=jjtanner@ufl.edu
+#SBATCH --mail-user=[gatorlink]@ufl.edu
 #SBATCH --partition=gpu
 #SBATCH --gpus=a100:1
 
