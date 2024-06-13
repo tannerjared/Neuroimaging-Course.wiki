@@ -41,9 +41,11 @@ fslreorient2std sub-011S6303_brain.nii.gz sub-011S6303_brain2std
 fslreorient2std sub-011S6367_brain.nii.gz sub-011S6367_brain2std
 
 #Run the following to align the images with the MNI template using a 6 degrees of freedom transformation
-flirt -in sub-011S6303_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz -out /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in/sub-011S6303_brain2mni -dof 6
+flirt -in sub-011S6303_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
+-out /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in/sub-011S6303_brain2mni -dof 6
 
-flirt -in sub-011S6367_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz -out /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in/sub-011S6367_brain2mni -dof 6
+flirt -in sub-011S6367_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
+-out /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in/sub-011S6367_brain2mni -dof 6
 
 cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment
 
