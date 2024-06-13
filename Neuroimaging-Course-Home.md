@@ -10,4 +10,7 @@ https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-4-MRI-QA-and-3D-P
 https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-5-FreeSurfer-GLM
 
 ### Module 6 instructions
-https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-6:-FSL-ANAT
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-6-FSL-ANAT
+
+### Module 7 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-7-CAT12-VBM
