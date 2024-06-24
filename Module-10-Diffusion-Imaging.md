@@ -50,7 +50,7 @@ pwd; hostname; date
 
 module load cuda gcc/5.2.0
 
-apptainer run --cleanenv --writable-tmpfs --containall --nv \
+apptainer run --cleanenv --containall --nv \
     -B /blue/clp7934/share/jjtanner/Module10:/in \
     -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
     -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
