@@ -14,29 +14,38 @@ Also, this video requests 6 CPU cores. Some students ran out of memory requestin
 
 NOTE: You can load older versions of FreeSurfer. We won't get into why you might but you can do it by specifying a particular version.
 
-The example script you copy (please don't move or delete it!) is in the Module3 directory on the class share.
+The example script you copy (please don't move or delete it!) is in the Module3 directory on the class share. I've also included the contents below.
 
 # Process 2 T1 images with FreeSurfer
 
 **Use the ADNI_T1_dicom directory in the Module3 directory.**
 
-1. Format the T1 files into a simple BIDS format. In the video I end up with directories called sub-011S6303 and sub-011S6367 when making a simple BIDs organization. Make sure the IDs match what data you use. Also, feel free to simplify the ID if you want to. For example, sub-011S6303 could instead be sub-6303.
-2. Process a set of 2 brains using FreeSurfer.
+1. I recommend making a Module3 directory inside yours with a command like this: `mkdir /blue/clp7934/share/jjtanner/Module3/`
+2. Copy the ADNI_T1w.zip file to your personal directory. The command would look like this: `cp /blue/clp7934/share/clp7934/Module3/ADNI_T1w.zip /blue/clp7934/share/jjtanner/Module3/`
+3. Convert DICOM files to NIfTI as shown in the video.
+4. Format the T1 files into a simple BIDS format. In the video I end up with directories called sub-011S6303 and sub-011S6367 when making a simple BIDs organization. Make sure the IDs match what data you use. Also, feel free to simplify the ID if you want to. For example, sub-011S6303 could instead be sub-6303.
+5. Process 2 brains using FreeSurfer.
 
 # Sample script to process
 
 Be aware that **you will need to update this script** to work for you. This is requesting fewer cores (CPUs) than in the walk-through video.
-1. Put your email address in the appropriate line.
-2. Update the sub_dir variable to match where your data are
-3. Change this line to fit where your data are: `cd /blue/clp7934/share/jjtanner`
-4. Update the `recon-all -s sub-6303 -i` command to input the data to where yours are. Also make sure the output subject following the `-s` flag matches which subject you are processing.
-
-## Script notes
-
 1. Copy out the script commands and then paste in Visual Studio Code (strongly recommended to use).
 2. Save it with a name like recon-all_sub-6303.sh
-3. If using a Windows computer, when you upload it to HiPerGator, you will likely need to run this in the Terminal: `dos2unix recon-all_sub-6303.sh`
-4. 
+
+## Within the script
+
+3. Put your email address in the appropriate line.
+4. Update the sub_dir variable to match where your data are
+5. Change this line to fit where your data are: `cd /blue/clp7934/share/jjtanner`
+6. Update the `recon-all -s sub-6303 -i` command to input the data to where yours are. Also make sure the output subject following the `-s` flag matches which subject you are processing.
+
+## Second script and other notes
+
+1. Make a copy of the script, calling it with the ID of the other subject. Update all references to the subject in it to match the new one.
+2. If using a Windows computer, when you upload it to HiPerGator, you will likely need to run this in the Terminal: `dos2unix recon-all_sub-6303.sh`
+3. Assuming both scripts are in your Module3 directory, you could submit the scripts like this `sbatch /blue/clp7934/share/jjtanner/Module3/recon-all_sub-6303.sh ; sbatch /blue/clp7934/share/jjtanner/Module3/recon-all_sub-6367.sh`
+
+### Sample Script
 
 ```
 #!/bin/bash
