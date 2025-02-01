@@ -26,7 +26,7 @@ The example script you copy (please don't move or delete it!) is in the Module3 
 4. Format the T1 files into a simple BIDS format. In the video I end up with directories called sub-011S6303 and sub-011S6367 when making a simple BIDs organization. Make sure the IDs match what data you use. Also, feel free to simplify the ID if you want to. For example, sub-011S6303 could instead be sub-6303.
 5. Process 2 brains using FreeSurfer.
 
-# Sample script to process
+# Script to process with notes
 
 Be aware that **you will need to update this script** to work for you. This is requesting fewer cores (CPUs) than in the walk-through video.
 1. Copy out the script commands and then paste in Visual Studio Code (strongly recommended to use).
