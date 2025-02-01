@@ -20,16 +20,23 @@ The example script you copy (please don't move or delete it!) is in the Module3 
 
 **Use the ADNI_T1_dicom directory in the Module3 directory.**
 
-1. Format the T1 files into a simple BIDS format.
+1. Format the T1 files into a simple BIDS format. In the video I end up with directories called sub-011S6303 and sub-011S6367 when making a simple BIDs organization. Make sure the IDs match what data you use. Also, feel free to simplify the ID if you want to. For example, sub-011S6303 could instead be sub-6303.
 2. Process a set of 2 brains using FreeSurfer.
 
-# Sample script to process (this is requesting fewer cores [CPUs])
+# Sample script to process
 
-Be aware that **you will need to update this script** to work for you.
+Be aware that **you will need to update this script** to work for you. This is requesting fewer cores (CPUs) than in the walk-through video.
 1. Put your email address in the appropriate line.
 2. Update the sub_dir variable to match where your data are
 3. Change this line to fit where your data are: `cd /blue/clp7934/share/jjtanner`
-4. Update the `recon-all -s sub-6303 -i` command to input the data to where yours are.
+4. Update the `recon-all -s sub-6303 -i` command to input the data to where yours are. Also make sure the output subject following the `-s` flag matches which subject you are processing.
+
+## Script notes
+
+1. Copy out the script commands and then paste in Visual Studio Code (strongly recommended to use).
+2. Save it with a name like recon-all_sub-6303.sh
+3. If using a Windows computer, when you upload it to HiPerGator, you will likely need to run this in the Terminal: `dos2unix recon-all_sub-6303.sh`
+4. 
 
 ```
 #!/bin/bash
@@ -37,7 +44,7 @@ Be aware that **you will need to update this script** to work for you.
 #SBATCH --mail-type=END,FAIL          # Mail events (NONE, BEGIN, END, FAIL, ALL)
 #SBATCH --mail-user=user@email.domain     # Where to send mail	
 #SBATCH --ntasks=1                    # Run on a single CPU
-#SBATCH --cpus-per-task=4            # Use 6 cores on node
+#SBATCH --cpus-per-task=4            # Use 4 cores on node
 #SBATCH --mem=24gb                     # Job memory request
 #SBATCH --time=12:00:00               # Time limit hrs:min:sec
 #SBATCH --account=clp7934            # Allocation name (req'd if you have more than 1)
@@ -73,6 +80,6 @@ date
 1. screenshot of your BIDS directory.
 2. The recon-all.log files for the brains
 
-Please verify that the jobs completed. The end of the log file should have something like this: recon-all -s sub-011S6303 finished without error
+Please verify that the jobs completed. The end of the log file should have something like this: `recon-all -s sub-6303 finished without error`
 
 If you don't see that, the job did not complete appropriately, even if you did not receive an error message. I recommend deleting all files created by the script (the .nii or .nii.gz input files and the output directory for the subject) and trying again. You might need to give the script more RAM (try 36 GB if using 4 or 6 CPUs) or time.
