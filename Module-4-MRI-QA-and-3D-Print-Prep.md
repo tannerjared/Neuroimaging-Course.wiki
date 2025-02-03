@@ -103,7 +103,7 @@ apptainer run \
 --output_dir /out \
 --shape
 
-cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint
+cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint
 
 apptainer run \
 -B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in \
