@@ -26,7 +26,7 @@ Important: If you receive an error like this when trying to run the fsqc.sif con
 [WARNING: warnings.py:  109]: /app/fsqc/fsqc/fsqcMain.py:1203: UserWarning: Could not find /in/sub-011S6303/surf/lh.pial for subject sub-011S6303
   warnings.warn(
 ```
-In that case, rename the 4 files. In my case (update paths as needed), it was like this
+In that case, rename the 4 files. In my case (update paths as needed), it was like this:
 ```
 cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011S6303/surf/
 mv lh.pial.T1 lh.pial
@@ -35,6 +35,8 @@ cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011
 mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
 ```
+
+Then you are ready to run these in an interactive session or in HiPerGator Desktop. Do not run this on the login terminal.
 
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where you saved the ):
