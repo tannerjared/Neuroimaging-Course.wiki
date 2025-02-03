@@ -81,13 +81,13 @@ Here is the script's contents with commands used in the video. If you put these 
 #SBATCH --mail-user=jjtanner@ufl.edu # Where to send mail 
 #SBATCH --ntasks=1 # Run on a single CPU
 #SBATCH --mem=4gb # Job memory request
-#SBATCH --time=00:20:00 # Time limit hrs:min:sec
+#SBATCH --time=00:40:00 # Time limit hrs:min:sec
 #SBATCH --account=clp7934
 #SBATCH --qos=clp7934
 #SBATCH --output=3dprintprep_%j.log # Standard output and error log
 pwd; hostname; date
 
-cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer
+cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
 
 module load freesurfer/7.1.1
 
@@ -99,7 +99,7 @@ apptainer run \
 -B $FREESURFER_HOME:/opt/freesurfer \
 /blue/clp7934/share/clp7934/neurotools/fsqc.sif \
 --subjects_dir /in \
---subjects sub-011S6367 \
+--subjects sub-011S6367 sub-011S6303 \
 --output_dir /out \
 --shape
 
@@ -111,6 +111,13 @@ apptainer run \
 /blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
 /in \
 /out/sub-011S6367.stl
+
+apptainer run \
+-B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6303/surfaces/:/in \
+-B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint:/out \
+/blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
+/in \
+/out/sub-011S6303.stl
 
 date
 ```
