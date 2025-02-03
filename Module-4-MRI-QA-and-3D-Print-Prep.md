@@ -12,13 +12,29 @@ What we will do for quality assessment is use two semi-automated tools to provid
 
 Doing the first tutorial requires you to have completed the two recon-all commands. Some students had issues with running out of memory. Rather than keeping trying over and over, I've made the two processed brains available to students who need these. Copy (don't move) the two sub- directories into your directory (probably best in your ADNI_bids [or whatever you called it]/derivatives/freesurfer directory).
 
-The processed brains are in /blue/clp7934/share/clp7934/Module4
+The processed brains are in `/blue/clp7934/share/clp7934/Module4`
 
 Again, only copy those if your processing for Module 3 failed and I already gave you credit for it.
 
 1. Watch this tutorial and follow along: [https://youtu.be/5svhiqgO6g0](https://youtu.be/5svhiqgO6g0)
 
 Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths). Again, **remember that where files are in the video might not match where they are this year! Update paths to match where your data are**.
+
+Important: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
+
+```
+[WARNING: warnings.py:  109]: /app/fsqc/fsqc/fsqcMain.py:1203: UserWarning: Could not find /in/sub-011S6303/surf/lh.pial for subject sub-011S6303
+  warnings.warn(
+```
+In that case, rename the 4 files. In my case (update paths as needed), it was like this
+```
+cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011S6303/surf/
+mv lh.pial.T1 lh.pial
+mv rh.pial.T1 rh.pial
+cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011S6367/surf/
+mv lh.pial.T1 lh.pial
+mv rh.pial.T1 rh.pial
+```
 
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where you saved the ):
@@ -46,7 +62,7 @@ This is more for fun, but will give you additional experience with containers an
 
 Watch this video and follow along. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience.
 
-If you use the script, it's in /blue/clp7934/share/clp7934/Module4
+If you use the script, it's in `/blue/clp7934/share/clp7934/Module4`
 
 Please copy (not move) it from there into somewhere in your own directory. Then edit it to match your paths and files. Make sure to change the email address in it too!
 
