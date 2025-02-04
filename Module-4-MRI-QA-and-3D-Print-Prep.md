@@ -106,15 +106,15 @@ apptainer run \
 cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint
 
 apptainer run \
--B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in \
--B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint:/out \
+-B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in \
+-B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
 /blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
 /in \
 /out/sub-011S6367.stl
 
 apptainer run \
--B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6303/surfaces/:/in \
--B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint:/out \
+-B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6303/surfaces/:/in \
+-B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
 /blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
 /in \
 /out/sub-011S6303.stl
