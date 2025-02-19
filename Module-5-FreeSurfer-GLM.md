@@ -24,13 +24,17 @@ Link to the tutorial that I follow in the above video: https://surfer.nmr.mgh.ha
 
 Here are the commands I use in the video (with some modifications)
 
-### Steps to run through the FreeSurfer GLM tutorial in a HiPerGator Desktop session
+### Steps to run through the FreeSurfer GLM tutorial in a HiPerGator Desktop session.
 
-`cd /blue/clp7934/share/Module5` #Go into the Module 5 directory
+**Some of the paths may be different from year to year. Make sure the paths match where the data are this year and where your directory is.**
 
-`cp tutorial_data.tar.gz ../{your gatorlink}/` #Copy tutorial_data.tar.gz from Module5 into your personal directory
+I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least a few hours of time.
 
-`cd ../{your gatorlink}` #Go into your directory
+`cd /blue/clp7934/share/clp7934/Module5` #Go into the Module 5 directory
+
+`cp tutorial_data.tar.gz /blue/clp7934/share/{your gatorlink id}` #Copy tutorial_data.tar.gz from Module5 into your personal directory
+
+`cd /blue/clp7934/share/{your gatorlink id}` #Go into your directory
 
 `tar -xzvf tutorial_data.tar.gz && rm tutorial_data.tar.gz` #extract the tutorial data and then remove the .tar.gz file. This will take a while to complete
 
@@ -49,7 +53,7 @@ Here are the commands I use in the video (with some modifications)
 `cd glm && ls` #go in the GLM directory and display contents. The && runs the ls command if the previous command successfully completed.
 
 ### Preprocessing for the analysis has already been done.
-You do not need to run what's in the next block of code
+**You do not need to run what's in the next block of code**
 ```
 mris_preproc --fsgd gender_age.fsgd \
 --target fsaverage \
