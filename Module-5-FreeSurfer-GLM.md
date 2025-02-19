@@ -34,7 +34,7 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 
 `cp tutorial_data.tar.gz /blue/clp7934/share/{your gatorlink id}` #Copy tutorial_data.tar.gz from Module5 into your personal directory
 
-`cd /blue/clp7934/share/{your gatorlink id}` #Go into your directory
+`cd /blue/clp7934/share/{your gatorlink id}` #Go into your directory. Make sure you change the {your gatorlink id} to your id.
 
 `tar -xzvf tutorial_data.tar.gz && rm tutorial_data.tar.gz` #extract the tutorial data and then remove the .tar.gz file. This will take a while to complete
 
