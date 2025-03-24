@@ -56,7 +56,7 @@ apptainer run --cleanenv \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/images:/out \
 /blue/clp7934/share/Module8/crop_pyment_prep.sif /in /out
 
-cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/
+cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment
 
 #Run the following command to create a csv file with the labels for the images
 
