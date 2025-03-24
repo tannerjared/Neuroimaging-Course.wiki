@@ -23,7 +23,7 @@ mkdir -p /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/{tmp,in,image
 
 cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/
 
-#Run the following to load the freesurfer and fsl modules module load freesurfer fsl
+#**Run the following to load the freesurfer and fsl modules module load freesurfer fsl**
 #Run the following to convert the brain.mgz files to nifti format
 
 mri_convert /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/sub-011S6303/mri/brain.mgz \
@@ -49,7 +49,7 @@ flirt -in sub-011S6367_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm
 
 cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment
 
-#Run the following to crop the images
+#Run the following to crop the images. Make sure the paths to the data and container match.
 
 apptainer run --cleanenv \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in:/in \
