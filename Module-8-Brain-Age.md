@@ -66,11 +66,9 @@ sub-011S6303_brain2mni_crop,75
 sub-011S6367_brain2mni_crop,70
 EOF
 
-#Make sure you have correct weights available
-```
+#Make sure you have correct weights available. These don't always download correctly. Ideally the weights for the model would be included in the container. That's a fix to be implemented later.
 rm ~/.pyment/models/regression_sfcn_brain_age_weights.hdf5
 cp /blue/clp7934/share/clp7934/Module8/regression_sfcn_brain_age_weights.hdf5 ~/.pyment/models/ #make sure you have the trailing / on that
-```
 
 #Run the following to predict the brain age of the images
 
