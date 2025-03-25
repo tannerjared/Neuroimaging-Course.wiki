@@ -66,12 +66,18 @@ sub-011S6303_brain2mni_crop,75
 sub-011S6367_brain2mni_crop,70
 EOF
 
+#Make sure you have correct weights available
+```
+rm ~/.pyment/models/regression_sfcn_brain_age_weights.hdf5
+cp /blue/clp7934/share/clp7934/Module8/regression_sfcn_brain_age_weights.hdf5 ~/.pyment/models/ #make sure you have the trailing / on that
+```
+
 #Run the following to predict the brain age of the images
 
 apptainer run --cleanenv \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment:/images \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/predictions:/predictions \
-/blue/clp7934/share/Module8/pyment.sif
+/blue/clp7934/share/clp7934/Module8/pyment.sif
 ```
 Please make sure you update all paths and names as needed. Those commands work for my directories on HiPerGator but will not work for you without you editing them first. Most of the changes should be minor (my Gatorlink to yours). If you have your FreeSurfer-processed files named differently than what I have mine named and/or in a different relative location, update paths to match. I don't recommend changing output file names or locations (other than making sure to change my gatorlink to yours), for simplicity. You might have to make more changes to paths and file names on in the mri_convert commands (see the commands.txt file).
 
