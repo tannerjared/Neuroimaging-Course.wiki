@@ -54,7 +54,7 @@ cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment
 apptainer run --cleanenv \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/in:/in \
 --bind /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment/images:/out \
-/blue/clp7934/share/Module8/crop_pyment_prep.sif /in /out
+/blue/clp7934/share/clp7934/Module8/crop_pyment_prep.sif /in /out
 
 cd /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/pyment
 
