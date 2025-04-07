@@ -65,7 +65,7 @@ apptainer run --cleanenv --containall --nv \
 
 date
 ```
-You do not need to change anything in the apptainer command if you change the other lines I mentioned previously. This has been tested multiple times and should complete successfully. If there are any errors, it's mostly likely because of a typo you made somewhere or you have an incomplete copy of the data (or a fellow student changed the source files). It's also possible the script will fail with an out of memory error. If this happens, delete the created files and start over. If it's still happening, send me both your scripts and I'll give you credit for the assignment.
+You should not need to change anything in the apptainer command if you change the other lines I mentioned previously. This has been tested multiple times and should complete successfully. If there are any errors, it's mostly likely because of a typo you made somewhere or you have an incomplete copy of the data (or a fellow student changed the source files). It's also possible the script will fail with an out of memory error. If this happens, delete the created files and start over. If it's still happening, send me both your scripts and I'll give you credit for the assignment.
 
 4. After editing this file, save the changes. Then make a copy of that script in the same directory and name it sub-004_ses-04_qsiprep.sh.
 5. Edit the new sub-004_ses-04_qsiprep.sh file to run on sub-004. If you previously edited the script before copying it, you will only need to change anywhere in the script it says 005 to 004 (a total of 3 instances -- two in the #SBATCH section and one in the apptainer command after the -sub flag).
