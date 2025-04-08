@@ -30,15 +30,15 @@ For example, these lines needs to change to match your path (remember, don't lea
 -B /blue/clp7934/share/jjtanner/Module10:/in \
 -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
 ```
-Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should only take about 2 hours to finish though. Please change the email address and paths.
+Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should take about 2-3 hours to finish. Please change the email address and paths.
 ```
 #!/bin/bash
 #SBATCH --time=6:00:00
 #SBATCH --job-name=Module10-005_qsiprep
 #SBATCH --output=Module10-005_qsiprep_%j.log
-#SBATCH --mem=48GB
+#SBATCH --mem=64GB
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=12
+#SBATCH --cpus-per-task=10
 #SBATCH --account=clp7934
 #SBATCH --qos=clp7934
 #SBATCH --mail-type=END,FAIL
@@ -57,7 +57,8 @@ apptainer run --cleanenv --containall --nv \
     /blue/clp7934/share/neurotools/qsiprep-v20.0.sif /in /out participant \
     --participant_label sub-005 \
     --skip_bids_validation \
-    --nthreads 12 \
+    --nthreads 10 \
+    --omp-nthreads 5 \
     --fs-license-file /opt/freesurfer/license.txt \
     --output_resolution 2 \
     --eddy-config /out/eddy_params.json \
@@ -73,7 +74,7 @@ You should not need to change anything in the apptainer command if you change th
 ```
 sbatch sub-004_ses-04_qsiprep.sh ; sbatch sub-005_ses-04_qsiprep.sh
 ```
-Each script will require about 2 hours to run. It could be longer.
+Each script will require about 2-3 hours to run. It could be longer.
 
 ## What you submit
 **You will submit the images files called sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg and sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg**. These can be found in the processed directories (again, your path will be slightly different because it will have your GatorlinkID in it): /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-004/figures and /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-005/figures
