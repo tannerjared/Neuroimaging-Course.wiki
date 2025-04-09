@@ -78,3 +78,46 @@ Each script will require about 2-3 hours to run. It could be longer.
 
 ## What you submit
 **You will submit the images files called sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg and sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg**. These can be found in the processed directories (again, your path will be slightly different because it will have your GatorlinkID in it): /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-004/figures and /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-005/figures
+
+## Alternative Processing
+
+```
+#!/bin/bash
+#SBATCH --time=6:00:00
+#SBATCH --job-name=Module10-005_qsiprep
+#SBATCH --output=Module10-005_qsiprep_%j.log
+#SBATCH --mem=64GB
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --account=clp7934
+#SBATCH --qos=clp7934
+#SBATCH --mail-type=ALL
+#SBATCH --mail-user=jjtanner@ufl.edu
+#SBATCH --partition=gpu
+#SBATCH --gpus=a100:1
+
+pwd; hostname; date
+
+module load cuda gcc/5.2.0
+
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+
+APPTAINER_TMPDIR=/blue/clp7934/share/jjtanner/Module10/derivatives/tmp #Update this to your tmp directory
+
+apptainer run --cleanenv --nv \
+    -B /blue/clp7934/share/jjtanner/Module10:/in \
+    -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
+    -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
+    /blue/clp7934/share/neurotools/qsiprep-1.0.1.sif /in /out participant \
+    --skip-bids-validation \
+    --participant-label sub-005 \
+    --nthreads 10 \
+    --omp-nthreads 5 \
+    --fs-license-file /opt/freesurfer/license.txt \
+    --output-resolution 2 \
+    --eddy-config /out/eddy_params.json \
+    -w /out/tmp/ -v -v
+
+date
+```
+That should take 1 - 2 hours to complete.
