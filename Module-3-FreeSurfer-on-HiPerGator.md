@@ -61,9 +61,14 @@ We will convert the DICOMs and output them into a new folder called nifti_output
 ```mkdir nifti_output```
 
 ### Run conversion
+
+Notes about the flags for options.
+```
 -z y: Compresses the output (creates .nii.gz)
 -o: Output directory
 -f: Filename format (%p=protocol, %i=ID)
+```
+Command to run.
 ```dcm2niix -z y -o nifti_output -f "%p_%i" ADNI_T1w```
 
 Check your nifti_output folder (ls nifti_output). You should see .nii.gz files corresponding to the subjects.
