@@ -72,7 +72,7 @@ Check your nifti_output folder (ls nifti_output). You should see .nii.gz files c
 BIDS (Brain Imaging Data Structure) is the standard for organizing data. We will create a simplified version: Subject -> Session -> Type -> File.
 
 Goal Structure:
-
+```
 Module3/
 └── ADNI_bids/
     ├── sub-6303/
@@ -83,6 +83,8 @@ Module3/
         └── ses-01/
             └── anat/
                 └── sub-6367_ses-01_T1w.nii.gz
+```
+
 Steps to Organize:
 
 Run these commands to move your converted files into the correct structure.
