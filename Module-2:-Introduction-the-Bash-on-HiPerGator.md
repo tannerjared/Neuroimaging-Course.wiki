@@ -100,7 +100,7 @@ pwd
 ls
 ```
 
-If you do not see your folder or cannot enter it, stop and contact course staff.
+If you do not see your folder or cannot enter it, stop and contact the course instructor.
 
 ### Go to the `bash101` folder
 If the tutorial has already created it, you can enter it:
