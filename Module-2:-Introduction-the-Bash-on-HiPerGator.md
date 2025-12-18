@@ -1,6 +1,6 @@
 # Using the `bash101` Tutorial in JupyterLab (Open OnDemand)
 
-This handout explains exactly how to open and use the `bash101` tutorial Markdown file in **JupyterLab**, and how to create the required symlink so you can access the course share storage.
+This explains exactly how to open and use the `bash101` tutorial Markdown file in **JupyterLab**, and how to create the required symlink so you can access the course share storage.
 
 ---
 
