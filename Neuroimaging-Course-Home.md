@@ -1,5 +1,8 @@
 Welcome to the Neuroimaging Applications and Analyses with Lab Course. Below are tutorials and instructions for most course modules.
 
+### Module 2 instructions
+https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-2:-Introduction-the-Bash-on-HiPerGator
+
 ### Module 3 instructions
 https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-3-FreeSurfer-on-HiPerGator
 
