@@ -105,7 +105,7 @@ man ls
 - Use arrow keys / Page Up / Page Down to scroll.
 - Press `q` to quit.
 
-It's also a good idea to perform a web search or use an AI tool to explain what a command does or will/might do before running it. **When in doubt, check before running something!**
+We will go over these help options later in the tutorial. It's always best to understand what a command will or should do before trying to run it. It's also a good idea to perform a web search or use an AI tool to explain what a command does or will/might do before running it. **When in doubt, check before running something!**
 
 ---
 
