@@ -11,37 +11,48 @@
 - **Do not type the leading `$`** if you see it in examples; it represents the prompt.
 - After most sections, there is a **checkpoint**. If you can do it, you’re on track.
 
-Time estimates are approximate. If you are brand new, I recommend taking more time. Don't rush through the commands. **Take time to understand what they are doing.**
+Time estimates are approximate. If you are brand new, take your time. Don’t rush through commands. **Understand what each command does before you move on.**
 
 ---
 
 ## 0) Setup: choose your terminal (3–8 minutes)
 
-You can do this tutorial on any of the following:
+For this course, you will typically run commands on **UF’s Open OnDemand (OOD)** site using its built-in terminal. This avoids local installation and keeps everyone in the same environment.
 
-1) **macOS Terminal**  
-   Open **Terminal** (Applications → Utilities → Terminal).
+Choose the option that applies to you:
 
-2) **Windows (MobaXterm Free Edition)**  
-   Download the Free Edition of MobaXterm: https://mobaxterm.mobatek.net/download.html. Open MobaXterm. If you have HiPerGator access you could instead use your course server/HPC option below.
+1) **UF Open OnDemand (recommended for this class)**  
+   Go to the course HPC environment (e.g., `ood.rc.ufl.edu`) and open the **Terminal** inside your session.  
+   - This is the **default** workflow for nearly everyone in this class.
+   - You will be running commands on a UF server, not your personal computer.
 
-3) **University server/HPC terminal (web portal)**  
-   Use the provided web terminal (via Open OnDemand). If you are on an HPC, **do your practice in your personal directory within the class directory**.
+2) **macOS Terminal (local terminal)**  
+   Open **Terminal** (Applications → Utilities → Terminal).  
+   - This is fine for practicing basic commands locally.
+   - For real course datasets and pipelines, you will still use OOD/HPC.
 
-**What you should see:** a window with a cursor where you can type commands.
+3) **Windows: MobaXterm (local Bash + SSH client)**  
+   Use **MobaXterm (Free Edition)**. It provides:  
+   - A **local terminal** that supports many Unix-like commands  
+   - An **SSH client** to connect to UF systems (if/when you need it)  
+   For this class, you will usually still work in **OOD**, but MobaXterm is a reasonable local option if you want one.
+
+**What you should see:** a terminal window with a cursor where you can type.
 
 ---
 
 ## 1) Absolute essentials: what you are looking at (3 minutes)
+ Absolute essentials: what you are looking at (3 minutes)
 
 ### Prompt
 A prompt might look like:
 ```text
 student@machine:~$
 ```
+
 - `student` is your username.
 - `machine` is the computer/server name.
-- `~` means “your home directory”.
+- `~` means “your home directory.”
 - `$` indicates you are a normal user (not an administrator).
 
 ### Command format
@@ -49,86 +60,100 @@ A typical command looks like:
 ```text
 command  options  arguments
 ```
+
 Example:
-```ls -lah data
 ```
+ls -lah data
+```
+
 - `ls` is the command.
 - `-lah` are options (also called flags).
-- `data` is an argument (a folder or file name).
+- `data` is an argument (a folder name).
 
 ---
 
 ## 2) Safety rules that prevent expensive mistakes (5 minutes)
 
-### Rule 1: “There is no undo”
+### Rule 1: There is no undo
 Many terminal actions (especially deletion) do **not** go to a recycle bin.
 
 ### Rule 2: Spaces split words
 `my file.txt` is treated as two separate words. To include a space:
+
 - Quote it: `"my file.txt"`
 - Or escape the space: `my\ file.txt`
 
-A best practice is to not include spaces.
+Best practice: **avoid spaces** in filenames for research computing.
 
-### Rule 3: Read before you press Enter
-If you are not sure what a command does, stop and check its help first like this ('command' isn't a real Bash command/program -- that's just an example):
-```command --help
-```
+### Rule 3: Get help *before* running unknown commands
+If you are not sure what a command does, check help first. (In this tutorial, `command` is just a placeholder name.)
 
 ```
---help
+command --help
 ```
-might not exist for every tool/command. You can try other options. Sometimes just typing a command without anything after it will bring up the help automatically. You could instead refer to the manual (shortened to man).
+
+Notes:
+- `--help` exists for many commands, but not all.
+- Sometimes typing the command with no arguments prints help.
+
+If `--help` is not available, use the manual system:
 
 ```
 man ls
 ```
 
-You can use arrow keys to scroll up and down the Terminal. When you get to the end of the manual, you should see (END). Press 'q' to quit or exit the manual.
+- Use arrow keys / Page Up / Page Down to scroll.
+- Press `q` to quit.
 
 ---
 
 ## 3) Where am I? What is here? (8–10 minutes)
 
 ### `pwd` — print working directory
-```pwd
+```
+pwd
 ```
 **What it does:** prints the full path of your current directory.
 
 ---
 
 ### `ls` — list directory contents
-```ls
+```
+ls
 ```
 **What it does:** lists files and folders in the current directory.
 
-Common options (you will use these a lot):
+Common options (you will use these constantly):
 
-```ls -l
 ```
-- `-l` (long): shows extra details (permissions, owner, size, date).
+ls -l
+```
+- `-l` (“long”): shows details (permissions, owner, size, date).
 
-```ls -a
 ```
-- `-a` (all): includes “hidden” items (names starting with `.`).
+ls -a
+```
+- `-a` (“all”): includes hidden items (names starting with `.`).
 
 ```
 ls -h
 ```
-- `-h` (human-readable): makes sizes easier to read (e.g., `1K`, `2M`, `3G`).  
-  **Note:** `-h` matters most when combined with `-l`.
+- `-h` (“human-readable”): prints file sizes in readable units (K, M, G).  
+  **Note:** `-h` matters most with `-l`.
 
 A very common combination:
-```ls -lah
 ```
-- `-l` long format
-- `-a` all (include hidden)
-- `-h` human-readable sizes
+ls -lah
+```
+- `-l` long format  
+- `-a` include hidden  
+- `-h` readable sizes
 
 ---
 
 ### `whoami` — show your username
-```whoami
+```
+whoami
 ```
 **What it does:** prints the account name you are logged in as.
 
@@ -136,11 +161,12 @@ A very common combination:
 
 ### Checkpoint (1 minute)
 Run:
-```pwd
+```
+pwd
 ls -lah
 whoami
 ```
-You should be able to say, in plain English, what each output line means.
+You should be able to explain what each command output means.
 
 ---
 
@@ -155,7 +181,7 @@ cd
 ```
 cd ~
 ```
-**What it does:** also moves you to your home directory (`~` is a shortcut for home).
+**What it does:** also moves you to your home directory (`~` is a shortcut).
 
 ```
 cd /
@@ -166,7 +192,7 @@ cd /
 
 ### Absolute vs relative paths
 - **Absolute path:** starts with `/` (example: `/home/student/data`)
-- **Relative path:** does *not* start with `/` (example: `data`), and is interpreted from where you are now.
+- **Relative path:** does *not* start with `/` (example: `data`) and is interpreted from where you are now.
 
 ---
 
@@ -182,7 +208,7 @@ pwd
 cd ..
 pwd
 ```
-**What it does:** `cd ..` moves you up one level in the directory tree.
+**What it does:** `cd ..` moves you up one level.
 
 ---
 
@@ -222,7 +248,7 @@ pwd
 - `mkdir NAME` creates a new directory.
 - `-p` means “parents”: create any missing parent directories, and do not error if it already exists.
 
-Now create common neuroimaging-style subfolders:
+Create common neuroimaging-style subfolders:
 ```
 mkdir -p data scripts results
 ls -lah
@@ -243,7 +269,7 @@ echo "hello"
 ### Redirection: `>` and `>>`
 Redirection sends text into a file.
 
-Create a small CSV (comma-separated values) file:
+Create a small CSV file:
 ```
 echo "subject_id,session,run" > participants.csv
 echo "sub-001,ses-01,run-01" >> participants.csv
@@ -267,14 +293,16 @@ cat participants.csv
 ```
 less participants.csv
 ```
+
 Inside `less`:
 - Press `q` to quit
-- Press `/` then type a word to search, then press Enter
+- Press `/`, type a word, press Enter to search
+- Press `n` to jump to the next match
 
 ---
 
 ### Checkpoint (1 minute)
-You should be able to answer:
+Answer:
 - What is the difference between `>` and `>>`?
 - When should you use `less` instead of `cat`?
 
@@ -303,7 +331,8 @@ Safer practice for beginners:
 ```
 rm -i data/participants_original.csv
 ```
-- `-i` means “interactive”: asks you to confirm before deletion.
+
+- `-i` means “interactive”: asks you to confirm before deleting.
 
 **What it does:** deletes the file if you confirm.
 
@@ -348,7 +377,7 @@ ls data/*.nii.gz
 ```
 ls data/*T1w*
 ```
-**What it does:** lists files containing the text `T1w` anywhere in the name.
+**What it does:** lists files that contain `T1w` anywhere in the filename.
 
 ---
 
@@ -356,12 +385,12 @@ ls data/*T1w*
 ```
 ls data/sub-00?_ses-01_T1w.nii.gz
 ```
-**What it does:** matches `sub-001` and `sub-002` (and would also match `sub-003` if it existed).
+**What it does:** matches `sub-001` and `sub-002` (and would match `sub-003` if it existed).
 
 ---
 
 ### Checkpoint (1 minute)
-Predict (before running) what each will list:
+Predict, then run:
 ```
 ls data/*bold*
 ls data/sub-00?_ses-01_task-rest_bold.nii.gz
@@ -374,11 +403,14 @@ ls data/sub-00?_ses-01_task-rest_bold.nii.gz
 ### `grep` — search for matching lines in text
 Create a subject list:
 ```
-echo -e "sub-001\nsub-002\nsub-010" > data/subjects.txt
+echo -e "sub-001
+sub-002
+sub-010" > data/subjects.txt
 ```
 
-- `echo -e` enables interpretation of `\n` as “new line”.
-- `>` writes a new file (overwrites if it already exists).
+- `echo -e` enables interpretation of `
+` as a newline.
+- `>` overwrites the file if it already exists.
 
 View it:
 ```
@@ -389,7 +421,7 @@ Search for a pattern:
 ```
 grep "sub-002" data/subjects.txt
 ```
-**What it does:** prints any lines that contain `sub-002`.
+**What it does:** prints any lines containing `sub-002`.
 
 Useful options:
 ```
@@ -400,7 +432,7 @@ grep -n "sub" data/subjects.txt
 ```
 grep -i "SUB-002" data/subjects.txt
 ```
-- `-i` ignores case (upper/lowercase treated the same).
+- `-i` ignores case.
 
 ---
 
@@ -410,8 +442,9 @@ A pipe takes the output of one command and sends it into another.
 ```
 ls data | grep "T1w"
 ```
-- `ls data` lists filenames in `data/`.
-- `|` sends those filenames into `grep`.
+
+- `ls data` prints filenames in `data/`.
+- `|` sends that output into `grep`.
 - `grep "T1w"` keeps only lines containing `T1w`.
 
 ---
@@ -421,7 +454,7 @@ ls data | grep "T1w"
 head -n 2 data/subjects.txt
 ```
 - `head` shows the first lines.
-- `-n 2` means “show 2 lines”.
+- `-n 2` means “show 2 lines.”
 
 ```
 tail -n 2 data/subjects.txt
@@ -465,7 +498,7 @@ Try:
 grep "sub-999" data/subjects.txt
 echo $?
 ```
-`grep` will find nothing, and the exit status is usually non-zero.
+`grep` prints nothing (no match) and usually returns a non-zero status.
 
 ---
 
@@ -476,9 +509,9 @@ Explain why `wc -l` is useful when you have a subject list.
 
 ## 11) Finding files: `find` (8–10 minutes)
 
-Neuroimaging pipelines often need to locate files inside nested folders.
+Neuroimaging pipelines often need to locate files in nested folders.
 
-First, create a BIDS-like folder structure (simplified):
+Create a simplified BIDS-like structure:
 ```
 mkdir -p data/bids/sub-001/ses-01/anat
 mkdir -p data/bids/sub-001/ses-01/func
@@ -504,9 +537,9 @@ find data/bids -type f -name "*T1w.nii.gz"
 - `find data/bids` tells `find` where to start searching.
 - `-type f` means “files” (not directories).
 - `-name "*T1w.nii.gz"` matches filenames ending in `T1w.nii.gz`.
-- The `*` inside quotes is a wildcard for the **name pattern**.
+- The `*` inside quotes is a wildcard in the **name pattern**.
 
-Limit the search depth (optional but useful):
+Limit search depth (optional but useful):
 ```
 find data/bids -maxdepth 5 -type f -name "*.nii.gz"
 ```
@@ -553,7 +586,10 @@ Set:
 ```
 DERIV_DIR=~/bash_mri_tutorial/results/derivatives
 ```
-Then create it using `mkdir -p "$DERIV_DIR"`.
+Then create it:
+```
+mkdir -p "$DERIV_DIR"
+```
 
 ---
 
@@ -582,7 +618,7 @@ done < data/subjects.txt
 Explain each part:
 
 - `while read -r SUBJ; do ... done < data/subjects.txt`  
-  Reads the file `data/subjects.txt` line-by-line. Each line goes into the variable `SUBJ`. The `-r` option prevents backslash escaping issues.
+  Reads `data/subjects.txt` line-by-line. Each line is stored in the variable `SUBJ`. The `-r` option makes `read` treat backslashes literally (safer for text).
 
 - `echo "Processing $SUBJ"`  
   Prints a progress message.
@@ -591,10 +627,10 @@ Explain each part:
   Creates an output directory for that subject.
 
 - `echo "QC placeholder for $SUBJ" > "results/qc/$SUBJ/qc.txt"`  
-  Writes a per-subject QC text file (overwrites if it exists).
+  Writes a per-subject QC file. `>` overwrites if it exists.
 
 - `echo "$(date): finished $SUBJ" >> results/logs/pipeline.log`  
-  Appends a timestamped log line. `$(date)` runs the `date` command and inserts its output.
+  Appends a timestamped log line. `$(date)` runs `date` and inserts its output. `>>` appends.
 
 Check results:
 ```
@@ -602,14 +638,16 @@ find results -type f -name "*.txt"
 tail -n 5 results/logs/pipeline.log
 ```
 
+- `tail -n 5` shows the last 5 lines of the log.
+
 ---
 
 ### Checkpoint (2 minutes)
-Open one QC file using `cat`:
+Open one QC file:
 ```
 cat results/qc/sub-001/qc.txt
 ```
-Then explain where the file path came from.
+Then explain how the folder name `sub-001` got into the path.
 
 ---
 
@@ -631,10 +669,10 @@ EOF
 Explain the pieces:
 
 - `cat > scripts/hello_mri.sh << 'EOF'`  
-  Starts writing text into `scripts/hello_mri.sh`. The `<< 'EOF'` part is a *here-document*: everything until `EOF` is written into the file. Quoting `'EOF'` prevents variable expansion while writing.
+  Starts writing text into `scripts/hello_mri.sh`. The `<< 'EOF'` part is a **here-document**: everything until the line `EOF` is written into the file. Quoting `'EOF'` prevents variable expansion while writing.
 
 - `#!/usr/bin/env bash`  
-  Called a *shebang*. Tells the system to run the script using Bash.
+  The **shebang**. It tells the system to run the script using Bash.
 
 Make it executable:
 ```
@@ -647,7 +685,7 @@ Run it:
 ```
 ./scripts/hello_mri.sh
 ```
-- `./` means “run the file in the current directory”.
+- `./` means “run the file from the current directory.”
 
 ---
 
@@ -667,20 +705,20 @@ Most commands have manuals.
 ```
 man ls
 ```
-- Use arrow keys to scroll.
-- Press `q` to quit.
 
-Also common:
+- Arrow keys scroll.
+- `q` quits.
+
+Many commands also provide:
 ```
 ls --help
 ```
-This prints a short help summary.
 
 ---
 
 ## 16) MRI neuroimaging context: what this prepares you for (3–5 minutes)
 
-After this tutorial, you should recognize what these kinds of commands mean (examples only):
+After this tutorial, you should recognize what commands like these are doing at a high level (examples only):
 
 ```
 recon-all -subjid sub-001 -i sub-001_T1w.nii.gz -all
@@ -697,7 +735,7 @@ python scripts/run_qc.py --bids "$BIDS_DIR" --out "$DERIV_DIR"
 ```
 - Runs a Python QC script using dataset/output variables.
 
-You are not expected to understand these tools yet. You are expected to be comfortable with:
+You are not expected to understand those tools yet. You are expected to be comfortable with:
 - paths
 - file patterns
 - loops
