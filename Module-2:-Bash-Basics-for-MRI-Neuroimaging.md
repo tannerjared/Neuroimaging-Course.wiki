@@ -105,6 +105,8 @@ man ls
 - Use arrow keys / Page Up / Page Down to scroll.
 - Press `q` to quit.
 
+It's also a good idea to perform a web search or use an AI tool to explain what a command does or will/might do before running it. **When in doubt, check before running something!**
+
 ---
 
 ## 3) Where am I? What is here? (8–10 minutes)
@@ -276,7 +278,7 @@ echo "sub-001,ses-01,run-01" >> participants.csv
 echo "sub-002,ses-01,run-01" >> participants.csv
 ```
 
-- `>` writes to a file **and overwrites** it if it already exists.
+- `>` writes to a file **and overwrites** it if it already exists. _Be careful with this because it can delete what you already have._
 - `>>` appends to the end of a file (adds more lines).
 
 ---
