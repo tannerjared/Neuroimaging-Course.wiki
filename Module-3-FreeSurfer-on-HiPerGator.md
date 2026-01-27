@@ -142,10 +142,10 @@ module load freesurfer/7.4.1
 
 # 1. Set your base directory (Where you did your work in Part 1)
 # <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/your_gatorlink/Module3)
-export BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3" 
+export BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3" # <--- CHANGE THIS to match your path
 
 # 2. Define where FreeSurfer should save results (Derivatives)
-export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer"
+export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer" # <--- You might need to CHANGE THIS to match your path
 
 # Check if output directory exists. If not, create it
 if [ ! -d "$SUBJECTS_DIR" ]; then
@@ -157,7 +157,7 @@ fi
 
 # 3. Define the Input Image (NIfTI file)
 # Ensure this matches the path you created in Part 3
-INPUT_IMG="$BASE_DIR/ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz"
+INPUT_IMG="$BASE_DIR/ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz" # <--- You might need to CHANGE THIS to match your path
 
 # --- RUNNING FREESURFER ---
 
@@ -225,8 +225,8 @@ Check the Logs: Look for a file named recon-all_sub-6303_XXXXXXX.log in your dir
 
 Check the Output Data: Check your BIDS derivatives folder:
 
-```ls ADNI_bids/derivatives/freesurfer/sub-6303/scripts/```
-Ensure the data is populated.
+```ls ADNI_bids/derivatives/freesurfer/sub-6303/scripts/``` # <--- You might need to CHANGE THIS to match your path. This assumes you are in # the directory containing ADNI_bids
+Ensure the data are populated.
 
 ## Troubleshooting / Common Errors
 **"Out of Memory" / Job Killed:**
