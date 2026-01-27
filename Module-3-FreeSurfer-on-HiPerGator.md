@@ -26,26 +26,26 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
 
 ### 2. Define Your Directories
 To make this tutorial work for **you**, you need to know where your folder is.
-* **Source Data:** `/blue/psy4930/share/psy4930/Module3` (This is where the class data lives).
-* **Your Directory:** Likely `/blue/psy4930/share/YOUR_USERNAME`.
+* **Source Data:** `/blue/psy4930/share/data/Module3` (This is where the class data lives).
+* **Your Directory:** Likely `/blue/psy4930/share/students/YOUR_USERNAME`.
 
 ### 3. Create Your Module Directory
 Run the following commands to create your workspace and copy the raw data.
 *Replace `jjtanner` with your actual username.*
 
-#### 1. Create a Module3 directory in your share folder
-```mkdir -p /blue/psy4930/share/jjtanner/Module3/```
+#### 1. Create a Module3 directory in your share folder if not already done
+```mkdir -p /blue/psy4930/share/students/jjtanner/Module3/```
 
 #### 2. Enter that directory
-```cd /blue/psy4930/share/jjtanner/Module3/```
+```cd /blue/psy4930/share/students/jjtanner/Module3/```
 
-#### 3. Copy the raw DICOM zip file from the class share
-```cp /blue/psy4930/share/psy4930/Module3/ADNI_T1w.zip .```
+#### 3. Copy the raw DICOM zip file from the class share if you do not already have it in your directory
+```cp /blue/psy4930/share/data/Module3/ADNI_T1w.zip .```
 
-#### 4. Unzip the data
+#### 4. Unzip the data if you have not already
 ```unzip ADNI_T1w.zip```
 
-## Part 2: DICOM to NIfTI Conversion
+## Part 2: DICOM to NIfTI Conversion if you have not already done this
 MRI scanners produce DICOM files. Neuroimaging software (like FreeSurfer) prefers NIfTI files. We typically use a tool called dcm2niix for this.
 
 ### 1. Load the converter module
@@ -102,17 +102,17 @@ mkdir ADNI_bids
 # Create the folder tree
 mkdir -p ADNI_bids/sub-6303/ses-01/anat
 
-# Move and Rename the file (Replace 'ORIGINAL_FILENAME_6303.nii.gz' with the actual name inside nifti_output)
-mv nifti_output/*6303*.nii.gz ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz
+# Move and Rename the file (Replace the *6303*.nii.gz as needed. You will also need to include the path to the file if working in a different directory)
+mv *6303*.nii.gz ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz
 
 # --- Setup Subject 2 (6367) ---
 # Create the folder tree
 mkdir -p ADNI_bids/sub-6367/ses-01/anat
 
 # Move and Rename the file
-mv nifti_output/*6367*.nii.gz ADNI_bids/sub-6367/ses-01/anat/sub-6367_ses-01_T1w.nii.gz
+mv *6367*.nii.gz ADNI_bids/sub-6367/ses-01/anat/sub-6367_ses-01_T1w.nii.gz
 ```
-Note: Depending on how dcm2niix named your files, you may need to use ls nifti_output to see the exact names to use in the mv command.
+Note: Depending on how dcm2niix named your files, you may need to use ls to see the exact names to use in the mv command.
 
 ## Part 4: FreeSurfer Processing Script
 Now we will write the script to process the data. This script submits a "Job" to the cluster so you don't have to keep your computer on while it runs.
@@ -141,8 +141,8 @@ module load freesurfer/7.4.1
 # --- DEFINING PATHS ---
 
 # 1. Set your base directory (Where you did your work in Part 1)
-# <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/your_name/Module3)
-export BASE_DIR="/blue/psy4930/share/jjtanner/Module3" 
+# <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/your_gatorlink/Module3)
+export BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3" 
 
 # 2. Define where FreeSurfer should save results (Derivatives)
 export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer"
