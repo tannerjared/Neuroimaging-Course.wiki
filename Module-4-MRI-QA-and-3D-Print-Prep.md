@@ -12,7 +12,7 @@ What we will do for quality assessment is use two semi-automated tools to provid
 
 Doing the first tutorial requires you to have completed the two recon-all commands. Some students had issues with running out of memory. Rather than keeping trying over and over, I've made the two processed brains available to students who need these. Copy (don't move) the two sub- directories into your directory (probably best in your ADNI_bids [or whatever you called it]/derivatives/freesurfer directory).
 
-The processed brains are in `/blue/clp7934/share/clp7934/Module4`
+The processed brains are in `/blue/psy4930/share/data/Module4`
 
 Again, only copy those if your processing for Module 3 failed and I already gave you credit for it.
 
@@ -23,15 +23,15 @@ Key commands are as follows (this assumes you are in your freesurfer output dire
 Important: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
 
 ```
-[WARNING: warnings.py:  109]: /app/fsqc/fsqc/fsqcMain.py:1203: UserWarning: Could not find /in/sub-011S6303/surf/lh.pial for subject sub-011S6303
+[WARNING: warnings.py:  109]: /app/fsqc/fsqc/fsqcMain.py:1203: UserWarning: Could not find /in/sub-6303/surf/lh.pial for subject sub-6303
   warnings.warn(
 ```
 In that case, rename the 4 files. In my case (update paths as needed), it was like this:
 ```
-cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011S6303/surf/
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6303/surf/
 mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
-cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-011S6367/surf/
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6367/surf/
 mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
 ```
@@ -41,20 +41,20 @@ Then you are ready to run these in an interactive session or in HiPerGator Deskt
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where you saved the ):
 
-cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
 
 mkdir fsqc_out
 
-apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/clp7934/share/clp7934/neurotools/fsqc.sif --subjects_dir /in --subjects sub-011S6303 sub-011S6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
+apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
 
-#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
+#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
 
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
 
 2. Then watch this video and follow along: [https://youtu.be/c2z2FwUEWp0](https://youtu.be/c2z2FwUEWp0)
 
-There isn't really a script or standard commands for this. You'll just need to follow along because it's more "visual" than command line. Note that the location of SPM12 might change from year to year. In 2025 it is in the following location: `/blue/clp7934/share/clp7934/neurotools`
+There isn't really a script or standard commands for this. You'll just need to follow along because it's more "visual" than command line. Note that the location of SPM12 might change from year to year. In 2026 it is in the following location: `/blue/psy4930/share/data/neurotools`
 
 At the end of these you will have the files needed to submit for the homework.
 
@@ -64,7 +64,7 @@ This is more for fun, but will give you additional experience with containers an
 
 Watch this video and follow along. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience.
 
-If you use the script, it's in `/blue/clp7934/share/clp7934/Module4`
+If you use the script, it's in `/blue/psy4930/share/data/Module4`
 
 Please copy (not move) it from there into somewhere in your own directory. Then edit it to match your paths and files. Make sure to change the email address in it too!
 
@@ -78,16 +78,16 @@ Here is the script's contents with commands used in the video. If you put these 
 #!/bin/bash
 #SBATCH --job-name=3dprintprep # Job name
 #SBATCH --mail-type=END,FAIL # Mail events (NONE, BEGIN, END, FAIL, ALL)
-#SBATCH --mail-user=jjtanner@ufl.edu # Where to send mail 
+#SBATCH --mail-user=putyyourgatorlinkidhere@ufl.edu # Where to send mail EDIT THIS
 #SBATCH --ntasks=1 # Run on a single CPU
 #SBATCH --mem=4gb # Job memory request
 #SBATCH --time=00:40:00 # Time limit hrs:min:sec
-#SBATCH --account=clp7934
-#SBATCH --qos=clp7934
+#SBATCH --account=psy4930
+#SBATCH --qos=psy4930
 #SBATCH --output=3dprintprep_%j.log # Standard output and error log
 pwd; hostname; date
 
-cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
 
 module load freesurfer/7.1.1
 
@@ -97,27 +97,27 @@ apptainer run \
 -B $PWD:/in \
 -B $PWD/3dprint/:/out \
 -B $FREESURFER_HOME:/opt/freesurfer \
-/blue/clp7934/share/clp7934/neurotools/fsqc.sif \
+/blue/psy4930/share/data/neurotools/fsqc.sif \
 --subjects_dir /in \
---subjects sub-011S6367 sub-011S6303 \
+--subjects sub-6367 sub-6303 \
 --output_dir /out \
 --shape
 
-cd /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint
 
 apptainer run \
--B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in \
--B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
-/blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
+-B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6367/surfaces/:/in \
+-B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
+/blue/psy4930/share/data/neurotools/3dprintprep.sif \
 /in \
-/out/sub-011S6367.stl
+/out/sub-6367.stl
 
 apptainer run \
--B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6303/surfaces/:/in \
--B /blue/clp7934/share/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
-/blue/clp7934/share/clp7934/neurotools/3dprintprep.sif \
+-B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6303/surfaces/:/in \
+-B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
+/blue/psy4930/share/data/neurotools/3dprintprep.sif \
 /in \
-/out/sub-011S6303.stl
+/out/sub-6303.stl
 
 date
 ```
@@ -125,12 +125,13 @@ Here is an example of the apptainer run commands as a single line. It looks like
 
 ```
 #Run fsqc to create the brain "shape" files
-
-apptainer run --env FREESURFER_HOME=/opt/freesurfer --env PATH=/opt/freesurfer/bin:$PATH -B $PWD:/in -B $PWD/3dprint/:/out -B $FREESURFER_HOME:/opt/freesurfer /blue/clp7934/share/clp7934/neurotools/fsqc.sif --subjects_dir /in --subjects sub-011S6367 --output_dir /out --shape
+apptainer run --env FREESURFER_HOME=/opt/freesurfer --env PATH=/opt/freesurfer/bin:$PATH -B $PWD:/in -B $PWD/3dprint/:/out -B $FREESURFER_HOME:/opt/freesurfer /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6367 sub-6303 --output_dir /out --shape
 
 #Convert those "shape" files to stl, combine them, and perform smoothing of the surface.
 
-apptainer run -B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint/brainprint/sub-011S6367/surfaces/:/in -B /blue/clp7934/share/jjtanner/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/clp7934/share/clp7934/neurotools/3dprintprep.sif /in /out/sub-011S6367.stl
+apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6367/surfaces/:/in -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/psy4930/share/data/neurotools/3dprintprep.sif /in /out/sub-6367.stl
+
+apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6303/surfaces/:/in -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/psy4930/share/data/neurotools/3dprintprep.sif /in /out/sub-6303.stl
 ```
 # What you submit
 The goal will be to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.
