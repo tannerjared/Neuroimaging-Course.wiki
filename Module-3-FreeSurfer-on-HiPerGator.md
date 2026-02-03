@@ -128,7 +128,7 @@ Open VS Code (or a text editor). Copy the code below. You MUST edit the lines ma
 #SBATCH --mail-user=YOUR_EMAIL@ufl.edu   # <--- CHANGE THIS: Where to send mail
 #SBATCH --ntasks=1                       # Run on a single CPU task
 #SBATCH --cpus-per-task=4                # Use 4 cores on node
-#SBATCH --mem=24gb                       # Job memory request (Try 36gb if this fails)
+#SBATCH --mem=36gb                       # Job memory request (Using 36gb to reduce chance of receiving out of memory error)
 #SBATCH --time=12:00:00                  # Time limit hrs:min:sec
 #SBATCH --account=psy4930                # Allocation name
 #SBATCH --qos=psy4930-b                  # Burst allocation
