@@ -54,7 +54,7 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neuroto
 
 2. Then watch this video and follow along: [https://youtu.be/c2z2FwUEWp0](https://youtu.be/c2z2FwUEWp0)
 
-There isn't really a script or standard commands for this. You'll just need to follow along because it's more "visual" than command line. Note that the location of SPM12 might change from year to year. In 2026 it is in the following location: `/blue/psy4930/share/data/neurotools`
+Note that the location of SPM12 might change from year to year. In 2026 it is in the following location: `/blue/psy4930/share/data/neurotools`
 
 At the end of these you will have the files needed to submit for the homework.
 
