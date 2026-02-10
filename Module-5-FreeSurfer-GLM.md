@@ -22,25 +22,25 @@ Follow along with the tutorial to learn how to perform a group analysis (first 2
 
 Link to the tutorial that I follow in the above video: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/GroupAnalysis 
 
-Here are the commands I use in the video (with some modifications)
+Here are the commands I use in the video (with some modifications to match the 2026 class data structure)
 
 ### Steps to run through the FreeSurfer GLM tutorial in a HiPerGator Desktop session.
 
 **Some of the paths may be different from year to year. Make sure the paths match where the data are this year and where your directory is.**
 
-I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least a few hours of time.
+I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least 3 hours of time.
 
-`cd /blue/clp7934/share/clp7934/Module5` #Go into the Module 5 directory
+`cd /blue/psy4930/share/data/Module5` #Go into the Module 5 directory
 
-`cp tutorial_data.tar.gz /blue/clp7934/share/{your gatorlink id}` #Copy tutorial_data.tar.gz from Module5 into your personal directory
+`cp tutorial_data.tar.gz /blue/psy4930/share/students/{your gatorlink id}` #Copy tutorial_data.tar.gz from Module5 into your personal directory. You could instead copy it to /blue/psy4930/{your gatorlink id}
 
-`cd /blue/clp7934/share/{your gatorlink id}` #Go into your directory. Make sure you change the {your gatorlink id} to your id.
+`cd /blue/psy4930/share/students/{your gatorlink id}` #Go into your directory. Make sure you change the {your gatorlink id} to your id.
 
-`tar -xzvf tutorial_data.tar.gz && rm tutorial_data.tar.gz` #extract the tutorial data and then remove the .tar.gz file. This will take a while to complete
+`tar -xzvf tutorial_data.tar.gz && rm tutorial_data.tar.gz` #extract the tutorial data and then delete the .tar.gz file. This will take a while to complete
 
 `cd tutorial_data_20190918_1558` #Go into the tutorial data directory
 
-`rm -fr dicom_challenge/ diffusion_recons/ diffusion_tutorial/ fsfast-functional/ fsfast-tutorial.subjects/ practice_with_data/` #Remove some unnecessary data
+`rm -fr dicom_challenge/ diffusion_recons/ diffusion_tutorial/ fsfast-functional/ fsfast-tutorial.subjects/ practice_with_data/` #Remove some unnecessary data to keep more space available
 
 `cd tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial` #change into the group analysis tutorial directory
 
@@ -53,7 +53,7 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 `cd glm && ls` #go in the GLM directory and display contents. The && runs the ls command if the previous command successfully completed.
 
 ### Preprocessing for the analysis has already been done.
-**You do not need to run what's in the next block of code**
+**You do not need to run what's in the next block of code but are welcome to do so**
 ```
 mris_preproc --fsgd gender_age.fsgd \
 --target fsaverage \
@@ -87,7 +87,7 @@ mri_glmfit \
 freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_outline=1:overlay=lh.gender_age.glmdir/lh-Avg-thickness-age-Cor/sig.mgh:overlay_threshold=1,5 -viewport 3d -layout 1
 ```
 # Stats and Group Cortex GLM Assignment
-1. Using the data you previously processed for Module3 (e.g., /blue/clp7934/share/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
+1. Using the data you previously processed for Module3 (e.g., /blue/psy4930/share/students/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
 
 Hint: you will need to set your SUBJECTS_DIR first. Also, if your processing for that assignment did not complete, this step will fail. If you have issues, contact me and I can provide data.
 
