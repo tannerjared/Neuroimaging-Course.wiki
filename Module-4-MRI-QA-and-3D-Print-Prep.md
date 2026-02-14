@@ -54,9 +54,28 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neuroto
 
 2. Then watch this video and follow along: [https://youtu.be/c2z2FwUEWp0](https://youtu.be/c2z2FwUEWp0)
 
-Note that the location of SPM12 might change from year to year. In 2026 it is in the following location: `/blue/psy4930/share/data/neurotools`
+**IMPORTANT UPDATE**
 
-At the end of these you will have the files needed to submit for the homework.
+To have this run properly, run these commands in a Terminal on HiPerGator:
+
+```
+mkdir -p /blue/psy4930/$USER/neurotools
+cd /blue/psy4930/$USER/neurotools
+
+cp /blue/psy4930/share/data/neurotools/conn22a.zip .
+cp /blue/psy4930/share/data/neurotools/spm12.zip   .
+
+unzip -q conn22a.zip -d conn
+unzip -q spm12.zip   -d spm12
+```
+Then in Matlab, add those paths, rather than the ones mentioned in the video. You can do that similarly to how shown in the video or by running these commands in the main Matlab window. **Make sure you replace <gatorlinkid> with your Gatorlink ID!**
+
+```
+addpath('/blue/psy4930/<gatorlinkid>/neurotools/spm12');
+addpath('/blue/psy4930/<gatorlinkid>/neurotools/conn');
+```
+
+As you follow along with the video, you will have the files needed to submit for the homework when you are done.
 
 # Preparing for 3D Printing
 
