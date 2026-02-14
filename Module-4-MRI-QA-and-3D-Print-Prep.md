@@ -38,7 +38,7 @@ mv rh.pial.T1 rh.pial
 
 Then you are ready to run these in an interactive session or in HiPerGator Desktop. Do not run this on the login terminal.
 
-If you want to copy and paste commands or text to and from HiPerGator Desktop, watch this video for a guide: https://youtu.be/ySCf4VEERMk
+If you want to copy and paste commands or text to and from HiPerGator Desktop, watch this video for a guide: [[text](https://youtu.be/ySCf4VEERMk)](https://youtu.be/ySCf4VEERMk)
 
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where you saved the ):
