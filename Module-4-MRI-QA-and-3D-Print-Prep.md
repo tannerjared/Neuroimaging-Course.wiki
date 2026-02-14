@@ -68,7 +68,7 @@ cp /blue/psy4930/share/data/neurotools/spm12.zip   .
 unzip -q conn22a.zip -d conn
 unzip -q spm12.zip   -d spm12
 ```
-Then in Matlab, add those paths, rather than the ones mentioned in the video. You can do that similarly to how shown in the video or by running these commands in the main Matlab window. **Make sure you replace <gatorlinkid> with your Gatorlink ID!**
+Then in Matlab, add those paths, rather than the ones mentioned in the video. You can do that similarly to how shown in the video or by running these commands in the main Matlab window. **Make sure you replace `<gatorlinkid>` with your Gatorlink ID!**
 
 ```
 addpath('/blue/psy4930/<gatorlinkid>/neurotools/spm12');
