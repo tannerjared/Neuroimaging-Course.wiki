@@ -74,7 +74,7 @@ unzip -q cat12_latest.zip -d cat12
 
 mv /blue/psy4930/$USER/neurotools/cat12 /blue/psy4930/$USER/neurotools/spm12/toolbox/cat12
 ```
-Then in Matlab, add those paths, rather than the ones mentioned in the video. You can do that similarly to how shown in the video, which involves clicking on the add path icon near the top of the Matlab window and putting in the location of the spm12 directory you unzipped. While there add the conn one as well since we will be using that later in the semester. When you click save after adding in the paths, save the file to a location you have write access to (your home directory, /blue/psy4930/[gatorlinkid], etc.)
+Then in Matlab, add the paths to spm12 and conn, rather than the ones mentioned in the video. You can do that similarly to how shown in the video, which involves clicking on the add path icon near the top of the Matlab window and putting in the location of the spm12 directory you unzipped. While there add the conn one as well since we will be using that later in the semester. When you click save after adding in the paths, save the file to a location you have write access to (your home directory, /blue/psy4930/[gatorlinkid], etc.)
 
 As you follow along with the video, you will have the files needed to submit for the homework when you are done.
 
