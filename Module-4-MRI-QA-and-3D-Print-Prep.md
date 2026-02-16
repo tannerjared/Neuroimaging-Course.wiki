@@ -16,11 +16,28 @@ The processed brains are in `/blue/psy4930/share/data/Module4`
 
 Again, only copy those if your processing for Module 3 failed and I already gave you credit for it.
 
-1. Watch this tutorial and follow along: [https://youtu.be/5svhiqgO6g0](https://youtu.be/5svhiqgO6g0)
+1. This tutorial will cover the two quality checking methods: [https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv](https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv)
 
-Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths). Again, **remember that where files are in the video might not match where they are this year! Update paths to match where your data are**.
+Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths). Again, **remember that where files are in the video might not match where yours are. Update paths to match where your data are**.
 
-Important: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
+Do not run this on the login terminal.
+
+If you want to copy and paste commands or text to and from HiPerGator Desktop, watch this video for a guide: [https://youtu.be/ySCf4VEERMk](https://youtu.be/ySCf4VEERMk). I also go through that briefly in the video linked previously.
+
+```
+#This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where your freesurfer output directory is):
+
+cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
+
+mkdir fsqc_out
+
+apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
+
+#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are in the directory where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
+
+#Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
+```
+**Important**: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
 
 ```
 [WARNING: warnings.py:  109]: /app/fsqc/fsqc/fsqcMain.py:1203: UserWarning: Could not find /in/sub-6303/surf/lh.pial for subject sub-6303
@@ -36,29 +53,10 @@ mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
 ```
 
-Then you are ready to run these in an interactive session or in HiPerGator Desktop. Do not run this on the login terminal.
-
-If you want to copy and paste commands or text to and from HiPerGator Desktop, watch this video for a guide: [https://youtu.be/ySCf4VEERMk](https://youtu.be/ySCf4VEERMk)
-
-```
-#This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where you saved the ):
-
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
-
-mkdir fsqc_out
-
-apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
-
-#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are in the directory where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
-
-#Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
-```
-
-2. Next, go through this method of assessing image quality. An older walk-through video from a previous semester is here, but the steps below should cover the key points and could be done instead of following along with the video: https://youtu.be/c2z2FwUEWp0?si=bwETxkX1glzqgTBR
-
-**If you follow along with the video, update paths accordingly. Also, do Step 1 below first.**
-
 # Assessing Structural MRI Image Quality with CAT12
+
+**If you follow along with the video [https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv](https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv)
+, update paths accordingly. Also, do Step 1 below first.**
 
 This tutorial covers how to assess T1-weighted image quality using the CAT12 toolbox. This process runs on MATLAB using SPM12 (Statistical Parametric Mapping) and should be performed on NIfTI files that have been converted from DICOMs. You can run this pipeline either in parallel with FreeSurfer or prior to it, using the output to decide if the data quality is sufficient for further processing.
 
