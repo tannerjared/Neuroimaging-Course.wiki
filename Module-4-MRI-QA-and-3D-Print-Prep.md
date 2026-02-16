@@ -96,7 +96,7 @@ CAT12 requires significant computational resources, so we will request burst acc
 1. Return to the HiPerGator OnDemand dashboard.
 2. Go to **Interactive Apps** and select **MATLAB**.
 3. Configure your session with the following settings:
-   * **MATLAB Version:** R2020b (or a newer, verified version)
+   * **MATLAB Version:** R2024b
    * **CPU Cores:** 6
    * **RAM:** 24 GB
    * **Account:** Class account
