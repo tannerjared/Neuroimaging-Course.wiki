@@ -54,7 +54,7 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neuroto
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
 
-2. Next, go through this method of assessing image quality
+2. Next, go through this method of assessing image quality. An older walk-through video from a previous semester is here, but the steps below should cover the key points and could be done instead of following along with the video: https://youtu.be/c2z2FwUEWp0?si=bwETxkX1glzqgTBR
 
 # Assessing Structural MRI Image Quality with CAT12
 
@@ -83,7 +83,7 @@ Before analyzing any data, you need to copy the SPM12 and CAT12 software from th
 ## Step 2: File Preparation in HiPerGator
 Next, set up your directory structure and copy your NIfTI files to be processed.
 
-1. Navigate to your user directory: `/blue/psy4930/$USER`, and go into your BIDS folder.
+1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/{yourgatorlinkID}`, and go into your BIDS folder.
 2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
 3. Locate the original T1 NIfTI files for the participants you want to process. 
 4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
@@ -100,7 +100,7 @@ CAT12 requires significant computational resources, so we will request burst acc
    * **Account:** Class account
    * **QoS / Burst Access:** Use the `-b` flag (Burst access prevents using up the dedicated class cores)
    * **Time:** 8 hours
-   * **Partition:** GUI
+   * **Partition:** Default
 4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface.
 
 ## Step 4: Setting Up SPM12 and CAT12 Paths
