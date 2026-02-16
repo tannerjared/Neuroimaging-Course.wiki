@@ -56,6 +56,8 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neuroto
 
 2. Next, go through this method of assessing image quality. An older walk-through video from a previous semester is here, but the steps below should cover the key points and could be done instead of following along with the video: https://youtu.be/c2z2FwUEWp0?si=bwETxkX1glzqgTBR
 
+**If you follow along with the video, update paths accordingly. Also, do Step 1 below first.**
+
 # Assessing Structural MRI Image Quality with CAT12
 
 This tutorial covers how to assess T1-weighted image quality using the CAT12 toolbox. This process runs on MATLAB using SPM12 (Statistical Parametric Mapping) and should be performed on NIfTI files that have been converted from DICOMs. You can run this pipeline either in parallel with FreeSurfer or prior to it, using the output to decide if the data quality is sufficient for further processing.
