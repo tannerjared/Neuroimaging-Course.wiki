@@ -49,34 +49,97 @@ mkdir fsqc_out
 
 apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
 
-#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
+#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are in the directory where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
 
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
 
-2. Then watch this video and follow along: [https://youtu.be/c2z2FwUEWp0](https://youtu.be/c2z2FwUEWp0)
+2. Next, go through this method of assessing image quality
 
-**IMPORTANT UPDATE**
+# Assessing Structural MRI Image Quality with CAT12
 
-To have this run properly, run these commands in a Terminal on HiPerGator:
+This tutorial covers how to assess T1-weighted image quality using the CAT12 toolbox. This process runs on MATLAB using SPM12 (Statistical Parametric Mapping) and should be performed on NIfTI files that have been converted from DICOMs. You can run this pipeline either in parallel with FreeSurfer or prior to it, using the output to decide if the data quality is sufficient for further processing.
 
-```
-mkdir -p /blue/psy4930/$USER/neurotools
-cd /blue/psy4930/$USER/neurotools
+## Step 1: Installing SPM12 and CAT12 via Terminal
+Before analyzing any data, you need to copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
 
-cp /blue/psy4930/share/data/neurotools/conn22a.zip .
-cp /blue/psy4930/share/data/neurotools/spm12.zip   .
-cp /blue/psy4930/share/data/neurotools/cat12_latest.zip .
+1. Log into the HiPerGator OnDemand service via your web browser.
+2. Open a Terminal session.
+3. Copy and paste the following commands into your terminal, pressing Enter after each line. This will create a `neurotools` folder in your directory, copy the zipped software files, unzip them, and move CAT12 into the SPM12 toolbox folder:
 
-unzip -q conn22a.zip -d conn
-unzip -q spm12.zip   -d spm12
-unzip -q cat12_latest.zip -d cat12
+    ```bash
+    mkdir -p /blue/psy4930/$USER/neurotools
+    cd /blue/psy4930/$USER/neurotools
+    
+    cp /blue/psy4930/share/data/neurotools/spm12.zip   .
+    cp /blue/psy4930/share/data/neurotools/cat12_latest.zip .
+    
+    unzip -q spm12.zip   -d spm12
+    unzip -q cat12_latest.zip -d cat12
+    
+    mv /blue/psy4930/$USER/neurotools/cat12 /blue/psy4930/$USER/neurotools/spm12/toolbox/cat12
+    ```
 
-mv /blue/psy4930/$USER/neurotools/cat12 /blue/psy4930/$USER/neurotools/spm12/toolbox/cat12
-```
-Then in Matlab, add the paths to spm12 and conn, rather than the ones mentioned in the video. You can do that similarly to how shown in the video, which involves clicking on the add path icon near the top of the Matlab window and putting in the location of the spm12 directory you unzipped. While there add the conn one as well since we will be using that later in the semester. When you click save after adding in the paths, save the file to a location you have write access to (your home directory, /blue/psy4930/[gatorlinkid], etc.)
+## Step 2: File Preparation in HiPerGator
+Next, set up your directory structure and copy your NIfTI files to be processed.
 
-As you follow along with the video, you will have the files needed to submit for the homework when you are done.
+1. Navigate to your user directory: `/blue/psy4930/$USER`, and go into your BIDS folder.
+2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
+3. Locate the original T1 NIfTI files for the participants you want to process. 
+4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
+
+## Step 3: Launching MATLAB
+CAT12 requires significant computational resources, so we will request burst access for this job.
+
+1. Return to the HiPerGator OnDemand dashboard.
+2. Go to **Interactive Apps** and select **MATLAB**.
+3. Configure your session with the following settings:
+   * **MATLAB Version:** R2020b (or a newer, verified version)
+   * **CPU Cores:** 6
+   * **RAM:** 24 GB
+   * **Account:** Class account
+   * **QoS / Burst Access:** Use the `-b` flag (Burst access prevents using up the dedicated class cores)
+   * **Time:** 8 hours
+   * **Partition:** GUI
+4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface.
+
+## Step 4: Setting Up SPM12 and CAT12 Paths
+To use CAT12, MATLAB needs to know where the SPM12 software is located in your specific user directory.
+
+1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
+2. Navigate to the root directory `/`, then follow the path to the folder you created in Step 1: `/blue/psy4930/YOUR_USERNAME/neurotools/spm12`.
+3. Select the `spm12` folder to add it to your path.
+4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save**. Close the path window.
+
+## Step 5: Running the CAT12 Pipeline
+1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
+2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
+3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
+4. Click on **Segment**. The Batch Editor window will open.
+5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
+6. Under the **Volumes** section, double-click to specify your files.
+7. Navigate to your `/blue/psy4930/YOUR_USERNAME/.../derivatives/CAT12` directory. 
+8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
+9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
+10. Leave all other settings as default. 
+11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
+
+## Step 6: Monitoring and Reviewing Results
+1. The processing will begin, utilizing the cores you requested (e.g., 3 cores per participant if running 2 brains). 
+2. This process takes approximately 50 to 60 minutes per brain. You can safely close your browser tab, leave the job running, and return later to check the progress via the MATLAB output logs.
+3. Once the job finishes successfully, close MATLAB. **Closing MATLAB will automatically kill the active HiPerGator session and free up resources.**
+4. To view your visual reports, start a new **HiPerGator Desktop** session (e.g., 6GB RAM, 2 hours, class account).
+5. Navigate back to your `derivatives/CAT12` folder. You will see four new folders generated by the pipeline: `mri`, `report`, `label`, and `surf`.
+6. Open the `report` folder. You can open the generated PDF or drag the JPEG file directly into a web browser like Chrome to view it.
+
+### Interpreting the CAT12 Report
+The generated visual report contains several important metrics that can be used as covariates in your research analyses:
+* **Image Quality Rating (IQR):** A weighted average score of the scan's overall quality.
+* **Euler Number:** Another helpful metric for assessing image quality.
+* **Tissue Volumes:** The relative percentages and volumes of Gray Matter, White Matter, and Cerebrospinal Fluid (CSF) compared to total head size. High CSF percentages (e.g., 34% vs 23%) and enlarged ventricles can indicate atrophy, older age, or conditions like dementia.
+* **Cortical Thickness:** Measurements of the overall thickness of the cortex (e.g., 2.34mm vs 2.16mm) alongside visual thickness maps.
+
+**For the homework, submit the PDF or JPEG of the image quality report**
 
 # Preparing for 3D Printing
 
