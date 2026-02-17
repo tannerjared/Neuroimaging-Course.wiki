@@ -44,7 +44,7 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 
 `cd tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial` #change into the group analysis tutorial directory
 
-`module load freesurfer` #Make FreeSurfer available to use
+`module load freesurfer/7.4.1` #Make FreeSurfer 7.4.1 available to use
 
 `export SUBJECTS_DIR=$PWD` #set FreeSurfer's subjects directory to your current location. Alternatively, you can put in the whole path after the equal sign
 
