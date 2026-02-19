@@ -109,7 +109,7 @@ To use CAT12, MATLAB needs to know where the SPM12 software is located in your s
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
 2. Navigate to the root directory `/`, then follow the path to the folder you created in Step 1: `/blue/psy4930/YOUR_USERNAME/neurotools/spm12`.
 3. Select the `spm12` folder to add it to your path.
-4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save**. Close the path window.
+4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/YOUR_USERNAME`. Close the path window.
 
 ## Step 5: Running the CAT12 Pipeline
 1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
