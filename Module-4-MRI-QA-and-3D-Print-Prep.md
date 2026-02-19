@@ -83,7 +83,7 @@ Before analyzing any data, you need to copy the SPM12 and CAT12 software from th
 ## Step 2: File Preparation in HiPerGator
 Next, set up your directory structure and copy your NIfTI files to be processed.
 
-1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/{yourgatorlinkID}`, and go into your BIDS folder.
+1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/$USER`, and go into your BIDS folder.
 2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
 3. Locate the original T1 NIfTI files for the participants you want to process. 
 4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
@@ -109,7 +109,7 @@ To use CAT12, MATLAB needs to know where the SPM12 software is located in your s
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
 2. Navigate to the root directory `/`, then follow the path to the folder you created in Step 1: `/blue/psy4930/YOUR_USERNAME/neurotools/spm12`.
 3. Select the `spm12` folder to add it to your path.
-4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/YOUR_USERNAME`. Close the path window.
+4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
 
 ## Step 5: Running the CAT12 Pipeline
 1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
@@ -118,7 +118,7 @@ To use CAT12, MATLAB needs to know where the SPM12 software is located in your s
 4. Click on **Segment**. The Batch Editor window will open.
 5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
 6. Under the **Volumes** section, double-click to specify your files.
-7. Navigate to your `/blue/psy4930/YOUR_USERNAME/.../derivatives/CAT12` directory. 
+7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
 8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
 9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
 10. Leave all other settings as default. 
