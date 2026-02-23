@@ -60,8 +60,55 @@ mv rh.pial.T1 rh.pial
 
 This tutorial covers how to assess T1-weighted image quality using the CAT12 toolbox. This process runs on MATLAB using SPM12 (Statistical Parametric Mapping) and should be performed on NIfTI files that have been converted from DICOMs. You can run this pipeline either in parallel with FreeSurfer or prior to it, using the output to decide if the data quality is sufficient for further processing.
 
-## Step 1: Installing SPM12 and CAT12 via Terminal
-Before analyzing any data, you need to copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
+## Step 1: File Preparation in HiPerGator
+Set up your directory structure and copy your NIfTI files to be processed.
+
+1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/$USER`, and go into your BIDS folder.
+2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
+3. Locate the original T1 NIfTI files for the participants you want to process. 
+4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
+
+## Step 2: Launching MATLAB
+CAT12 requires significant computational resources, so we will request burst access for this job.
+
+1. Return to the HiPerGator OnDemand dashboard.
+2. Go to **Interactive Apps** and select **MATLAB**.
+3. Configure your session with the following settings:
+   * **MATLAB Version:** R2024b
+   * **CPU Cores:** 6
+   * **RAM:** 24 GB
+   * **Account:** Class account
+   * **QoS / Burst Access:** Use the `-b` flag (Burst access prevents using up the dedicated class cores)
+   * **Time:** 8 hours
+   * **Partition:** Default
+4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface.
+
+## Step 3: Setting Up SPM12 and CAT12 Paths
+To use CAT12, MATLAB needs to know where the SPM12 software is located.
+
+1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
+2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/neurotools/spm12`.
+3. Select the `spm12` folder to add it to your path.
+4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+
+## Step 4: Running the CAT12 Pipeline
+1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
+2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
+3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
+4. Click on **Segment**. The Batch Editor window will open.
+5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
+6. Under the **Volumes** section, double-click to specify your files.
+7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
+8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
+9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
+10. Leave all other settings as default. 
+11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
+
+*Errors with SPM*
+If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the apm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
+
+## Step 3 Alternative: Installing SPM12 and CAT12 via Terminal
+Copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
 
 1. Log into the HiPerGator OnDemand service via your web browser.
 2. Open a Terminal session.
@@ -79,52 +126,12 @@ Before analyzing any data, you need to copy the SPM12 and CAT12 software from th
     
     mv /blue/psy4930/$USER/neurotools/cat12 /blue/psy4930/$USER/neurotools/spm12/toolbox/cat12
     ```
+4. Now go back to Step 3 above and add this to the Matlab path if that's where you copied and extracted the files: /blue/psy4930/{YOUR_GATORLINK}/neurotools/spm12
+5. Remove the /blue/psy4930/share/data/neurotools/spm12 path.
+6. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+7. Proceed with Steps 4 and 5.
 
-## Step 2: File Preparation in HiPerGator
-Next, set up your directory structure and copy your NIfTI files to be processed.
-
-1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/$USER`, and go into your BIDS folder.
-2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
-3. Locate the original T1 NIfTI files for the participants you want to process. 
-4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
-
-## Step 3: Launching MATLAB
-CAT12 requires significant computational resources, so we will request burst access for this job.
-
-1. Return to the HiPerGator OnDemand dashboard.
-2. Go to **Interactive Apps** and select **MATLAB**.
-3. Configure your session with the following settings:
-   * **MATLAB Version:** R2024b
-   * **CPU Cores:** 6
-   * **RAM:** 24 GB
-   * **Account:** Class account
-   * **QoS / Burst Access:** Use the `-b` flag (Burst access prevents using up the dedicated class cores)
-   * **Time:** 8 hours
-   * **Partition:** Default
-4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface.
-
-## Step 4: Setting Up SPM12 and CAT12 Paths
-To use CAT12, MATLAB needs to know where the SPM12 software is located in your specific user directory.
-
-1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
-2. Navigate to the root directory `/`, then follow the path to the folder you created in Step 1: `/blue/psy4930/YOUR_USERNAME/neurotools/spm12`.
-3. Select the `spm12` folder to add it to your path.
-4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
-
-## Step 5: Running the CAT12 Pipeline
-1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
-2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
-3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
-4. Click on **Segment**. The Batch Editor window will open.
-5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
-6. Under the **Volumes** section, double-click to specify your files.
-7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
-8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
-9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
-10. Leave all other settings as default. 
-11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
-
-## Step 6: Monitoring and Reviewing Results
+## Step 5: Monitoring and Reviewing Results
 1. The processing will begin, utilizing the cores you requested (e.g., 3 cores per participant if running 2 brains). 
 2. This process takes approximately 50 to 60 minutes per brain. You can safely close your browser tab, leave the job running, and return later to check the progress via the MATLAB output logs.
 3. **Once the job finishes successfully**, close MATLAB. **Closing MATLAB will automatically kill the active HiPerGator session and free up resources.**
