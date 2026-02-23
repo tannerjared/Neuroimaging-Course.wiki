@@ -91,24 +91,10 @@ To use CAT12, MATLAB needs to know where the SPM12 software is located.
 3. Select the `spm12` folder to add it to your path.
 4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
 
-## Step 4: Running the CAT12 Pipeline
-1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
-2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
-3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
-4. Click on **Segment**. The Batch Editor window will open.
-5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
-6. Under the **Volumes** section, double-click to specify your files.
-7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
-8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
-9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
-10. Leave all other settings as default. 
-11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
-
-*Errors with SPM*
+## Step 3 Alternative: Errors with SPM
 If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the apm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
 
-## Step 3 Alternative: Installing SPM12 and CAT12 via Terminal
-Copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
+### Copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
 
 1. Log into the HiPerGator OnDemand service via your web browser.
 2. Open a Terminal session.
@@ -130,6 +116,19 @@ Copy the SPM12 and CAT12 software from the shared class drive into your own user
 5. Remove the /blue/psy4930/share/data/neurotools/spm12 path.
 6. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
 7. Proceed with Steps 4 and 5.
+
+## Step 4: Running the CAT12 Pipeline
+1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
+2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
+3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
+4. Click on **Segment**. The Batch Editor window will open.
+5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
+6. Under the **Volumes** section, double-click to specify your files.
+7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
+8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
+9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
+10. Leave all other settings as default. 
+11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
 
 ## Step 5: Monitoring and Reviewing Results
 1. The processing will begin, utilizing the cores you requested (e.g., 3 cores per participant if running 2 brains). 
