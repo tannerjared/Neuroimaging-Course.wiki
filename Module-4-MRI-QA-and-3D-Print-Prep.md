@@ -87,7 +87,7 @@ CAT12 requires significant computational resources, so we will request burst acc
 To use CAT12, MATLAB needs to know where the SPM12 software is located.
 
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
-2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/neurotools/spm12`.
+2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/data/neurotools/spm12`.
 3. Select the `spm12` folder to add it to your path.
 4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
 
