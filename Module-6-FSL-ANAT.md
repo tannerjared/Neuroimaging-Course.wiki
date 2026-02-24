@@ -58,6 +58,4 @@ Notes:
 Upload **the `log.txt` file** produced by your run.
 
 Typical locations:
-- It is usually inside the output directory created by `-o sub-XXXX/` (possibly within subfolders depending on how `fsl_anat` ran).
-- If you are unsure, search from your output folder, e.g.:
-  - `find sub-XXXX -name "log.txt"`
+- It should be inside the output directory created by `-o sub-XXXX.anat/` (possibly within subfolders depending on how `fsl_anat` ran).
