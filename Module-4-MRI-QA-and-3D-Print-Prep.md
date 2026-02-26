@@ -153,7 +153,7 @@ The generated visual report contains several important metrics that can be used 
 
 This is more for fun, but will give you additional experience with containers and scripting (if you choose to script).
 
-Watch this video and follow along. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience.
+Watch this video and follow along or just copy the script below, update it accordingly, and submit it. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience. **Note that the video is dated now**.
 
 If you use the script, it's in `/blue/psy4930/share/data/Module4`
 
@@ -163,7 +163,7 @@ Please copy (not move) it from there into somewhere in your own directory. Then 
 
 At the end of this you will have 1 or 2 .stl files that are 3D models of human brains. These could be imported into 3D modeling software, or, with some additional minor preparation, are ready for 3D printing.
 
-Here is the script's contents with commands used in the video. If you put these into terminal to run this live (only do that in an [interactive session](https://help.rc.ufl.edu/doc/Development_and_Testing) or in the Terminal in a [HiPerGator Desktop](https://ood.rc.ufl.edu/pun/sys/dashboard/batch_connect/sys/bc_desktop/hipergator/session_contexts/new)), it's best to have each command as one line (example after this next section). Remember that paths listed here will need to be updated to match where your data are.
+Here is an updated version of the script used in the video. Remember that paths listed here will need to be updated to match where your data are.
 
 ```
 #!/bin/bash
@@ -245,18 +245,7 @@ fi
 
 date
 ```
-Here is an example of the apptainer run commands as a single line. It looks like it's multiple lines but that's just because of text wrapping with the constraints of the text box here
 
-```
-#Run fsqc to create the brain "shape" files
-apptainer run --env FREESURFER_HOME=/opt/freesurfer --env PATH=/opt/freesurfer/bin:$PATH -B $PWD:/in -B $PWD/3dprint/:/out -B $FREESURFER_HOME:/opt/freesurfer /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6367 sub-6303 --output_dir /out --shape
-
-#Convert those "shape" files to stl, combine them, and perform smoothing of the surface.
-
-apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6367/surfaces/:/in -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/psy4930/share/data/neurotools/3dprintprep.sif /in /out/sub-6367.stl
-
-apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6303/surfaces/:/in -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out /blue/psy4930/share/data/neurotools/3dprintprep.sif /in /out/sub-6303.stl
-```
 # What you submit
 The goal will be to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.
 
