@@ -25,9 +25,9 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
     *Wait for the prompt to change (e.g., from `user@login` to `user@c0123`).*
 
 ### 2. Define Your Directories
-To make this tutorial work for **you**, you need to know where your folder is.
+To make this tutorial work for **you**, you need to know where your folder is. Make sure `YOUR_USERNAME` is your Gatorlink ID. `$USER` should also work (that is a variable that should have your Gatorlink ID in it).
 * **Source Data:** `/blue/psy4930/share/data/Module3` (This is where the class data lives).
-* **Your Directory:** Likely `/blue/psy4930/share/students/YOUR_USERNAME` OR `/blue/psy4930/$USER`
+* **Your Directory:** `/blue/psy4930/share/students/YOUR_USERNAME` OR `/blue/psy4930/$USER`
 
 ### 3. Create Your Module Directory
 Run the following commands to create your workspace and copy the raw data.
