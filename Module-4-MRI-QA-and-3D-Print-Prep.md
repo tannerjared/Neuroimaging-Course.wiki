@@ -178,7 +178,14 @@ Here is the script's contents with commands used in the video. If you put these 
 #SBATCH --output=3dprintprep_%j.log # Standard output and error log
 pwd; hostname; date
 
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
+# Setup variables
+BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer"
+OUT_DIR="${BASE_DIR}/3dprint"
+
+# Ensure the output directory exists before the container runs
+mkdir -p $OUT_DIR
+
+cd $BASE_DIR
 
 module load freesurfer/7.4.1
 
