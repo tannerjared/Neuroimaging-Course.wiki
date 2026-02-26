@@ -180,7 +180,7 @@ pwd; hostname; date
 
 cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
 
-module load freesurfer/7.1.1
+module load freesurfer/7.4.1
 
 apptainer run \
 --env FREESURFER_HOME=/opt/freesurfer \
