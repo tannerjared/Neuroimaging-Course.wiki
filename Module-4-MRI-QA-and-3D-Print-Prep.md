@@ -167,55 +167,80 @@ Here is the script's contents with commands used in the video. If you put these 
 
 ```
 #!/bin/bash
-#SBATCH --job-name=3dprintprep # Job name
-#SBATCH --mail-type=END,FAIL # Mail events (NONE, BEGIN, END, FAIL, ALL)
-#SBATCH --mail-user=putyyourgatorlinkidhere@ufl.edu # Where to send mail EDIT THIS
-#SBATCH --ntasks=1 # Run on a single CPU
-#SBATCH --mem=4gb # Job memory request
-#SBATCH --time=00:40:00 # Time limit hrs:min:sec
+#SBATCH --job-name=3dprintprep-student
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=USER@ufl.edu          # EDIT: Change to your email
+#SBATCH --ntasks=1
+#SBATCH --mem=8gb 
+#SBATCH --time=00:40:00
 #SBATCH --account=psy4930
 #SBATCH --qos=psy4930
-#SBATCH --output=3dprintprep_%j.log # Standard output and error log
+#SBATCH --output=3dprintprep_%j.log
+
 pwd; hostname; date
 
-# Setup variables
-BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer"
+# ==========================================================
+# STUDENT CONFIGURATION AREA
+# ==========================================================
+# 1. Enter your GatorLink username
+USERNAME="your_username" 
+
+# 2. List the subjects you want to process (separated by space)
+SUBJECTS="sub-6367 sub-6303"
+
+# 3. Verify these paths match your module structure
+BASE_DIR="/blue/psy4930/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
 OUT_DIR="${BASE_DIR}/3dprint"
+FS_LICENSE_PATH="/apps/freesurfer/license/license.txt"
+# ==========================================================
 
-# Ensure the output directory exists before the container runs
-mkdir -p $OUT_DIR
+# Create output directory and enter base directory
+mkdir -p "$OUT_DIR"
+cd "$BASE_DIR" || { echo "Error: Could not find directory $BASE_DIR"; exit 1; }
 
-cd $BASE_DIR
-
+# Load FreeSurfer module for the host environment
 module load freesurfer/7.4.1
 
+echo "Step 1: Running Surface QC and Shape Preparation..."
+
+# Run the preparation container
+# -B /apps is required for the container to see the license file
 apptainer run \
 --env FREESURFER_HOME=/opt/freesurfer \
+--env FS_LICENSE=${FS_LICENSE_PATH} \
 --env PATH=/opt/freesurfer/bin:$PATH \
--B $PWD:/in \
--B $PWD/3dprint/:/out \
--B $FREESURFER_HOME:/opt/freesurfer \
+-B "$PWD":/in \
+-B "$OUT_DIR":/out \
+-B /apps \
+-B "$FREESURFER_HOME":/opt/freesurfer \
 /blue/psy4930/share/data/neurotools/fsqc.sif \
 --subjects_dir /in \
---subjects sub-6367 sub-6303 \
+--subjects $SUBJECTS \
 --output_dir /out \
 --shape
 
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint
+echo "Step 2: Converting processed surfaces to STL files..."
 
-apptainer run \
--B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6367/surfaces/:/in \
--B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
-/blue/psy4930/share/data/neurotools/3dprintprep.sif \
-/in \
-/out/sub-6367.stl
-
-apptainer run \
--B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/brainprint/sub-6303/surfaces/:/in \
--B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/3dprint:/out \
-/blue/psy4930/share/data/neurotools/3dprintprep.sif \
-/in \
-/out/sub-6303.stl
+# Convert results to STL
+if [ -d "${OUT_DIR}/brainprint" ]; then
+    for SUBJ in $SUBJECTS; do
+        echo "Converting ${SUBJ} to STL..."
+        
+        apptainer run \
+        -B "${OUT_DIR}/brainprint/${SUBJ}/surfaces/":/in \
+        -B "${OUT_DIR}":/out \
+        /blue/psy4930/share/data/neurotools/3dprintprep.sif \
+        /in \
+        /out/${SUBJ}.stl
+    done
+    
+    # Ensure others in the group can access the output files
+    chmod -R 775 "${OUT_DIR}"
+    echo "Processing complete. Check ${OUT_DIR} for your .stl files."
+else
+    echo "ERROR: ${OUT_DIR}/brainprint not found. Preparation likely failed."
+    exit 1
+fi
 
 date
 ```
