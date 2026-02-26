@@ -74,25 +74,27 @@ CAT12 requires significant computational resources, so we will request burst acc
 1. Return to the HiPerGator OnDemand dashboard.
 2. Go to **Interactive Apps** and select **MATLAB**.
 3. Configure your session with the following settings:
-   * **MATLAB Version:** R2024b
+   * **MATLAB Version:** R2025b
    * **CPU Cores:** 6
    * **RAM:** 24 GB
    * **Account:** Class account
    * **QoS / Burst Access:** Use the `-b` flag (Burst access prevents using up the dedicated class cores)
    * **Time:** 8 hours
    * **Partition:** Default
-4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface.
+4. Click **Launch** and wait for the resources to become available (this may take a few minutes due to burst access). Once ready, click to launch the MATLAB interface. If using 2025b, it takes up to a few minutes to launch and be fully ready to interact with. Be patient during this time. Once the "Initializing" is no longer showing up in the lower left of the Matlab window, you are ready to proceed.
 
 ## Step 3: Setting Up SPM12 and CAT12 Paths
 To use CAT12, MATLAB needs to know where the SPM12 software is located.
 
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
-2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/data/neurotools/spm12`.
+2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/data/neurotools/`. If you cannot see this location, click on the Applications menu in the top left corner of the Matlab window, click on Xfce Terminal, type `cd /blue/psy4930` and then press enter/return. In the MATLAB Set Path window, try to navigate again to /blue/psy4930/share/data/neurotools/
 3. Select the `spm12` folder to add it to your path.
-4. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+4. If using version 2025b, check the box to **Save path for future sessions**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+
+**If you receive an error**, uncheck that box, and just click **Apply** and then **OK**. Close the path window. You will be able to use SPM but will likely need to add the path to it again if you start a new MATLAB session. If you requested the 8 hours suggested above, this step will complete before that time limit.
 
 ## Step 3 Alternative: Errors with SPM
-If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the apm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
+If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the spm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
 
 ### Copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
 
@@ -114,7 +116,7 @@ If you type spm and there is an error opening the software, go back to Step 3 an
     ```
 4. Now go back to Step 3 above and add this to the Matlab path if that's where you copied and extracted the files: /blue/psy4930/{YOUR_GATORLINK}/neurotools/spm12
 5. Remove the /blue/psy4930/share/data/neurotools/spm12 path.
-6. Click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+6. If using MATLAB 2025b, see 4. under Step 3. Otherwise, if using an older version of MATLAB, click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
 7. Proceed with Steps 4 and 5.
 
 ## Step 4: Running the CAT12 Pipeline
