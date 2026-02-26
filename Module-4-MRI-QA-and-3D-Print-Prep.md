@@ -179,20 +179,21 @@ Here is the script's contents with commands used in the video. If you put these 
 
 pwd; hostname; date
 
-# ==========================================================
-# STUDENT CONFIGURATION AREA
-# ==========================================================
+# ====================================================================================================================
+# STUDENT CONFIGURATION AREA. YOU SHOULD ONLY NEED TO CHANGE INFO HERE AND YOUR EMAIL ADDRESS ABOVE.
+# ====================================================================================================================
 # 1. Enter your GatorLink username
 USERNAME="your_username" 
 
-# 2. List the subjects you want to process (separated by space)
+# 2. List the subjects you want to process (separated by space). For the homework you shouldn't need to change this.
 SUBJECTS="sub-6367 sub-6303"
 
 # 3. Verify these paths match your module structure
 BASE_DIR="/blue/psy4930/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
+# ====================================================================================================================
+
 OUT_DIR="${BASE_DIR}/3dprint"
 FS_LICENSE_PATH="/apps/freesurfer/license/license.txt"
-# ==========================================================
 
 # Create output directory and enter base directory
 mkdir -p "$OUT_DIR"
