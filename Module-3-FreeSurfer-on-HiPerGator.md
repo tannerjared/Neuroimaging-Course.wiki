@@ -27,17 +27,17 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
 ### 2. Define Your Directories
 To make this tutorial work for **you**, you need to know where your folder is.
 * **Source Data:** `/blue/psy4930/share/data/Module3` (This is where the class data lives).
-* **Your Directory:** Likely `/blue/psy4930/share/students/YOUR_USERNAME`.
+* **Your Directory:** Likely `/blue/psy4930/share/students/YOUR_USERNAME` OR `/blue/psy4930/$USER`
 
 ### 3. Create Your Module Directory
 Run the following commands to create your workspace and copy the raw data.
-*Replace `jjtanner` with your actual username.*
+*Replace `YOUR_USERNAME` with your actual username.*
 
 #### 1. Create a Module3 directory in your share folder if not already done
-```mkdir -p /blue/psy4930/share/students/jjtanner/Module3/```
+```mkdir -p /blue/psy4930/share/students/YOUR_USERNAME/Module3/```
 
 #### 2. Enter that directory
-```cd /blue/psy4930/share/students/jjtanner/Module3/```
+```cd /blue/psy4930/share/students/YOUR_USERNAME/Module3/```
 
 #### 3. Copy the raw DICOM zip file from the class share if you do not already have it in your directory
 ```cp /blue/psy4930/share/data/Module3/ADNI_T1w.zip .```
@@ -141,8 +141,8 @@ module load freesurfer/7.4.1
 # --- DEFINING PATHS ---
 
 # 1. Set your base directory (Where you did your work in Part 1)
-# <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/your_gatorlink/Module3)
-export BASE_DIR="/blue/psy4930/share/students/jjtanner/Module3" # <--- CHANGE THIS to match your path
+# <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/YOUR_USERNAME/Module3)
+export BASE_DIR="/blue/psy4930/share/students/YOUR_USERNAME/Module3" # <--- CHANGE THIS to match your path
 
 # 2. Define where FreeSurfer should save results (Derivatives)
 export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer" # <--- You might need to CHANGE THIS to match your path
