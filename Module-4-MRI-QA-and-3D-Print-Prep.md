@@ -89,9 +89,9 @@ To use CAT12, MATLAB needs to know where the SPM12 software is located.
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
 2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/data/neurotools/`. If you cannot see this location, click on the Applications menu in the top left corner of the Matlab window, click on Xfce Terminal, type `cd /blue/psy4930` and then press enter/return. In the MATLAB Set Path window, try to navigate again to /blue/psy4930/share/data/neurotools/
 3. Select the `spm12` folder to add it to your path.
-4. If using version 2025b, check the box to **Save path for future sessions**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+4. Click `Apply` and then `Okay` to close that window.
 
-**If you receive an error**, uncheck that box, and just click **Apply** and then **OK**. Close the path window. You will be able to use SPM but will likely need to add the path to it again if you start a new MATLAB session. If you requested the 8 hours suggested above, this step will complete before that time limit.
+You will be able to use SPM but will likely need to add the path to it again if you start a new MATLAB session. If you requested the 8 hours suggested above, this step will complete before that time limit.
 
 ## Step 3 Alternative: Errors with SPM
 If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the spm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
