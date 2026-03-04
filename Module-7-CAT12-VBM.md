@@ -22,13 +22,13 @@ Once data are set up, running a VBM analysis is straightforward. The most challe
 
 For the VBM analysis, organization of files depends on what type of analysis you are doing. If you are running a between-group analysis, the convention is to group or name all the "control" MRIs so they group together and all the "patient" MRIs so they group together. For example, prepend con_ for control and pat_ for patient. In CAT12 it's easiest to have all group MRI in one directory and another group in another directory. For the homework, this has already been done for you.
 
-Data are stored in a directory called vbm, which is in /blue/clp7934/share/Module7
+Data are stored in a directory called vbm, which is in /blue/psy4930/share/data/Module7
 
 Copy that to your directory using the Terminal (or can use the file system in the browser in ood.ufl.edu):
 '''
-cp -fr /blue/clp7934/share/Module7/vbm /blue/clp7934/share/{gatorlink}/
+cp -fr /blue/psy4930/share/data/Module7/vbm /blue/psy4930/share/students/{gatorlink}/
 '''
-Use a Matlab session for this (I've had good experiences with Matlab R2020b but you can try a newer version). Request 8 cores, about 32 GB of RAM, and to be safe, request at least 24 hours. You will need to use clp7934-b under QoS (refer to the video) and make sure Cluster partition has "gui" selected.
+Use a Matlab session for this (I've had good experiences with Matlab R2020b but you can try a newer version). Request 8 cores, about 32 GB of RAM, and to be safe, request at least 24 hours. You will need to use psy4930-b under QoS (refer to the video) and make sure Cluster partition has "default" selected.
 
 My tutorial is mostly based on one created by Dr. Jahn. You can refer to these. We are using different data but his guide is a great resource.
 
