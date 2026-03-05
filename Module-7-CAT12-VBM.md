@@ -43,7 +43,7 @@ Again, the preprocessing can take 6+ hours, so plan accordingly.
 
 Note: Sometimes not all the brains complete preprocessing. The Matlab window should tell you how many completed. Another way to check is to run a command like this from your vbm directory:
 
-`for d in {Con,Sz}/sub-*/; do sub=$(basename "$d"); [ ! -f "${d}catreport_${sub}_T1w.pdf" ] && echo "Missing: $d"; done`
+`for d in {Con,Sz}/sub-*/; do sub=$(basename "$d"); [ ! -f "${d}anat/catreport_${sub}_T1w.pdf" ] && echo "Missing: $d"; done`
 
 That will tell you which brains need to be re-processed. Select any that failed and process them before moving to the VBM analysis.
 
