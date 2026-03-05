@@ -14,7 +14,7 @@ If you’re interested in learning more about VBM, this is an important paper to
 
 “VBM can be thought of as comparing the relative concentration of gray or white matter structures in the spatially normalized images (i.e. the proportion of gray or white matter to all tissue types within a region). There are cases, however, when the objective of the study is to identify regional differences in the volume of a particular tissue (gray or white matter), which requires the information about absolute volumes to be preserved. Here a further processing step, which is usually referred to as “modulation”, can be incorporated to compensate for the effect of spatial normalisation…. In short, the multiplication of the spatially normalised gray matter (or other tissue class) by its relative volume before and after warping has critical implications for the interpretation of what VBM is actually testing for. Without this adjustment, VBM can be thought of as comparing the relative concentration of gray or white matter structures in the spatially normalized images. With the adjustment, VBM can be thought of as comparing the absolute volume of gray or white matter structures. The two approaches are known as “non-modulated” and “modulated” VBM, respectively.”
 
-So what this means is just think of this as a **volume ** and don’t worry about the density aspect.
+So what this means is just think of this as a **volume** and don’t worry about the density aspect.
 
 Note that this will require about 4-8 hours of processing (you don't have to do anything during that time), but factor that into your schedule for working on this. Once that is done, the rest is relatively quick to do.
 
@@ -39,11 +39,14 @@ Step 2: [https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_04_Analysis
 Here is the walk-through video:
 https://youtu.be/x6tm8ewq8zk?si=DKYJ9U_sCBBe0hfv
 
-I recommend changing the quality to 1440p60 if you have fast enough internet. That will make everything on the screen as clear as possible.
+Again, the preprocessing can take 6+ hours, so plan accordingly.
 
-Some of the video covers what's on the previous page. Most of it covers what's after that. Again, the preprocessing can take 6+ hours, so plan accordingly. Check the next page to see what you submit (it will be a screenshot).
+Note: Sometimes not all the brains complete preprocessing. The Matlab window should tell you how many completed. Another way to check is to run a command like this from your vbm directory:
+
+`for d in {Con,Sz}/sub-*/; do sub=$(basename "$d"); [ ! -f "${d}catreport_${sub}_T1w.pdf" ] && echo "Missing: $d"; done`
+
+That will tell you which brains need to be re-processed. Select any that failed and process them before moving to the VBM analysis.
 
 ## What You Turn In
 
 For this assignment, please upload a screenshot of the Matlab session showing some results.
-
