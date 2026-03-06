@@ -16,7 +16,7 @@ If you’re interested in learning more about VBM, this is an important paper to
 
 So what this means is just think of this as a **volume** and don’t worry about the density aspect.
 
-Note that this will require about 4-8 hours of processing (you don't have to do anything during that time), but factor that into your schedule for working on this. Once that is done, the rest is relatively quick to do.
+Note that this will require about 4-8 hours of processing (you don't have to do much during some of that time), but factor that into your schedule for working on this. Once the preprocessing (like what we did in Module 4) is done, the rest is relatively quick to do.
 
 Once data are set up, running a VBM analysis is straightforward. The most challenging parts are quality assessment and setting up the GLM (General Linear Model). You do not need to worry about quality assessment for the class assignment. T1-weighted images are provided.
 
