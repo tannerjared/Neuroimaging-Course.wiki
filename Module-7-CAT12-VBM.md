@@ -4,7 +4,7 @@ Voxel-based morphometry (VBM) allows you to assess group level behavioral relati
 
 As a side note: There’s some debate whether or not VBM measures volume or density. What it does depends on the tool and how the data are processed. Some processing of data for a VBM does what is called a modulation, which effectively transforms the density value into a volume (in effect, removes the adjustment for head size [this isn’t what’s going on but is close enough for our purposes]). However, there’s not clear consensus if the value is a volume or a density so I usually default to calling what you are comparing density, just to be safe.
 
-In practice we are measuring gray matter volume differences or correlations with a VBM analysis; however, because there are additional factors to consider (e.g., whether or not to also include head size as a covariate: [https://link.springer.com/article/10.1007/s11682-016-9656-9Links to an external site.](https://link.springer.com/article/10.1007/s11682-016-9656-9)), I’ll use density and volume interchangeably when talking about an VBM analysis and usually default to density.
+In practice we are measuring gray matter volume differences or correlations with a VBM analysis; however, because there are additional factors to consider (e.g., whether or not to also include head size as a covariate: [https://link.springer.com/article/10.1007/s11682-016-9656-9](https://link.springer.com/article/10.1007/s11682-016-9656-9)), I’ll use density and volume interchangeably when talking about an VBM analysis and usually default to density.
 
 Watch this video comparing FreeSurfer with VBM:
 [https://www.youtube.com/watch?v=TT8FJUq-QKo](https://www.youtube.com/watch?v=TT8FJUq-QKo)
