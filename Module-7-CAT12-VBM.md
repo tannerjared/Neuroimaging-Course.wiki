@@ -47,7 +47,9 @@ Note: Sometimes not all the brains complete preprocessing. The Matlab window sho
 
 That will tell you which brains need to be re-processed. Select any that failed and process them before moving to the VBM analysis.
 
-Below is a guide based on the video walk-through. Please refer to the guide by Dr. Jahn if anything is unclear.
+If you follow along with the video, you should have everything you need to submit the homework (a screenshot of results).
+
+## Below is a guide based on the video walk-through. Please refer to the guide by Dr. Jahn if anything is unclear.
 
 [https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html)
 
