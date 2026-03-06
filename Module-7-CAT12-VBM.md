@@ -558,9 +558,9 @@ Use this checklist before trusting your results.
 
 A VBM analysis with CAT12 has two major stages.
 
-First, you preprocess each subject's structural scan with CAT12. This produces tissue-segmented, normalized outputs for each brain. Before doing any statistics, you must confirm that every intended subject actually finished and rerun any failures.
+First, you preprocess each subject's structural scan with CAT12. This produces a file with only gray matter of the brain that has been lined up with a reference brain. Before doing any statistics, you must confirm that every intended subject actually finished and rerun any failures.
 
-Second, you build a second-level model using the processed scans, assign them to groups, and include covariates such as TIV. If your subject order and covariate order are correct, you can then test for group differences across the brain.
+Second, you build a statistical model using the processed scans, assign scans to groups, and include covariates such as TIV. If your subject order and covariate order are correct, you can then test for group differences across the brain.
 
 ---
 
