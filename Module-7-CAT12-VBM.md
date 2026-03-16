@@ -157,7 +157,7 @@ Preprocessing often takes several hours. A full run may take **6 hours or more**
 
 ---
 
-## Step 3: Add SPM12 to the MATLAB path
+## Step 3: Check if SPM12 is in the MATLAB path
 
 Once MATLAB opens, make sure **SPM12** is on the MATLAB path.
 
@@ -167,7 +167,7 @@ In the MATLAB command window, type:
 spm
 ```
 
-If SPM opens without an error, the path is working.
+If SPM opens without an error, the path is working. If not, add it to the path as described below.
 
 ### What to do if spm is not on the path
 
