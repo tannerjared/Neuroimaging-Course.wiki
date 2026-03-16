@@ -167,7 +167,9 @@ In the MATLAB command window, type:
 spm
 ```
 
-If SPM opens without an error, the path is working. If not, add it to the path as described below.
+If SPM opens without an error, the path is working. Continue with Step 4.
+
+If spm does not open, add it to the path as described below.
 
 ### What to do if spm is not on the path
 
