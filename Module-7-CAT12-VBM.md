@@ -55,7 +55,7 @@ If you follow along with the video, you should have everything you need to submi
 
 [https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_04_Analysis.html](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_04_Analysis.html) 
 
-#Tutorial: Running a VBM Analysis with CAT12, SPM12, and MATLAB
+# Tutorial: Running a VBM Analysis with CAT12, SPM12, and MATLAB
 
 This tutorial explains how to run a **voxel-based morphometry (VBM)** analysis on structural MRI data using **CAT12**, **SPM12**, and **MATLAB**.
 
