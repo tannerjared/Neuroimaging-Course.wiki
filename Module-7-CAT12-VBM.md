@@ -442,7 +442,7 @@ Depending on your study, you may also add other covariates such as:
 - sex
 - site
 
-Only include covariates if you understand how they are coded and they are aligned correctly with the subject order.
+**You will not do that for the homework.** Only include covariates if you understand how they are coded and they are aligned correctly with the subject order.
 
 ### Estimate the model
 
