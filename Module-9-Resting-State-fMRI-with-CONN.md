@@ -56,9 +56,9 @@ squeue --jobs=JOBID
 
 #SBATCH --mem=8gb
 
-#SBATCH --account=clp7934
+#SBATCH --account=psy4930
 
-#SBATCH --qos=clp7934-b
+#SBATCH --qos=psy4930-b
 ```
 
 
