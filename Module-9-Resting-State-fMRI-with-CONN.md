@@ -20,7 +20,7 @@ This video is not pre-scripted but will give an overview of the entire process.
 
 There are other analyses you can do. I encourage you to figure out one additional analysis I did not demonstrate.
 
-After going through the video, you should be done with the homework, other than taking a screenshot of some results! Again, I recommend you try doing a different analysis. This will require creating a different 2nd-level covariate.
+After going through the video, you should be done with the homework, other than taking a screenshot of some results! Again, I recommend you try doing a different analysis. This might require creating a different 2nd-level covariate.
 
 If you get stuck, I strongly recommend going through these tutorials. They are not specific to our homework data, but they will help you troubleshoot: [https://andysbrainbook.readthedocs.io/en/latest/FunctionalConnectivity/CONN_Overview.html](https://andysbrainbook.readthedocs.io/en/latest/FunctionalConnectivity/CONN_Overview.html)
 
