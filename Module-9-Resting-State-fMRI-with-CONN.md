@@ -16,7 +16,7 @@ This video will walk you through preprocessing data and running an analysis. Thi
 
 This video is not pre-scripted but will give an overview of the entire process.
 
-[[text](https://youtu.be/9COgcaLBsok)](https://youtu.be/9COgcaLBsok)
+[https://youtu.be/9COgcaLBsok](https://youtu.be/9COgcaLBsok)
 
 There are other analyses you can do. I encourage you to figure out one additional analysis I did not demonstrate.
 
