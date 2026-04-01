@@ -27,7 +27,9 @@ If you get stuck, I strongly recommend going through these tutorials. They are n
 If you are missing the HPC Slurm profile in CONN follow these instructions to add one:
 [https://youtu.be/JREsfLO3ukI](https://youtu.be/JREsfLO3ukI)
 
-When you add this, **check the box to make it the default profile**. Also, **make sure Check job status automatically is checked**.
+When you add this, **check the box to make it the default profile**. Also, if you'd like you can check **Check job status automatically**.
+
+There might be a profile called something like "Slurm distributed processing" you can select, edit to match what's below, and then set as the default profile.
 
 Here is what goes in the profile (also in the YouTube video description):
 
