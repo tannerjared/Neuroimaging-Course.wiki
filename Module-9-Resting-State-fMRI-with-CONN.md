@@ -14,9 +14,9 @@ When you are done with this, move on to the next step.
 
 This video will walk you through preprocessing data and running an analysis. This assignment will take multiple hours to finish, although you do not need to be at the computer for much of that!
 
-This video is not pre-scripted. It's somewhat of a stream of consciousness approach. Note that I do go back and remove 4 participants who have low quality scans. You do not have to remove them, but I recommend you do. This will allow you to have more valid data.
+This video is not pre-scripted but will give an overview of the entire process.
 
-[https://youtu.be/4NBcK4CqKzs?si=k1nm-BOJYsQgOdi1](https://youtu.be/4NBcK4CqKzs?si=k1nm-BOJYsQgOdi1) 
+[[text](https://youtu.be/9COgcaLBsok)](https://youtu.be/9COgcaLBsok)
 
 There are other analyses you can do. I encourage you to figure out one additional analysis I did not demonstrate.
 
@@ -24,7 +24,7 @@ After going through the video, you should be done with the homework, other than 
 
 If you get stuck, I strongly recommend going through these tutorials. They are not specific to our homework data, but they will help you troubleshoot: [https://andysbrainbook.readthedocs.io/en/latest/FunctionalConnectivity/CONN_Overview.html](https://andysbrainbook.readthedocs.io/en/latest/FunctionalConnectivity/CONN_Overview.html)
 
-If you are missing the HPC Slurm profile in CONN follow these instructions to add one:
+If you are missing the HPC Slurm profile in CONN follow these instructions to add one (these instructions are slightly dated but should work):
 [https://youtu.be/JREsfLO3ukI](https://youtu.be/JREsfLO3ukI)
 
 When you add this, **check the box to make it the default profile**. Also, if you'd like you can check **Check job status automatically**.
