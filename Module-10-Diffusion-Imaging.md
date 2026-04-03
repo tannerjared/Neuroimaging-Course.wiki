@@ -27,8 +27,8 @@ Within code is a sample script that should work once you update paths and other 
 #SBATCH --mail-user and 2 lines starting with -B that are part of the apptainer command. Those need to be updated to match your email and where your data are! **Do not run the script without first changing those lines**!
 For example, these lines needs to change to match your path (remember, don't leave jjtanner in there):
 ```
--B /blue/clp7934/share/jjtanner/Module10:/in \
--B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
+  -B /blue/psy4930/share/jjtanner/Module10:/in \
+  -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
 ```
 Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should take about 2-3 hours to finish. Please change the email address and paths.
 ```
@@ -39,22 +39,22 @@ Here is the script for sub-005 (also in the code directory). This will use the G
 #SBATCH --mem=64GB
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
-#SBATCH --account=clp7934
-#SBATCH --qos=clp7934
+#SBATCH --account=psy4930
+#SBATCH --qos=psy4930
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=[gatorlink]@ufl.edu
-#SBATCH --partition=gpu
-#SBATCH --gpus=a100:1
+#SBATCH --partition=hpg-turin
+#SBATCH --gpus=1
 
 pwd; hostname; date
 
 module load cuda gcc/5.2.0
 
 apptainer run --cleanenv --containall --nv \
-    -B /blue/clp7934/share/jjtanner/Module10:/in \
-    -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
+    -B /blue/psy4930/share/jjtanner/Module10:/in \
+    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
     -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/clp7934/share/neurotools/qsiprep-v20.0.sif /in /out participant \
+    /blue/psy4930/share/data/neurotools/qsiprep-v20.0.sif /in /out participant \
     --participant_label sub-005 \
     --skip_bids_validation \
     --nthreads 10 \
@@ -77,8 +77,15 @@ sbatch sub-004_ses-04_qsiprep.sh ; sbatch sub-005_ses-04_qsiprep.sh
 Each script will require about 2-3 hours to run. It could be longer.
 
 ## What you submit
-**You will submit the images files called sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg and sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg**. These can be found in the processed directories (again, your path will be slightly different because it will have your GatorlinkID in it): /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-004/figures and /blue/clp7934/share/jjtanner/Module10/derivatives/qsiprep/sub-005/figures
+**You will submit the images files called sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg and sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg**. These can be found in the processed directories (again, your path will be slightly different because it will have your GatorlinkID in it): 
 
+```
+/blue/psy4930/share/jjtanner/Module10/derivatives/qsiprep/sub-004/figures
+```
+and
+```
+/blue/psy4930/share/jjtanner/Module10/derivatives/qsiprep/sub-005/figures
+```
 ## Alternative Processing
 
 ```
