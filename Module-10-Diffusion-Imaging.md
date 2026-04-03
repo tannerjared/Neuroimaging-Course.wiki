@@ -30,7 +30,7 @@ For example, these lines needs to change to match your path (remember, don't lea
   -B /blue/psy4930/share/jjtanner/Module10:/in \
   -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
 ```
-Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should take about 2-3 hours to finish. Please change the email address and paths.
+Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should take about 1-2 hours to finish. Please change the email address and paths.
 ```
 #!/bin/bash
 #SBATCH --time=6:00:00
@@ -130,4 +130,4 @@ apptainer run --cleanenv --nv \
 
 date
 ```
-That should take about 2 hours to complete.
+That should take about 1-2 hours to complete.
