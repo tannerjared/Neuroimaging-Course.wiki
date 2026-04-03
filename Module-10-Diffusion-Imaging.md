@@ -109,22 +109,25 @@ module load cuda gcc/5.2.0
 
 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
-APPTAINER_TMPDIR=/blue/clp7934/share/jjtanner/Module10/derivatives/tmp #Update this to your tmp directory
+# Make the tmp directory if it doesn't exist
+mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp
 
-apptainer run --cleanenv --nv \
-    -B /blue/clp7934/share/jjtanner/Module10:/in \
-    -B /blue/clp7934/share/jjtanner/Module10/derivatives:/out \
+APPTAINER_TMPDIR=/blue/psy4930/share/jjtanner/Module10/derivatives/tmp
+
+apptainer run --cleanenv --containall --nv \
+    -B /blue/psy4930/share/jjtanner/Module10:/in \
+    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
     -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/clp7934/share/neurotools/qsiprep-1.0.1.sif /in /out participant \
-    --skip-bids-validation \
-    --participant-label sub-005 \
+    /blue/psy4930/share/data/neurotools/qsiprep-v20.0.sif /in /out participant \
+    --participant_label sub-005 \
+    --skip_bids_validation \
     --nthreads 10 \
     --omp-nthreads 5 \
     --fs-license-file /opt/freesurfer/license.txt \
-    --output-resolution 2 \
+    --output_resolution 2 \
     --eddy-config /out/eddy_params.json \
     -w /out/tmp/ -v -v
 
 date
 ```
-That should take 1 - 2 hours to complete.
+That should take about 2 hours to complete.
