@@ -96,12 +96,12 @@ and
 #SBATCH --mem=64GB
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
-#SBATCH --account=clp7934
-#SBATCH --qos=clp7934
-#SBATCH --mail-type=ALL
-#SBATCH --mail-user=jjtanner@ufl.edu
-#SBATCH --partition=gpu
-#SBATCH --gpus=a100:1
+#SBATCH --account=psy4930
+#SBATCH --qos=psy4930
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=[gatorlink]@ufl.edu
+#SBATCH --partition=hpg-turin
+#SBATCH --gpus=1
 
 pwd; hostname; date
 
@@ -114,17 +114,17 @@ mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp
 
 APPTAINER_TMPDIR=/blue/psy4930/share/jjtanner/Module10/derivatives/tmp
 
-apptainer run --cleanenv --containall --nv \
+apptainer run --cleanenv --nv \
     -B /blue/psy4930/share/jjtanner/Module10:/in \
     -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
     -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/psy4930/share/data/neurotools/qsiprep-v20.0.sif /in /out participant \
-    --participant_label sub-005 \
-    --skip_bids_validation \
+    /blue/psy4930/share/data/neurotools/qsiprep-1.0.1.sif /in /out participant \
+    --skip-bids-validation \
+    --participant-label sub-005 \
     --nthreads 10 \
     --omp-nthreads 5 \
     --fs-license-file /opt/freesurfer/license.txt \
-    --output_resolution 2 \
+    --output-resolution 2 \
     --eddy-config /out/eddy_params.json \
     -w /out/tmp/ -v -v
 
