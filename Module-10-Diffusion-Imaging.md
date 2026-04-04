@@ -13,170 +13,158 @@ For this assignment, you will use an automated and containerized pipeline to pre
 
 I do not have a walk-through video for this. Please use previously developed skills to finish this assignment.
 
-Steps to accomplish:
+# Module 10 QSIPrep Assignment
 
-1. Copy (do not move!) the Module10 directory to your own subdirectory. Please do this first before touching any files in that directory. If you accidentally do anything to the original Module10 directory, immediately contact me so I can help fix any issues.
-2. Within the copy of the Module10 directory you will see four directories. This is a BIDS style (but not fully complete) dataset. It will work with QSIPrep as I currently have the command.
+## Steps to accomplish
+
+1. **Copy (do not move!) the `Module10` directory to your own subdirectory.**  
+   Please do this first before touching any files in that directory. Your subdirectory should be located at:
+
+   ```bash
+   /blue/psy4930/share/students/YOUR_GATORLINK/
+   ```
+
+   or wherever you have been storing your data this semester.
+
+   If you accidentally do anything to the original `Module10` directory, immediately contact me so I can help fix any issues.
+
+2. **Within your copy of the `Module10` directory, you will see four directories.**  
+   This is a BIDS-style (but not fully complete) dataset. It will work with QSIPrep as the command is currently written.
+
+   - `code`
+   - `derivatives`
+   - `sub-004`
+   - `sub-005`
+
+3. **Within the `code` directory is a sample script.**  
+   Because this script uses the `$USER` variable, it will automatically pull your Gatorlink username. This means if you copied the `Module10` folder exactly to:
+
+   ```bash
+   /blue/psy4930/share/students/YOUR_GATORLINK/Module10
+   ```
+
+   you do not need to edit the paths or the email line.
+
+   Here is the script for `sub-005`, but it is also in the `code` directory. This will use the GPU and CUDA to accelerate processing. It uses the `hpg-turin` partition, so it will grab an available GPU. It might take a little while for your job to start depending on cluster traffic, but once running, it should only take about 1 hour to finish.
+
+   ```bash
+   #!/bin/bash
+   #SBATCH --time=3:00:00
+   #### EDIT the job-name and output when you run the other participant
+   #SBATCH --job-name=Module10-005_qsiprep 
+   #SBATCH --output=Module10-005_qsiprep_%j.log 
+   #SBATCH --mem=64GB
+   #SBATCH --ntasks=1
+   #SBATCH --cpus-per-task=10
+   #SBATCH --account=psy4930
+   #SBATCH --qos=psy4930
+   #SBATCH --mail-type=END,FAIL
+   ######### EDIT THIS to your email
+   #SBATCH --mail-user=$USER@ufl.edu 
+   #SBATCH --partition=hpg-turin
+   #SBATCH --gpus=1
+
+   pwd; hostname; date
+
+   module load cuda gcc/5.2.0
+
+   ############# Make sure your paths match where your data are ##############################
+
+   # 1. Add tmp directory -- UPDATE THIS TO MATCH YOUR PATH if not using default
+   mkdir -p /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch 
+
+   # 2. Update your apptainer command
+   apptainer run --cleanenv --containall --nv \
+       -B /blue/psy4930/share/students/${USER}/Module10:/in \
+       -B /blue/psy4930/share/students/${USER}/Module10/derivatives:/out \
+       -B /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch:/tmp \
+       -B /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch:/var/tmp \
+       -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
+       /blue/psy4930/share/data/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
+       --participant-label sub-005 \
+       --skip-bids-validation \
+       --nprocs 10 \
+       --omp-nthreads 5 \
+       --mem 60000 \
+       --fs-license-file /opt/freesurfer/license.txt \
+       --output-resolution 2 \
+       --unringing-method mrdegibbs \
+       --eddy-config /out/eddy_params.json \
+       --stop-on-first-crash \
+       -w /out/tmp_scratch/ -v -v
+
+   date
+   ```
+
+   **Note:** You only need to change the paths in the script above if you put your `Module10` folder somewhere other than:
+
+   ```bash
+   /blue/psy4930/share/students/YOUR_GATORLINK/
+   ```
+
+   If this does not start successfully, you likely have a typo somewhere.
+
+4. **Save the file.**  
+   Then, make a copy of that script in the same `code` directory and name it:
+
+   ```bash
+   sub-004_ses-04_qsiprep.sh
+   ```
+
+5. **Edit the new `sub-004_ses-04_qsiprep.sh` file so it runs the other participant.**  
+   You will only need to change anywhere in the script it says `005` to `004` (a total of 3 instances):
+
+   - two in the `#SBATCH` section at the top
+   - one in the apptainer command for the `--participant-label` flag
+
+6. **Submit the two scripts from within the `code` directory using the following command:**
+
+   ```bash
+   sbatch sub-004_ses-04_qsiprep.sh ; sbatch sub-005_ses-04_qsiprep.sh
+   ```
+
+   Each script will require about 1 hour to run. It could be longer depending on queue wait times.
+
+## What to turn in
+
+Submit the image files called:
+
+- `sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg`
+- `sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg`
+
+Because of the `$USER` variable, you can find these in your processed directories here:
+
+```bash
+/blue/psy4930/share/students/$USER/Module10/derivatives/qsiprep/sub-004/ses-04/figures
+/blue/psy4930/share/students/$USER/Module10/derivatives/qsiprep/sub-005/ses-04/figures
 ```
-code
-derivatives
-sub-004
-sub-005
+
+## Troubleshooting
+
+If your job started but the required `.svg` figures do not exist in your output directory, there was likely a processing error. Here are the most common culprits and how to fix them:
+
+### Typos
+Double-check your scripts for any typos in the file paths, participant IDs, or missing spaces.
+
+### Incomplete Data
+Ensure you copied the entire `Module10` directory correctly. If the transfer was interrupted, you might be missing essential files.
+
+### Out of Memory (OOM) Errors
+Occasionally, the script can fail because the GPU ran out of memory during processing. You can check for this by opening the `.log` file created in your `code` directory.
+
+Look for an error message like:
+
+```text
+parallel_for failed: cudaErrorMemoryAllocation: out of memory
 ```
-Within code is a sample script that should work once you update paths and other information in it. This is what the script file has in it. Update your copy of the file for where you data are. **You will need to update a total of 3 lines**:
-#SBATCH --mail-user and 2 lines starting with -B that are part of the apptainer command. Those need to be updated to match your email and where your data are! **Do not run the script without first changing those lines**!
-For example, these lines needs to change to match your path (remember, don't leave jjtanner in there):
-```
-  -B /blue/psy4930/share/jjtanner/Module10:/in \
-  -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
-```
-Here is the script for sub-005 (also in the code directory). This will use the GPU and CUDA to accelerate processing (don't worry if you don't know what that means). It also does not request burst class access so only two people in the class could run this at the same time. That means it might take a while for your job to start. It should take about 1-2 hours to finish. Please change the email address and paths.
-```
-#!/bin/bash
-#SBATCH --time=6:00:00
-#SBATCH --job-name=Module10-005_qsiprep
-#SBATCH --output=Module10-005_qsiprep_%j.log
-#SBATCH --mem=64GB
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10
-#SBATCH --account=psy4930
-#SBATCH --qos=psy4930
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=[gatorlink]@ufl.edu
-#SBATCH --partition=hpg-turin
-#SBATCH --gpus=1
 
-pwd; hostname; date
+#### How to fix it
+If you see this, delete the partially created files. Specifically, delete the entire `sub-004` and/or `sub-005` directory inside your `derivatives/qsiprep` folder, then resubmit your script.
 
-module load cuda gcc/5.2.0
+#### If it keeps happening
+Edit these two lines to increase your memory allocation, for example to 96 GB:
 
-apptainer run --cleanenv --containall --nv \
-    -B /blue/psy4930/share/jjtanner/Module10:/in \
-    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
-    -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/psy4930/share/data/neurotools/qsiprep-v20.0.sif /in /out participant \
-    --participant_label sub-005 \
-    --skip_bids_validation \
-    --nthreads 10 \
-    --omp-nthreads 5 \
-    --fs-license-file /opt/freesurfer/license.txt \
-    --output_resolution 2 \
-    --eddy-config /out/eddy_params.json \
-    -w /out/tmp/ -v -v
+- Change `#SBATCH --mem=64GB` to `#SBATCH --mem=96GB`
+- Change `--mem 60000 \` to `--mem 90000 \`
 
-date
-```
-You should not need to change anything in the apptainer command if you change the other lines I mentioned previously. This has been tested multiple times and should complete successfully. If there are any errors, it's mostly likely because of a typo you made somewhere or you have an incomplete copy of the data (or a fellow student changed the source files). It's also possible the script will fail with an out of memory error. If this happens, delete the created files and start over. If it's still happening, send me both your scripts and I'll give you credit for the assignment.
-
-4. After editing this file, save the changes. Then make a copy of that script in the same directory and name it sub-004_ses-04_qsiprep.sh.
-5. Edit the new sub-004_ses-04_qsiprep.sh file to run on sub-004. If you previously edited the script before copying it, you will only need to change anywhere in the script it says 005 to 004 (a total of 3 instances -- two in the #SBATCH section and one in the apptainer command after the -sub flag).
-6. Submit the two scripts from within the code directory:
-```
-sbatch sub-004_ses-04_qsiprep.sh ; sbatch sub-005_ses-04_qsiprep.sh
-```
-Each script will require about 2-3 hours to run. It could be longer.
-
-## What you submit
-**You will submit the images files called sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg and sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg**. These can be found in the processed directories (again, your path will be slightly different because it will have your GatorlinkID in it): 
-
-```
-/blue/psy4930/share/jjtanner/Module10/derivatives/qsiprep/sub-004/figures
-```
-and
-```
-/blue/psy4930/share/jjtanner/Module10/derivatives/qsiprep/sub-005/figures
-```
-## Alternative Processing
-
-```
-#!/bin/bash
-#SBATCH --time=6:00:00
-#SBATCH --job-name=Module10-005_qsiprep
-#SBATCH --output=Module10-005_qsiprep_%j.log
-#SBATCH --mem=64GB
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10
-#SBATCH --account=psy4930
-#SBATCH --qos=psy4930
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=[gatorlink]@ufl.edu
-#SBATCH --partition=hpg-turin
-#SBATCH --gpus=1
-
-pwd; hostname; date
-
-module load cuda gcc/5.2.0
-
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-
-# Make the tmp directory if it doesn't exist
-mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp
-
-APPTAINER_TMPDIR=/blue/psy4930/share/jjtanner/Module10/derivatives/tmp
-
-apptainer run --cleanenv --nv \
-    -B /blue/psy4930/share/jjtanner/Module10:/in \
-    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
-    -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/psy4930/share/data/neurotools/qsiprep-1.0.1.sif /in /out participant \
-    --skip-bids-validation \
-    --participant-label sub-005 \
-    --nthreads 10 \
-    --omp-nthreads 5 \
-    --fs-license-file /opt/freesurfer/license.txt \
-    --output-resolution 2 \
-    --eddy-config /out/eddy_params.json \
-    -w /out/tmp/ -v -v
-
-date
-```
-That should take about 1-2 hours to complete.
-
-## Alternative #2 Processing
-
-```
-#!/bin/bash
-#SBATCH --time=6:00:00
-#SBATCH --job-name=Module10-005_qsiprep
-#SBATCH --output=Module10-005_qsiprep_%j.log
-#SBATCH --mem=64GB
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=10
-#SBATCH --account=psy4930
-#SBATCH --qos=psy4930
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=jjtanner@ufl.edu #########EDIT THIS
-#SBATCH --partition=hpg-turin
-#SBATCH --gpus=1
-
-pwd; hostname; date
-
-module load cuda gcc/5.2.0
-
-############# Make sure you edit the first four -B paths to match where your data are ##############################
-
-# 1. Add tmp directory
-mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch ##UPDATE THIS TO MATCH YOUR PATH
-
-# 2. Update your apptainer command -- Make sure the -B lines match your path
-apptainer run --cleanenv --containall --nv \
-    -B /blue/psy4930/share/jjtanner/Module10:/in \
-    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
-    -B /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch:/tmp \
-    -B /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch:/var/tmp \
-    -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
-    /blue/jjtanner/shared/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
-    --participant-label sub-005 \
-    --skip-bids-validation \
-    --nprocs 10 \
-    --omp-nthreads 5 \
-    --mem 60000 \
-    --fs-license-file /opt/freesurfer/license.txt \
-    --output-resolution 2 \
-    --unringing-method mrdegibbs \
-    --eddy-config /out/eddy_params.json \
-    --stop-on-first-crash \
-    -w /out/tmp/ -v -v
-    
-date
-```
+If it still fails after increasing the memory, send me both of your scripts, and I will give you credit for the assignment.
