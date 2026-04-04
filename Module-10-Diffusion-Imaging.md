@@ -13,8 +13,6 @@ For this assignment, you will use an automated and containerized pipeline to pre
 
 I do not have a walk-through video for this. Please use previously developed skills to finish this assignment.
 
-# Module 10 QSIPrep Assignment
-
 ## Steps to accomplish
 
 1. **Copy (do not move!) the `Module10` directory to your own subdirectory.**  
