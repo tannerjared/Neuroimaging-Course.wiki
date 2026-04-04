@@ -153,7 +153,7 @@ pwd; hostname; date
 
 module load cuda gcc/5.2.0
 
-############# Make sure you edit the first two -B paths to match where your data are ##############################
+############# Make sure you edit the first four -B paths to match where your data are ##############################
 
 # 1. Add tmp directory
 mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch ##UPDATE THIS TO MATCH YOUR PATH
