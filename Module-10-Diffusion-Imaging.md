@@ -13,6 +13,18 @@ For this assignment, you will use an automated and containerized pipeline to pre
 
 I do not have a walk-through video for this. Please use previously developed skills to finish this assignment.
 
+First, a description of what will happen to the diffusion data.
+
+Think of the QSIPrep container as a highly automated photo-editing and repair shop for your diffusion MRI data. When the raw images come off the scanner, they are naturally noisy, slightly warped, and affected by the participant's movements. This pipeline applies a series of clean-up steps to make the data mathematically sound for studying brain connections.
+
+First, the software tackles noise and basic artifacts. It removes random background static (denoising) and smooths out artificial ripples that can appear near sharp edges, like the boundary between the brain and skull (Gibbs ringing removal). It also evens out the overall "lighting" of the scan so that no part of the brain appears artificially too dark or too bright (bias field correction).
+
+Next, it fixes movement and scanner distortions. MRI scanners use rapidly switching magnetic fields, which creates "eddy currents" that stretch and skew the images. Furthermore, participants inevitably move their heads. The container uses a tool called Eddy to mathematically reverse these distortions and realign the brain frame-by-frame. If it finds a specific slice that is completely ruined by a sudden jerk, it throws out the bad data and intelligently calculates what should have been there (outlier replacement).
+
+The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. By combining images taken with opposite scanner settings, a tool called TOPUP figures out how to "un-squish" the brain back to its true anatomical shape.
+
+Finally, the software calculates precisely how much the participant moved overall and realigns the brain into a standardized, upright 3D grid with uniform 2mm pixels (voxels), perfectly prepped for your analysis!
+
 ## Steps to accomplish
 
 1. **Copy (do not move!) the `Module10` directory to your own subdirectory.**  
