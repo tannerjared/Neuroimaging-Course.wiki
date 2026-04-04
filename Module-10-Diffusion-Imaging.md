@@ -131,3 +131,52 @@ apptainer run --cleanenv --nv \
 date
 ```
 That should take about 1-2 hours to complete.
+
+## Alternative #2 Processing
+
+```
+#!/bin/bash
+#SBATCH --time=6:00:00
+#SBATCH --job-name=Module10-005_qsiprep
+#SBATCH --output=Module10-005_qsiprep_%j.log
+#SBATCH --mem=64GB
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=10
+#SBATCH --account=psy4930
+#SBATCH --qos=psy4930
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=jjtanner@ufl.edu #########EDIT THIS
+#SBATCH --partition=hpg-turin
+#SBATCH --gpus=1
+
+pwd; hostname; date
+
+module load cuda gcc/5.2.0
+
+############# Make sure you edit the first two -B paths to match where your data are ##############################
+
+# 1. Add tmp directory
+mkdir -p /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch ##UPDATE THIS TO MATCH YOUR PATH
+
+# 2. Update your apptainer command -- Make sure the -B lines match your path
+apptainer run --cleanenv --containall --nv \
+    -B /blue/psy4930/share/jjtanner/Module10:/in \
+    -B /blue/psy4930/share/jjtanner/Module10/derivatives:/out \
+    -B /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch:/tmp \
+    -B /blue/psy4930/share/jjtanner/Module10/derivatives/tmp_scratch:/var/tmp \
+    -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
+    /blue/jjtanner/shared/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
+    --participant-label sub-005 \
+    --skip-bids-validation \
+    --nprocs 10 \
+    --omp-nthreads 5 \
+    --mem 60000 \
+    --fs-license-file /opt/freesurfer/license.txt \
+    --output-resolution 2 \
+    --unringing-method mrdegibbs \
+    --eddy-config /out/eddy_params.json \
+    --stop-on-first-crash \
+    -w /out/tmp/ -v -v
+    
+date
+```
