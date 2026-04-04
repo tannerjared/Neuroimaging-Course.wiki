@@ -127,8 +127,8 @@ I do not have a walk-through video for this. Please use previously developed ski
 
 Submit the image files called:
 
-- `sub-004_ses-04_dir-AP_final_denoise_wf_biascorr.svg`
-- `sub-005_ses-04_dir-AP_final_denoise_wf_biascorr.svg`
+- `sub-004_ses-04_dir-AP_desc-biascorrpost_dwi.svg`
+- `sub-005_ses-04_dir-AP_desc-biascorrpost_dwi.svg`
 
 Because of the `$USER` variable, you can find these in your processed directories here:
 
