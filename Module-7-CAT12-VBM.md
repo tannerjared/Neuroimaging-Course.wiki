@@ -558,7 +558,7 @@ Use this checklist before trusting your results.
 
 ### Problem 6: MATLAB 2025b crashes or behaves unpredictably
 
-**Cause:** The video suggested a compatibility problem with that version.
+**Cause:** There might be a compatibility problem with that version, as mentioned in the video.
 
 **Fix:** Use MATLAB 2024b unless you know a newer version works in your setup.
 
