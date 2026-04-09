@@ -288,14 +288,13 @@ In the video example, only **27 of 40** subjects finished on the first attempt. 
 
 For a completed subject, the subject's `anat` folder should usually contain:
 
-- many output files
-- roughly **27 files** in the example workflow
-- a **CAT report PDF**
+- Four directories (label, MRI, report, surf)
+- a **CAT report PDF** in the report directory
 
 A completed subject typically has a file like this:
 
 ```text
-anat/catreport_sub-XXXX_T1w.pdf
+anat/report/catreport_sub-XXXX_T1w.pdf
 ```
 
 If the CAT report is present, preprocessing likely completed successfully.
