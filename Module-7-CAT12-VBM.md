@@ -328,9 +328,10 @@ You can do this in either of two ways:
 From your VBM directory, a command like this can help:
 
 ```bash
-for d in {Con,Sz}/sub-*/; do
-  sub=$(basename "$d")
-  [ ! -f "${d}anat/catreport_${sub}_T1w.pdf" ] && echo "Missing: $d"
+for d in */sub-*/; do
+    if [ -z "$(find "$d" -name "catreport_sub-*_T1w.pdf")" ]; then
+        echo "Missing report in: $d"
+    fi
 done
 ```
 
@@ -338,7 +339,6 @@ This command assumes:
 
 - your group folders are named `Con` and `Sz`
 - subject folders are named like `sub-001`
-- CAT reports are stored in each subject's `anat` folder
 
 If your folder names differ, update the command accordingly.
 
