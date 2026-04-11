@@ -354,7 +354,42 @@ Repeat until all intended subjects finish successfully.
 
 ---
 
-## Step 9: Extract total intracranial volume (TIV)
+## Step 9: Smooth the gray matter images
+
+After preprocessing is complete, the next step is to smooth the gray matter images.
+
+### Why smoothing matters
+
+Smoothing averages signal across neighboring voxels. In practice, this helps reduce noise and makes the data more appropriate for voxelwise statistical testing. This is conceptually similar to smoothing in functional MRI analyses.
+
+For this tutorial, we are working with volumetric data, so we will use a smoothing kernel that is also common in fMRI workflows.
+
+### How to smooth the images in SPM12
+
+Check the video [and here](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html) if you have any questions about the smoothing process.
+
+In the SPM12 GUI:
+
+1. click **Smooth**
+2. double-click **Images to smooth**
+3. navigate to your `CAT12_Tutorial` directory
+4. enter `mwp1` in the **Filter** field
+5. click **Rec** to recursively find the files
+6. once the images are loaded, click **Done**
+7. keep the default smoothing kernel at `[8 8 8]`
+8. click the green **Go** button to run the job
+
+The CAT12 manual recommends a smoothing kernel in the range of **6–8 mm**. For this tutorial, keep the default value of **[8 8 8]**.
+
+### What to check
+
+This step should finish quickly. After it is done, check the output by loading all of the smoothed images with **Check Reg**.
+
+The images should look visibly more blurred than the unsmoothed versions. That blurring is expected and confirms that the smoothing step was applied successfully.
+
+--
+
+## Step 10: Extract total intracranial volume (TIV)
 
 Once preprocessing is complete, extract **total intracranial volume (TIV)**.
 
@@ -388,7 +423,7 @@ That last point is critical. A correct TIV file in the wrong subject order is st
 
 ---
 
-## Step 10: Set up the second-level group model
+## Step 11: Set up the second-level group model
 
 After preprocessing and TIV extraction, you are ready for group-level statistics.
 
@@ -449,7 +484,7 @@ Once the design matrix is set up, run the model estimation step.
 
 ---
 
-## Step 11: Define contrasts
+## Step 12: Define contrasts
 
 After estimation, define the contrasts you want to test.
 
@@ -467,7 +502,7 @@ Interpret these carefully. The meaning of a positive result depends entirely on 
 
 ---
 
-## Step 12: Review the results carefully
+## Step 13: Review the results carefully
 
 Once the model is estimated and contrasts are run, review the statistical maps and tables carefully.
 
