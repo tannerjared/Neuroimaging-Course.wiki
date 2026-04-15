@@ -328,7 +328,7 @@ You can do this in either of two ways:
 From your VBM directory, a command like this can help:
 
 ```bash
-for d in */sub-*/; do
+for d in */sub-*/anat/report/; do
     if [ -z "$(find "$d" -name "catreport_sub-*_T1w.pdf")" ]; then
         echo "Missing report in: $d"
     fi
