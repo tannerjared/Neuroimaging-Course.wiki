@@ -225,7 +225,7 @@ Fix that before moving on.
 
 ## Step 5: Run segmentation on all structural scans
 
-This is the main preprocessing step for the VBM analysis.
+This is the main preprocessing step for the VBM analysis. **Make sure you are in your directory within the MATLAB main window.** For example, if your data are in `/blue/psy4930/share/students/$USER/Module7/vbm`, you should have that path in the MATLAB navigation bar near the top of the MATLAB window (not in SPM or CAT12). This will reduce the potential for permissions errors.
 
 ### Open the segmentation module
 
