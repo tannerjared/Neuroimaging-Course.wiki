@@ -83,10 +83,12 @@ You will complete the analysis in this order:
 5. Run **segmentation/preprocessing** on all structural scans.
 6. Confirm which subjects finished successfully.
 7. Reprocess any subjects that failed.
-8. Extract **total intracranial volume (TIV)**.
-9. Set up the **second-level statistical model**.
-10. Estimate the model and define group contrasts.
-11. Review the results carefully.
+8. Smooth the gray matter images.
+9. Extract **total intracranial volume (TIV)**.
+10. Set up the **second-level statistical model**.
+11. Add **model estimation** and **contrasts** to the batch.
+12. Run the batch.
+13. Review the results carefully.
 
 ---
 
@@ -387,7 +389,7 @@ This step should finish quickly. After it is done, check the output by loading a
 
 The images should look visibly more blurred than the unsmoothed versions. That blurring is expected and confirms that the smoothing step was applied successfully.
 
---
+---
 
 ## Step 10: Extract total intracranial volume (TIV)
 
@@ -425,83 +427,172 @@ That last point is critical. A correct TIV file in the wrong subject order is st
 
 ## Step 11: Set up the second-level group model
 
-After preprocessing and TIV extraction, you are ready for group-level statistics.
+After preprocessing, smoothing, and TIV extraction are complete, you are ready to build the group-level model.
 
-### Create an output directory
+### Two ways to set up the group analysis
 
-Create a new folder for the second-level analysis, for example:
+You have two options for setting up a group-level analysis:
 
-```text
-2ndLevel
+1. click **Basic Models** in the **CAT12** GUI
+2. click **Specify 2nd-level** in the **SPM** GUI
+
+These are essentially doing the same thing. The main difference is that **CAT12 Basic Models** uses a **factorial design** by default. That design can be modified to do the same type of analysis as a two-sample t-test in SPM by specifying the appropriate factors and levels.
+
+For this tutorial, use **CAT12 > Basic Models**.
+
+### Create the second-level output directory
+
+Before opening the model, use the MATLAB terminal to navigate to your `vbm` directory, and then create a new folder for the second-level analysis:
+
+```matlab
+mkdir 2ndLevel
 ```
 
-You can create it:
+This directory will store the design matrix and model outputs for the group analysis.
 
-- from the MATLAB file browser
-- from the HiPerGator file browser
-- from a terminal
+### Open Basic Models and set the output directory
 
-Example terminal command:
+In the CAT12 GUI:
 
-```bash
-mkdir -p 2ndLevel
-```
+1. click **Basic Models**
+2. double-click **Directory**
+3. select the new folder you just created: `2ndLevel`
 
 ### Define the factor
 
-For a two-group analysis:
+Under **Factors**:
 
-1. create a factor called **group**
-2. set the number of levels to **2**
-3. create two cells, one for each group
+1. change the **Name** to `Group`
+2. set the number of **Levels** to `2`
 
-### Assign scans to the correct cells
+This creates a two-group design.
 
-Be consistent about group ordering.
+### Create the group cells
 
-For example:
+Under **Cells**:
 
-- Cell 1 = controls
-- Cell 2 = schizophrenia
+1. click **New: Cell**
+2. for the first cell, click **Levels** and enter `1`
+3. double-click **Scans**
+4. navigate to the `Con` directory
+5. in the **Filter** field, type `smwp1`
+6. click **Rec**
+7. click **Done**
 
-If controls came first during file selection and TIV extraction, keep that same ordering here.
+Then repeat the same process for the second group:
 
-### Add covariates
+1. click **New: Cell**
+2. set **Levels** to `2`
+3. double-click **Scans**
+4. navigate to the `Sz` directory
+5. in the **Filter** field, type `smwp1`
+6. click **Rec**
+7. click **Done**
 
-Add **TIV** as a covariate.
+This assigns the smoothed gray matter maps for the **Con** group to level 1 and the **Sz** group to level 2.
 
-Depending on your study, you may also add other covariates such as:
+### Add TIV as a covariate
 
-- age
-- sex
-- site
+In the **Covariates** field:
 
-**You will not do that for the homework.** Only include covariates if you understand how they are coded and they are aligned correctly with the subject order.
+1. select **New: Covariate**
+2. double-click **Name** and enter `TIV`
+3. double-click **Vector**
+4. copy and paste the values from the `TIV.txt` file you generated earlier
 
-### Estimate the model
+Leave the remaining covariate defaults unchanged.
 
-Once the design matrix is set up, run the model estimation step.
+### Check design orthogonality and homogeneity
+
+When you use **CAT12 Basic Models**, CAT12 automatically includes another module called **Check design orthogonality and homogeneity**.
+
+This step loads the design file you just created and checks for problems such as high correlations between covariates and other regressors in the model. Leave the defaults unchanged for this tutorial.
+
+### Add model estimation to the same batch
+
+To save time and make the workflow more efficient, add the estimation step to the same batch instead of running it separately afterward.
+
+In the Batch Editor menu, click:
+
+**SPM -> Stats -> Model Estimation**
+
+This adds a **Model Estimation** module to the batch.
+
+Then:
+
+1. click the new **Model Estimation** module
+2. highlight the **Select SPM.mat** field
+3. click **Dependency** in the lower-right corner of the Batch Editor
+4. select the `SPM.mat` dependency from the **Factorial design specification** module
+
+This tells SPM to estimate the model that you just specified in the previous step.
 
 ---
 
-## Step 12: Define contrasts
+## Step 12: Define contrasts and run the batch
 
-After estimation, define the contrasts you want to test.
+After adding the model estimation step, add the contrast manager so the design, estimation, and contrasts can all be run in one batch.
 
-For a two-group design, the usual first contrasts are:
+### Add the Contrast Manager
 
-- **Group 1 > Group 2** with weights `1 -1` (in the video I called this Con-Sz)
-- **Group 2 > Group 1** with weights `-1 1` (in the video I called this Sz-Con)
+In the Batch Editor menu, click:
 
-If your model is ordered as controls first and schizophrenia second, that becomes:
+**SPM -> Stats -> Contrast Manager**
 
-- **Con > Sz** = `1 -1`
-- **Sz > Con** = `-1 1`
+This adds a **Contrast Manager** module to the batch.
 
-Interpret these carefully. The meaning of a positive result depends entirely on how you ordered the groups in the model.
+Then:
+
+1. click the **Contrast Manager** module
+2. highlight the **Select SPM.mat** field
+3. click **Dependency**
+4. select the `SPM.mat` file from the **Model Estimation** step
+
+This links the contrast manager to the model that was just estimated.
+
+### Define the group contrasts
+
+Click on **Contrast Sessions** and create **two new T-contrasts**.
+
+Because the **Con** group was entered first and the **Sz** group was entered second, the first contrast weight corresponds to **Con** and the second corresponds to **Sz**.
+
+#### Contrast 1: Con > Sz
+
+For the first T-contrast:
+
+- **Name**: `Con-Sz`
+- **Weights**: `1 -1`
+
+This tests for regions in which the Con group shows greater gray matter values than the Sz group.
+
+#### Contrast 2: Sz > Con
+
+For the second T-contrast:
+
+- **Name**: `Sz-Con`
+- **Weights**: `-1 1`
+
+This tests for regions in which the Sz group shows greater gray matter values than the Con group.
+
+### Run the full batch
+
+Once everything is connected:
+
+1. review the batch carefully
+2. confirm that the correct scans are in each group
+3. confirm that the TIV values are in the correct subject order
+4. click the green **Go** button
+
+SPM/CAT12 will then:
+
+1. specify the factorial design
+2. check design orthogonality and homogeneity
+3. estimate the model
+4. generate the contrasts
+
+After the batch finishes, you can move on to reviewing the statistical results.
 
 ---
-
 ## Step 13: Review the results carefully
 
 Once the model is estimated and contrasts are run, review the statistical maps and tables carefully.
