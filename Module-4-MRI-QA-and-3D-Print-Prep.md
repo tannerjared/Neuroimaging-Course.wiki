@@ -230,7 +230,7 @@ if [ -d "${OUT_DIR}/brainprint" ]; then
         apptainer run \
         -B "${OUT_DIR}/brainprint/${SUBJ}/surfaces/":/in \
         -B "${OUT_DIR}":/out \
-        /blue/psy4930/share/data/neurotools/3dprintprep.sif \
+        /blue/psy4930/share/data/neurotools/3dprintprep_latest.sif \
         /in \
         /out/${SUBJ}.stl
     done
