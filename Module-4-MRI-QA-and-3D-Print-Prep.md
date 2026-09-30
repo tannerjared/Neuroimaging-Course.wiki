@@ -208,8 +208,8 @@ echo "Step 1: Running Surface QC and Shape Preparation..."
 # -B /apps is required for the container to see the license file
 apptainer run \
 --env FREESURFER_HOME=/opt/freesurfer \
---env FS_LICENSE=${FS_LICENSE_PATH} \
---env PATH=/opt/freesurfer/bin:$PATH \
+--env "FS_LICENSE=${FS_LICENSE_PATH}" \
+--env "PATH=/opt/freesurfer/bin:$PATH" \
 -B "$PWD":/in \
 -B "$OUT_DIR":/out \
 -B /apps \
@@ -232,7 +232,7 @@ if [ -d "${OUT_DIR}/brainprint" ]; then
         -B "${OUT_DIR}":/out \
         /blue/psy4930/share/data/neurotools/3dprintprep_latest.sif \
         /in \
-        /out/${SUBJ}.stl
+        "/out/${SUBJ}.stl"
     done
     
     # Ensure others in the group can access the output files
