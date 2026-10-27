@@ -1,3 +1,5 @@
+> **Storage:** Reuse the FreeSurfer subjects you already created in Module3. Do not copy the whole Module3 or Module4 folder. Run the shared `.sif` containers from their existing paths. CAT12 needs only the two T1 images copied into your own CAT12 working folder, once. See [Managing course storage](Managing-course-storage).
+
 # View FreeSurfer Output
 
 If you do not know how to view the FreeSurfer output on HiPerGator, watch this video for an extended walk-through (I recommend watching at 1.5 speed). This was recorded in a previous semester so update paths accordingly! Also, logging in to HiPerGator and interacting with files and applications has changed somewhat, but this should be close enough to figure out. 
@@ -10,7 +12,7 @@ There are many ways to assess the quality of FreeSurfer outputs. These would onl
 
 What we will do for quality assessment is use two semi-automated tools to provide a way to view the images and outputs. These will also provide some metrics of quality that can be considered in analyses.
 
-Doing the first tutorial requires you to have completed the two recon-all commands. Some students had issues with running out of memory. Rather than keeping trying over and over, I've made the two processed brains available to students who need these. Copy (don't move) the two sub- directories into your directory (probably best in your ADNI_bids [or whatever you called it]/derivatives/freesurfer directory).
+Doing the first tutorial requires you to have completed the two recon-all commands. Some students had issues with running out of memory. Rather than keeping trying over and over, I've made the two processed brains available to students who need these. Copy only a missing subject that you need, once, into your existing `Module3/ADNI_bids/derivatives/freesurfer` directory. Do not merge it into a partial subject directory; ask me to help resolve that first. These must be private copies because the steps below may rename surface files.
 
 The processed brains are in `/blue/psy4930/share/data/Module4`
 
@@ -96,23 +98,36 @@ You will be able to use SPM but will likely need to add the path to it again if 
 ## Step 3 Alternative: Errors with SPM
 If you type spm and there is an error opening the software, go back to Step 3 and make sure you added the spm12 directory to the Matlab path and saved it. If everything looks good there and you still cannot open SPM12, try this instead.
 
-### Copy the SPM12 and CAT12 software from the shared class drive into your own user directory.
+### Use a private software installation only if the instructor directs you to
+
+First check the MATLAB path with the instructor. A path or permissions error usually should be fixed in the shared installation, rather than creating a full software copy for every student. If a private installation is needed, create it once and reuse it for Modules 4, 7, and 9. Do not copy software into each module.
 
 1. Log into the HiPerGator OnDemand service via your web browser.
 2. Open a Terminal session.
-3. Copy and paste the following commands into your terminal, pressing Enter after each line. This will create a `neurotools` folder in your directory, copy the zipped software files, unzip them, and move CAT12 into the SPM12 toolbox folder:
+3. If instructed to install a private copy, paste this block into the Terminal. It extracts directly from the shared archives and stops if your `neurotools` folder already exists. If it stops, inspect that folder with the instructor instead of installing another copy.
 
     ```bash
-    mkdir -p /blue/psy4930/$USER/neurotools
-    cd /blue/psy4930/$USER/neurotools
-    
-    cp /blue/psy4930/share/data/neurotools/spm12.zip   .
-    cp /blue/psy4930/share/data/neurotools/cat12_latest.zip .
-    
-    unzip -q spm12.zip   -d spm12
-    unzip -q cat12_latest.zip -d cat12
-    
-    mv /blue/psy4930/$USER/neurotools/cat12 /blue/psy4930/$USER/neurotools/spm12/toolbox/cat12
+    bash <<'BASH'
+    set -euo pipefail
+    base=/blue/psy4930/$USER/neurotools
+    source_dir=/blue/psy4930/share/data/neurotools
+    test -r "$source_dir/spm12.zip"
+    test -r "$source_dir/cat12_latest.zip"
+    if [ -e "$base" ] || [ -L "$base" ]; then
+        echo "STOP: $base already exists. Reuse or inspect the existing installation."
+        exit 1
+    fi
+    mkdir -p "$(dirname "$base")"
+    mkdir "$base"
+    unzip -q "$source_dir/spm12.zip" -d "$base/spm12"
+    unzip -q "$source_dir/cat12_latest.zip" -d "$base/cat12"
+    test -d "$base/spm12/toolbox"
+    if [ -e "$base/spm12/toolbox/cat12" ]; then
+        echo "STOP: CAT12 is already present. Ask the instructor to check the archive layout."
+        exit 1
+    fi
+    mv "$base/cat12" "$base/spm12/toolbox/cat12"
+    BASH
     ```
 4. Now go back to Step 3 above and add this to the Matlab path if that's where you copied and extracted the files: /blue/psy4930/{YOUR_GATORLINK}/neurotools/spm12
 5. Remove the /blue/psy4930/share/data/neurotools/spm12 path.

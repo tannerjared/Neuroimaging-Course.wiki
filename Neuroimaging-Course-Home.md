@@ -26,3 +26,7 @@ https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-9-Resting-State-f
 
 ### Module 10 instructions
 https://github.com/tannerjared/Neuroimaging-Course/wiki/Module-10-Diffusion-Imaging
+
+### Before starting: manage your course files
+
+Read [Managing course storage](Managing-course-storage) before copying data. Set up each module once, reuse existing results, and use the current written instructions when an older video shows different copying steps.

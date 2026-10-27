@@ -8,7 +8,9 @@ Code available here: [https://github.com/estenhl/pyment-public?tab=readme-ov-fil
 
 I've taken the code and made a Singularity container from it. I also made another container that will be used in the preprocessing steps.
 
-All code and containers used are available in the Module8 directory on the class share drive on HiPerGator. Please do not move or delete anything in there!
+All code and containers used are available in the Module8 directory on the class share drive on HiPerGator. Please do not move or delete anything in there! Run the containers from those shared paths; copy only a script you need to edit. Read `brain.mgz` directly from your existing Module3 FreeSurfer results. Do not copy the subjects or all of Module8.
+
+Use one `pyment` working directory for this module. If it already contains converted images or predictions, inspect and reuse them before running the same steps again. Keep the model weights in one personal cache as shown below; do not make another weights copy inside the module. See [Managing course storage](Managing-course-storage).
 
 Here is the walk-through video:
 [https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM](https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM)
@@ -67,11 +69,27 @@ sub-6367_brain2mni_crop,70
 EOF
 
 #Make sure you have correct weights available. These don't always download correctly. Ideally the weights for the model would be included in the container. That's a fix to be implemented later.
-rm ~/.pyment/models/regression_sfcn_brain_age_weights.hdf5
-cp /blue/psy4930/share/data/Module8/regression_sfcn_brain_age_weights.hdf5 ~/.pyment/models/ #make sure you have the trailing / on that
+# Reuse a matching personal cache. Stop prediction if preparing weights fails.
+prepare_pyment_weights() {
+    local shared_weights=/blue/psy4930/share/data/Module8/regression_sfcn_brain_age_weights.hdf5
+    local cached_weights="$HOME/.pyment/models/regression_sfcn_brain_age_weights.hdf5"
+    mkdir -p "$HOME/.pyment/models" || return 1
+    if [ ! -r "$shared_weights" ]; then
+        echo "STOP: Shared model weights are unavailable. Ask the instructor."
+        return 1
+    fi
+    if [ -L "$cached_weights" ]; then
+        echo "STOP: The cached weights are a link. Ask the instructor to inspect it."
+        return 1
+    fi
+    if ! cmp -s "$shared_weights" "$cached_weights"; then
+        cp --reflink=auto "$shared_weights" "$cached_weights" || return 1
+        chmod u+rw "$cached_weights" || return 1
+    fi
+}
 
-#Run the following to predict the brain age of the images
-
+# Predict only after the model weights have been checked successfully.
+prepare_pyment_weights && \
 apptainer run --cleanenv \
 --bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment:/images \
 --bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/predictions:/predictions \
@@ -85,3 +103,5 @@ The whole process shouldn't take more than about 30 - 40 minutes, but leave time
 
 ## What you submit
 Predict the brain age of two brains (using our ADNI ones you processed with FreeSurfer is easiest). Upload the logs.txt and predictions.csv files created by the pyment.sif container.
+
+After successful prediction and grading, `tmp` and `in` are candidates for cleanup with the instructor. Keep the cropped images used for prediction, `labels.csv`, scripts, logs, and predictions, and keep your Module3 results for other assignments. Do not delete intermediates during processing.

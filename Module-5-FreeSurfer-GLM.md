@@ -1,3 +1,5 @@
+> **Storage:** Export statistics directly from your existing Module3 FreeSurfer directory, with output tables in your own working folder. Keep one copy of the group tutorial inputs for all your models. See [Managing course storage](Managing-course-storage).
+
 # Exporting FreeSurfer stats/metrics
 
 Walk-through video here (most of this is repeated in the Zoom link below, if you prefer). I recommend watching this and then skipping the first part of the Zoom meeting.
@@ -30,19 +32,41 @@ Here are the commands I use in the video (with some modifications to match the 2
 
 I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least 3 hours of time.
 
-`cd /blue/psy4930/share/data/Module5` #Go into the Module 5 directory
+We will extract from the **shared** archive directly into one personal Module5 folder. The unrelated tutorial sections that the old instructions extracted and then deleted are excluded from extraction. Do not copy the archive first.
 
-`cp tutorial_data.tar.gz /blue/psy4930/share/students/{your gatorlink id}` #Copy tutorial_data.tar.gz from Module5 into your personal directory. You could instead copy it to /blue/psy4930/{your gatorlink id}
+If you already extracted the tutorial earlier, reuse that directory and skip the setup block. In particular, do not extract a second copy for the assignment at the bottom of this page.
 
-`cd /blue/psy4930/share/students/{your gatorlink id}` #Go into your directory. Make sure you change the {your gatorlink id} to your id.
+```bash
+bash <<'BASH'
+set -euo pipefail
+archive=/blue/psy4930/share/data/Module5/tutorial_data.tar.gz
+base=/blue/psy4930/share/students/$USER/Module5
+test -r "$archive" || { echo "STOP: Cannot read the shared tutorial archive."; exit 1; }
+if [ -e "$base" ] || [ -L "$base" ]; then
+    echo "STOP: $base already exists. Reuse your extracted tutorial."
+    exit 1
+fi
+mkdir -p "$(dirname "$base")"
+mkdir "$base"
+tar -xzf "$archive" -C "$base" \
+    --exclude='*/dicom_challenge' \
+    --exclude='*/diffusion_recons' \
+    --exclude='*/diffusion_tutorial' \
+    --exclude='*/fsfast-functional' \
+    --exclude='*/fsfast-tutorial.subjects' \
+    --exclude='*/practice_with_data'
+test -d "$base/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial" || {
+    echo "STOP: The archive layout differs. Inspect it with the instructor; do not extract again."
+    exit 1
+}
+BASH
+```
 
-`tar -xzvf tutorial_data.tar.gz && rm tutorial_data.tar.gz` #extract the tutorial data and then delete the .tar.gz file. This will take a while to complete
+Enter the extracted group-analysis folder (update this path if you already used another location):
 
-`cd tutorial_data_20190918_1558` #Go into the tutorial data directory
-
-`rm -fr dicom_challenge/ diffusion_recons/ diffusion_tutorial/ fsfast-functional/ fsfast-tutorial.subjects/ practice_with_data/` #Remove some unnecessary data to keep more space available
-
-`cd tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial` #change into the group analysis tutorial directory
+```bash
+cd "/blue/psy4930/share/students/$USER/Module5/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial"
+```
 
 `module load freesurfer/7.4.1` #Make FreeSurfer 7.4.1 available to use
 
@@ -53,7 +77,7 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 `cd glm && ls` #go in the GLM directory and display contents. The && runs the ls command if the previous command successfully completed.
 
 ### Preprocessing for the analysis has already been done.
-**You do not need to run what's in the next block of code but are welcome to do so**
+**The following block is for reference; its outputs are already supplied. Skip it for this assignment. Rerunning it can overwrite existing inputs and creates unnecessary work.**
 ```
 mris_preproc --fsgd gender_age.fsgd \
 --target fsaverage \
@@ -97,7 +121,7 @@ And here for the aparc (cortical) stats: [https://surfer.nmr.mgh.harvard.edu/fsw
 
 2. For the group analysis, your assignment will be to use the tutorial data to run an analysis on the left hemisphere. Create an FSGD file and contrasts for a thickness study. An example is in the tutorial dataset (called gender_age.fsgd) but you will create a new analysis by changing Age to some other continuous variable and modifying the values. An example is if you wanted to assess if there was a relationship between running speed and cortical thickness. You can be creative. You can create a copy of the .fsgd file and modify and rename it. You will also create a copy and rename the contrasts file (lh-Avg-thickness-age-Cor.mtx). You are welcome to modify this as appropriate.
 
-First, copy the tutorial dataset into your directory (you should have done this already when going through the module).
+Reuse the tutorial data you set up above. Copy only the small FSGD and contrast text files when creating your new analysis, and choose a distinct `--glmdir` for the new model. Both models can read the same thickness images and surfaces.
 
 For this part of the assignment, you can refer to this tutorial video (start at about 26 minutes):
 [https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G](https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G)

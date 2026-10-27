@@ -27,71 +27,81 @@ Finally, the software calculates precisely how much the participant moved overal
 
 ## Steps to accomplish
 
-1. **Copy (do not move!) the `Module10` directory to your own subdirectory.**  
-   Please do this first before touching any files in that directory. Your subdirectory should be located at:
+1. **Create your own Module10 output directory; keep the raw data shared.**
+
+   QSIPrep accepts separate input, output, and work directories. We will mount the class Module10 data read-only and save results in your own Module10 directory. There is no need to copy `sub-004`, `sub-005`, or the container. See [Managing course storage](Managing-course-storage).
+
+   Paste this whole block into your Terminal once. It copies only the small Eddy configuration file needed by the command below. If you already started Module10, reuse your existing directory and inspect its outputs before resubmitting; do not create another copy or delete active work.
 
    ```bash
-   /blue/psy4930/share/students/YOUR_GATORLINK/
+   bash <<'BASH'
+   set -euo pipefail
+   source_dir=/blue/psy4930/share/data/Module10
+   base=/blue/psy4930/share/students/$USER/Module10
+   test -r "$source_dir/derivatives/eddy_params.json"
+   test -d "$source_dir/sub-004"
+   test -d "$source_dir/sub-005"
+   if [ -e "$base" ] || [ -L "$base" ]; then
+       echo "STOP: $base already exists. Reuse your existing workspace."
+       exit 1
+   fi
+   mkdir -p "$(dirname "$base")"
+   mkdir "$base"
+   mkdir "$base/code" "$base/derivatives" "$base/work"
+   cp "$source_dir/derivatives/eddy_params.json" "$base/code/eddy_params.json"
+   chmod u+rw "$base/code/eddy_params.json"
+   BASH
    ```
 
-   or wherever you have been storing your data this semester.
+2. **Your workspace now contains `code`, `derivatives`, and `work`.**
 
-   If you accidentally do anything to the original `Module10` directory, immediately contact me so I can help fix any issues.
+   Raw subjects stay in the shared directory. `code` holds your scripts and small configuration file; `derivatives` holds results; `work` holds temporary processing files. Each subject gets its own work directory so concurrent jobs do not share temporary files.
 
-2. **Within your copy of the `Module10` directory, you will see four directories.**  
-   This is a BIDS-style (but not fully complete) dataset. It will work with QSIPrep as the command is currently written.
+3. **Save the script below in your own `code` directory.**
 
-   - `code`
-   - `derivatives`
-   - `sub-004`
-   - `sub-005`
+   Use the updated script here rather than an older copy on the class drive or in a video. `$USER` is expanded inside the Bash script. Replace the email placeholder yourself: `#SBATCH` directives do not expand `$USER`.
 
-3. **Within the `code` directory is a sample script.**  
-   Because this script uses the `$USER` variable, it will automatically pull your Gatorlink username. This means if you copied the `Module10` folder exactly to:
-
-   ```bash
-   /blue/psy4930/share/students/YOUR_GATORLINK/Module10
-   ```
-
-   you do not need to edit the paths or the email line.
-
-   Here is the script for `sub-005`, but it is also in the `code` directory. This will use the GPU and CUDA to accelerate processing. It uses the `hpg-turin` partition, so it will grab an available GPU. It might take a little while for your job to start depending on cluster traffic, but once running, it should only take about 1 hour to finish.
+   Here is the updated script for `sub-005`. This will use the GPU and CUDA to accelerate processing. It uses the `hpg-turin` partition, so it will grab an available GPU. It might take a little while for your job to start depending on cluster traffic, but once running, it should only take about 1 hour to finish.
 
    ```bash
    #!/bin/bash
    #SBATCH --time=3:00:00
-   #### EDIT the job-name and output when you run the other participant
-   #SBATCH --job-name=Module10-005_qsiprep 
-   #SBATCH --output=Module10-005_qsiprep_%j.log 
+   #SBATCH --job-name=Module10-005_qsiprep
+   #SBATCH --output=Module10-005_qsiprep_%j.log
    #SBATCH --mem=64GB
    #SBATCH --ntasks=1
    #SBATCH --cpus-per-task=10
    #SBATCH --account=psy4930
    #SBATCH --qos=psy4930
    #SBATCH --mail-type=END,FAIL
-   ######### EDIT THIS to your email
-   #SBATCH --mail-user=$USER@ufl.edu 
+   #SBATCH --mail-user=YOUR_GATORLINK@ufl.edu
    #SBATCH --partition=hpg-turin
    #SBATCH --gpus=1
 
+   set -euo pipefail
    pwd; hostname; date
-
    module load cuda gcc/5.2.0
 
-   ############# Make sure your paths match where your data are ##############################
+   subject=sub-005
+   source_dir=/blue/psy4930/share/data/Module10
+   base=/blue/psy4930/share/students/$USER/Module10
+   work_dir="$base/work/$subject"
+   test -r "$base/code/eddy_params.json"
+   test -d "$source_dir/$subject"
+   # Reuse this subject's work directory for an instructor-guided resume.
+   # Never run two jobs for the same subject at the same time.
+   mkdir -p "$work_dir/tmp" "$base/derivatives"
 
-   # 1. Add tmp directory -- UPDATE THIS TO MATCH YOUR PATH if not using default
-   mkdir -p /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch 
-
-   # 2. Update your apptainer command
    apptainer run --cleanenv --containall --nv \
-       -B /blue/psy4930/share/students/${USER}/Module10:/in \
-       -B /blue/psy4930/share/students/${USER}/Module10/derivatives:/out \
-       -B /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch:/tmp \
-       -B /blue/psy4930/share/students/${USER}/Module10/derivatives/tmp_scratch:/var/tmp \
-       -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt \
+       -B "$source_dir:/in:ro" \
+       -B "$base/derivatives:/out" \
+       -B "$base/code:/config:ro" \
+       -B "$work_dir:/work" \
+       -B "$work_dir/tmp:/tmp" \
+       -B "$work_dir/tmp:/var/tmp" \
+       -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt:ro \
        /blue/psy4930/share/data/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
-       --participant-label sub-005 \
+       --participant-label "$subject" \
        --skip-bids-validation \
        --nprocs 10 \
        --omp-nthreads 5 \
@@ -99,22 +109,17 @@ Finally, the software calculates precisely how much the participant moved overal
        --fs-license-file /opt/freesurfer/license.txt \
        --output-resolution 2 \
        --unringing-method mrdegibbs \
-       --eddy-config /out/eddy_params.json \
+       --eddy-config /config/eddy_params.json \
        --stop-on-first-crash \
-       -w /out/tmp_scratch/ -v -v
+       -w /work -v -v
 
    date
    ```
 
-   **Note:** You only need to change the paths in the script above if you put your `Module10` folder somewhere other than:
+   Update `base` if you have been using a different personal directory. `source_dir` must remain the instructor-provided dataset path. This input/output separation follows the [QSIPrep 1.1.1 usage documentation](https://qsiprep.readthedocs.io/en/1.1.1/usage.html).
 
-   ```bash
-   /blue/psy4930/share/students/YOUR_GATORLINK/
-   ```
+4. **Save the file as `sub-005_ses-04_qsiprep.sh` in your own `code` directory.**
 
-   If this does not start successfully, you likely have a typo somewhere.
-
-4. **Save the file.**  
    Then, make a copy of that script in the same `code` directory and name it:
 
    ```bash
@@ -122,18 +127,19 @@ Finally, the software calculates precisely how much the participant moved overal
    ```
 
 5. **Edit the new `sub-004_ses-04_qsiprep.sh` file so it runs the other participant.**  
-   You will only need to change anywhere in the script it says `005` to `004` (a total of 3 instances):
+   Change `005` to `004` in these three places:
 
    - two in the `#SBATCH` section at the top
-   - one in the apptainer command for the `--participant-label` flag
+   - the `subject=sub-005` assignment (used for both the participant label and its work directory)
 
 6. **Submit the two scripts from within the `code` directory using the following command:**
 
    ```bash
-   sbatch sub-004_ses-04_qsiprep.sh ; sbatch sub-005_ses-04_qsiprep.sh
+   sbatch sub-004_ses-04_qsiprep.sh
+   sbatch sub-005_ses-04_qsiprep.sh
    ```
 
-   Each script will require about 1 hour to run. It could be longer depending on queue wait times.
+   Before submitting, check `squeue -u "$USER"` and your existing logs. Submit each subject once; do not start another job for a subject that is running or already finished. Each script will require about 1 hour to run. It could be longer depending on queue wait times.
 
 ## What to turn in
 
@@ -157,7 +163,7 @@ If your job started but the required `.svg` figures do not exist in your output 
 Double-check your scripts for any typos in the file paths, participant IDs, or missing spaces.
 
 ### Incomplete Data
-Ensure you copied the entire `Module10` directory correctly. If the transfer was interrupted, you might be missing essential files.
+Check that you can read the shared `Module10/sub-004` and `Module10/sub-005` data and that your private `code/eddy_params.json` exists. Report missing shared files to the instructor; copying the dataset again will not fix a missing source file.
 
 ### Out of Memory (OOM) Errors
 Occasionally, the script can fail because the GPU ran out of memory during processing. You can check for this by opening the `.log` file created in your `code` directory.
@@ -169,12 +175,13 @@ parallel_for failed: cudaErrorMemoryAllocation: out of memory
 ```
 
 #### How to fix it
-If you see this, delete the partially created files. Specifically, delete the entire `sub-004` and/or `sub-005` directory inside your `derivatives/qsiprep` folder, then resubmit your script.
+Keep the log and the subject-specific work directory and ask the instructor about resuming the failed subject. Do not delete or rename the full dataset, make a new copy, or resubmit while that subject is still running. The other subject does not need to be reprocessed if it completed successfully.
 
 #### If it keeps happening
-Edit these two lines to increase your memory allocation, for example to 96 GB:
+Send the log and script to the instructor. A CUDA memory error concerns GPU memory; increasing the host RAM request (`--mem`) does not increase GPU memory. If the log instead reports a host-memory limit, the instructor can help adjust both the Slurm RAM request and QSIPrep's memory setting before resuming.
 
-- Change `#SBATCH --mem=64GB` to `#SBATCH --mem=96GB`
-- Change `--mem 60000 \` to `--mem 90000 \`
+If processing still fails after troubleshooting, send me both of your scripts, and I will give you credit for the assignment.
 
-If it still fails after increasing the memory, send me both of your scripts, and I will give you credit for the assignment.
+## After successful processing
+
+Keep the QSIPrep derivatives, HTML reports and figures, scripts, configuration, and logs through grading. Once a subject has completed successfully, you have inspected its reports, and no job for that subject is running, its `Module10/work/sub-004` or `Module10/work/sub-005` folder is a candidate for instructor-guided cleanup. Removing it discards cached work needed for a quick resume. Do not delete the shared input data or your `derivatives/qsiprep` results. No automatic deletion is performed by the script.

@@ -25,53 +25,91 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
     *Wait for the prompt to change (e.g., from `user@login` to `user@c0123`).*
 
 ### 2. Define Your Directories
-To make this tutorial work for **you**, you need to know where your folder is. Make sure `YOUR_USERNAME` is your Gatorlink ID. `$USER` should also work (that is a variable that should have your Gatorlink ID in it).
-* **Source Data:** `/blue/psy4930/share/data/Module3` (This is where the class data lives).
-* **Your Directory:** `/blue/psy4930/share/students/YOUR_USERNAME` OR `/blue/psy4930/$USER`
 
-### 3. Create Your Module Directory
-Run the following commands to create your workspace and copy the raw data.
-*Replace `YOUR_USERNAME` with your actual username.*
+We will use one Module3 working directory for the semester. `$USER` is your Gatorlink ID. The examples use `/blue/psy4930/share/students/$USER`; if you already work under `/blue/psy4930/$USER`, use that location consistently instead. Do not make a second copy to match the examples.
 
-#### 1. Create a Module3 directory in your share folder if not already done
-```mkdir -p /blue/psy4930/share/students/YOUR_USERNAME/Module3/```
+* **Shared inputs:** `/blue/psy4930/share/data/Module3`
+* **Your work:** `/blue/psy4930/share/students/$USER/Module3`
 
-#### 2. Enter that directory
-```cd /blue/psy4930/share/students/YOUR_USERNAME/Module3/```
+Keep the class ZIP in the shared directory. If the instructor has already extracted `ADNI_T1w` there, we can read those DICOMs directly. Otherwise, the setup below extracts from the shared ZIP into your own temporary working directory. Neither option copies the ZIP.
 
-#### 3. Copy the raw DICOM zip file from the class share if you do not already have it in your directory
-```cp /blue/psy4930/share/data/Module3/ADNI_T1w.zip .```
+See [Managing course storage](Managing-course-storage) for the shared-data rules and help if you already started.
 
-#### 4. Unzip the data if you have not already
-```unzip ADNI_T1w.zip```
+### 3. Set up Module3 once
 
-## Part 2: DICOM to NIfTI Conversion if you have not already done this
-MRI scanners produce DICOM files. Neuroimaging software (like FreeSurfer) prefers NIfTI files. We typically use a tool called dcm2niix for this.
+Paste the entire block into your Terminal. It stops if Module3 already exists so a second run cannot overwrite your work or create another nested copy. If you already have Module3 data, keep using them and skip this setup. If an earlier setup failed, ask for help inspecting that folder before trying again.
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+source_dir=/blue/psy4930/share/data/Module3
+base=/blue/psy4930/share/students/$USER/Module3
+
+if [ -e "$base" ] || [ -L "$base" ]; then
+    echo "STOP: $base already exists. Reuse your work; do not copy it again."
+    exit 1
+fi
+if [ ! -d "$source_dir/ADNI_T1w" ] && [ ! -r "$source_dir/ADNI_T1w.zip" ]; then
+    echo "STOP: Cannot read the shared DICOM directory or ZIP. Ask the instructor."
+    exit 1
+fi
+mkdir -p "$(dirname "$base")"
+mkdir "$base"
+if [ -d "$source_dir/ADNI_T1w" ]; then
+    echo "Using the shared DICOMs; no student DICOM copy is needed."
+else
+    mkdir "$base/work"
+    unzip -n "$source_dir/ADNI_T1w.zip" -d "$base/work"
+    test -d "$base/work/ADNI_T1w" || {
+        echo "STOP: The ZIP layout differs from the tutorial. Ask the instructor."
+        exit 1
+    }
+fi
+echo "Ready: $base"
+BASH
+```
+
+## Part 2: DICOM to NIfTI Conversion
+
+MRI scanners produce DICOM files. Neuroimaging software (like FreeSurfer) prefers NIfTI files. We will use dcm2niix to read the DICOMs and write compressed NIfTI files into your own folder.
 
 ### 1. Load the converter module
 
-On HiPerGator, dcm2niix is bundled with MRIcroGL. Run this specific command to load the tool and its dependencies:
+On HiPerGator, dcm2niix is bundled with MRIcroGL:
 
-```module load mricrogl gcc/5.2.0 pigz```
-### 2. Convert the images
-
-We will convert the DICOMs and output them into a new folder called nifti_output. (Note: The command below assumes the unzipped ADNI_T1w folder contains the DICOM subfolders).
-
-### Create a temporary folder for NIfTIs
-```mkdir nifti_output```
-
-### Run conversion
-
-Notes about the flags for options.
+```bash
+module load mricrogl gcc/5.2.0 pigz
 ```
--z y: Compresses the output (creates .nii.gz)
--o: Output directory
--f: Filename format (%p=protocol, %i=ID)
-```
-Command to run.
-```dcm2niix -z y -o nifti_output -f "%p_%i" ADNI_T1w```
 
-Check your nifti_output folder (ls nifti_output). You should see .nii.gz files corresponding to the subjects.
+### 2. Convert the images once
+
+Run this block in the same interactive session after loading the module. It refuses to repeat conversion if converted files or your BIDS folder already exist. If you already converted your images, go to Part 3 instead.
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+base=/blue/psy4930/share/students/$USER/Module3
+source_dir=/blue/psy4930/share/data/Module3
+cd "$base"
+if [ -e nifti_output ] || [ -L nifti_output ] || [ -e ADNI_bids ] || [ -L ADNI_bids ]; then
+    echo "STOP: Conversion or BIDS organization has already started. Inspect your existing files."
+    exit 1
+fi
+if [ -d "$base/work/ADNI_T1w" ]; then
+    dicoms="$base/work/ADNI_T1w"
+elif [ -d "$base/ADNI_T1w" ]; then
+    dicoms="$base/ADNI_T1w"  # For students who used the older instructions.
+else
+    dicoms="$source_dir/ADNI_T1w"
+fi
+test -d "$dicoms" || { echo "STOP: DICOM directory not found."; exit 1; }
+mkdir nifti_output
+dcm2niix -z y -o "$base/nifti_output" -f "%p_%i" "$dicoms"
+ls -lh nifti_output
+BASH
+```
+
+`-z y` creates compressed `.nii.gz` images. `-o` sets the output directory, and `-f` sets the filename. Check that the output contains the expected scans for subjects 6303 and 6367 before continuing. Do not run conversion again just because the output names differ from the examples.
 
 ## Part 3: BIDS Formatting
 BIDS (Brain Imaging Data Structure) is the standard for organizing data. We will create a simplified version: Subject -> Session -> Type -> File.
@@ -90,29 +128,44 @@ Module3/
                 └── sub-6367_ses-01_T1w.nii.gz
 ```
 
-Steps to Organize:
+Steps to organize:
 
-Run these commands to move your converted files into the correct structure.
+Move the images into BIDS folders; do not copy them. This also moves any matching JSON sidecars. The block checks that there is exactly one image for each subject and refuses to overwrite an existing destination. If it stops, inspect the filenames and ask for help rather than making another copy of the data.
 
+```bash
+bash <<'BASH'
+set -euo pipefail
+shopt -s nullglob
+cd "/blue/psy4930/share/students/$USER/Module3"
+
+# Check both subjects before moving either one.
+for id in 6303 6367; do
+    images=(nifti_output/*"$id"*.nii.gz)
+    if [ "${#images[@]}" -ne 1 ]; then
+        echo "STOP: Expected one converted image for $id; found ${#images[@]}."
+        exit 1
+    fi
+    dest="ADNI_bids/sub-$id/ses-01/anat/sub-${id}_ses-01_T1w"
+    for suffix in .nii.gz .json; do
+        if [ -e "$dest$suffix" ] || [ -L "$dest$suffix" ]; then
+            echo "STOP: $dest$suffix already exists. Reuse your organized data."
+            exit 1
+        fi
+    done
+done
+for id in 6303 6367; do
+    images=(nifti_output/*"$id"*.nii.gz)
+    image=${images[0]}
+    dest="ADNI_bids/sub-$id/ses-01/anat/sub-${id}_ses-01_T1w"
+    mkdir -p "$(dirname "$dest")"
+    mv -n "$image" "$dest.nii.gz"
+    sidecar="${image%.nii.gz}.json"
+    if [ -f "$sidecar" ]; then
+        mv -n "$sidecar" "$dest.json"
+    fi
+done
+BASH
 ```
-# 1. Create the BIDS root directory
-mkdir ADNI_bids
-
-# --- Setup Subject 1 (6303) ---
-# Create the folder tree
-mkdir -p ADNI_bids/sub-6303/ses-01/anat
-
-# Move and Rename the file (Replace the *6303*.nii.gz as needed. You will also need to include the path to the file if working in a different directory)
-mv *6303*.nii.gz ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz
-
-# --- Setup Subject 2 (6367) ---
-# Create the folder tree
-mkdir -p ADNI_bids/sub-6367/ses-01/anat
-
-# Move and Rename the file
-mv *6367*.nii.gz ADNI_bids/sub-6367/ses-01/anat/sub-6367_ses-01_T1w.nii.gz
-```
-Note: Depending on how dcm2niix named your files, you may need to use ls to see the exact names to use in the mv command.
 
 ## Part 4: FreeSurfer Processing Script
 Now we will write the script to process the data. This script submits a "Job" to the cluster so you don't have to keep your computer on while it runs.
@@ -133,6 +186,7 @@ Open VS Code (or a text editor). Copy the code below. You MUST edit the lines ma
 #SBATCH --account=psy4930                # Allocation name
 #SBATCH --qos=psy4930-b                  # Burst allocation
 #SBATCH --output=recon-all_sub-6303_%j.log   # Standard output log
+set -euo pipefail
 pwd; hostname; date
 
 # Load FreeSurfer
@@ -142,7 +196,7 @@ module load freesurfer/7.4.1
 
 # 1. Set your base directory (Where you did your work in Part 1)
 # <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/YOUR_USERNAME/Module3)
-export BASE_DIR="/blue/psy4930/share/students/YOUR_USERNAME/Module3" # <--- CHANGE THIS to match your path
+export BASE_DIR="/blue/psy4930/share/students/$USER/Module3" # <--- CHANGE THIS only if you used a different location
 
 # 2. Define where FreeSurfer should save results (Derivatives)
 export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer" # <--- You might need to CHANGE THIS to match your path
@@ -158,6 +212,13 @@ fi
 # 3. Define the Input Image (NIfTI file)
 # Ensure this matches the path you created in Part 3
 INPUT_IMG="$BASE_DIR/ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz" # <--- You might need to CHANGE THIS to match your path
+
+# Refuse to start a second full run over an existing subject.
+test -r "$INPUT_IMG" || { echo "Missing input: $INPUT_IMG"; exit 1; }
+if [ -e "$SUBJECTS_DIR/sub-6303" ] || [ -L "$SUBJECTS_DIR/sub-6303" ]; then
+    echo "STOP: sub-6303 already exists. Check its log before resubmitting."
+    exit 1
+fi
 
 # --- RUNNING FREESURFER ---
 
@@ -203,9 +264,10 @@ dos2unix recon-all_sub-6367.sh
 ## Part 5: Submit and Verify
 ### 1. Submit the Jobs
 
-Run these commands in the terminal:
+First enter your Module3 directory. Submit each subject once, and check `squeue -u "$USER"` before submitting again. Do not run two jobs for the same subject at the same time.
 
-```
+```bash
+cd "/blue/psy4930/share/students/$USER/Module3"
 sbatch recon-all_sub-6303.sh
 sbatch recon-all_sub-6367.sh
 ```
@@ -235,7 +297,7 @@ If the log stops abruptly without the "finished without error" message, you like
 
 Edit your script: Change ```#SBATCH --mem=24gb``` to ```#SBATCH --mem=36gb```.
 
-Delete the partial subject folder in derivatives/freesurfer/sub-XXXX before restarting.
+Keep the log and ask the instructor whether the existing subject can be resumed. The script above deliberately stops when that subject directory already exists. Do not remove that check, rename the failed directory to make room for another copy, or delete a subject while a job is running. If a clean restart is needed, the instructor will help identify only the failed subject output that can be removed.
 
 **Command not found:**
 
@@ -251,3 +313,9 @@ Double-check that you updated the BASE_DIR in the script to point to your folder
 A screenshot of your ADNI_bids directory structure (showing the sub/ses/anat hierarchy).
 
 The .log files generated by SLURM (the text files proving the job finished without error).
+
+## Keep these results for later modules
+
+Modules 4, 5, 6, and 8 reuse your Module3 images or FreeSurfer results. Keep the BIDS NIfTIs and JSON files, the complete FreeSurfer subject directories, scripts, and logs in their existing locations. Point later tools to these paths rather than copying all of Module3.
+
+After both images have been checked, FreeSurfer has completed successfully, and the shared ZIP is still available, the instructor can help you remove your private extracted DICOM folder (`Module3/work/ADNI_T1w`, or `Module3/ADNI_T1w` from older instructions) and any redundant private ZIP. Do not delete the shared source or your BIDS/FreeSurfer results. Empty `nifti_output` folders take very little space; inspect any remaining files before removing them.

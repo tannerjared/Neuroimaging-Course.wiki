@@ -22,12 +22,8 @@ Once data are set up, running a VBM analysis is straightforward. The most challe
 
 For the VBM analysis, organization of files depends on what type of analysis you are doing. If you are running a between-group analysis, the convention is to group or name all the "control" MRIs so they group together and all the "patient" MRIs so they group together. For example, prepend con_ for control and pat_ for patient. In CAT12 it's easiest to have all group MRI in one directory and another group in another directory. For the homework, this has already been done for you.
 
-Data are stored in a directory called vbm, which is in /blue/psy4930/share/data/Module7
+Data are stored in `/blue/psy4930/share/data/Module7/vbm`. Use **Step 1 below once** to make a working copy of only the original T1 scans in `Module7/vbm`. Do not copy the full Module7 directory or repeat the setup when you reach the detailed tutorial. If you already started in a different folder, keep that location rather than creating a second copy.
 
-Copy that to your directory using the Terminal (or can use the file system in the browser in ood.ufl.edu):
-`
-cp -fr /blue/psy4930/share/data/Module7/vbm /blue/psy4930/share/students/{gatorlink}/
-`
 Use a Matlab session for this (I've had good experiences with Matlab R2024b but you can try a different version; I had some problems with 2025b). Request 8 cores, about 32 GB of RAM, and to be safe, request at least 24 hours. You will need to use psy4930-b under QoS (refer to the video) and make sure Cluster partition has "default" selected.
 
 My tutorial is mostly based on one created by Dr. Jahn. You can refer to these. We are using different data but his guide is a great resource.
@@ -43,9 +39,9 @@ Again, the preprocessing can take 6+ hours, so plan accordingly.
 
 Note: Sometimes not all the brains complete preprocessing. The Matlab window should tell you how many completed. Another way to check is to run a command like this from your vbm directory:
 
-`for d in {Con,Sz}/sub-*/; do sub=$(basename "$d"); [ ! -f "${d}anat/catreport_${sub}_T1w.pdf" ] && echo "Missing: $d"; done`
+Use the report check in **Step 8 below**. It also finds subjects whose report directory was never created.
 
-That will tell you which brains need to be re-processed. Select any that failed and process them before moving to the VBM analysis.
+Use the report check and MATLAB log to identify failed subjects. Reprocess only confirmed failures before moving to the VBM analysis.
 
 If you follow along with the video, you should have everything you need to submit the homework (a screenshot of results).
 
@@ -76,7 +72,7 @@ The same general workflow also applies to many other two-group studies.
 
 You will complete the analysis in this order:
 
-1. Copy the VBM data into **your own writable directory**.
+1. Stage only the original T1 scans in **your own writable directory**, once.
 2. Launch **MATLAB** on HiPerGator.
 3. Add **SPM12** to the MATLAB path.
 4. Open **CAT12** through SPM.
@@ -106,37 +102,79 @@ This tutorial assumes your data are already arranged in two folders, one per gro
 
 ---
 
-## Step 1: Copy the data into your own directory
+## Step 1: Set up one writable copy of the original scans
 
-Do **not** work directly in a shared class or lab directory. Copy the full VBM folder into a location that **you own and can write to**.
+CAT12/SPM needs a writable workspace for this exercise. We will copy **only the original T1 images and their JSON sidecars**, keeping the `Con` and `Sz` subject folders. We will not copy anyone else's preprocessing results, `2ndLevel` analyses, archives, or software. Do not use hard links or symbolic links for these working images.
 
-You can copy the folder with either the file browser or the terminal.
+Run the following block once in a HiPerGator Terminal. It checks the layout used in this tutorial: 20 subjects in each group, with one original T1 image per subject in `anat`. If your dataset has a different layout or contains both `.nii` and `.nii.gz` versions of one scan, it stops before copying; ask the instructor which files to use.
 
-### Option A: Copy with the file browser
-
-1. Go to the shared data location.
-2. Find the VBM folder or `Module7` folder.
-3. Copy it.
-4. Navigate to **your own working directory**.
-5. Paste it there.
-
-Your goal is to create your **own full copy** of the analysis folder, not to edit the shared original.
-
-### Option B: Copy with the terminal
-
-A recursive copy command was shown in the video. The exact paths will depend on your environment, but the general form is:
+If your Module7 folder already exists, the block also stops. Keep using it if setup is complete. For an interrupted copy, inspect the existing folder with the instructor instead of rerunning into another directory.
 
 ```bash
-cp -fR /blue/psy4930/share/data/Module7 /blue/psy4930/$USER/
+bash <<'BASH'
+set -euo pipefail
+shopt -s nullglob
+source_dir=/blue/psy4930/share/data/Module7/vbm
+base=/blue/psy4930/share/students/$USER/Module7
+
+if [ -e "$base" ] || [ -L "$base" ]; then
+    echo "STOP: $base already exists. Inspect and reuse it."
+    exit 1
+fi
+inputs=()
+for group in Con Sz; do
+    subjects=("$source_dir/$group"/sub-*/)
+    if [ "${#subjects[@]}" -ne 20 ]; then
+        echo "STOP: Expected 20 subject folders in $group; found ${#subjects[@]}."
+        exit 1
+    fi
+    for subject in "${subjects[@]}"; do
+        scans=("${subject}"anat/sub-*_T1w.nii "${subject}"anat/sub-*_T1w.nii.gz)
+        if [ "${#scans[@]}" -ne 1 ] || [ ! -r "${scans[0]}" ]; then
+            echo "STOP: Expected one readable original T1 scan in ${subject}anat."
+            exit 1
+        fi
+        inputs+=("${scans[0]}")
+    done
+done
+
+mkdir -p "$(dirname "$base")"
+mkdir "$base"
+mkdir "$base/vbm"
+for source in "${inputs[@]}"; do
+    relative=${source#"$source_dir/"}
+    dest="$base/vbm/$relative"
+    mkdir -p "$(dirname "$dest")"
+    if [[ "$source" == *.nii.gz ]]; then
+        # Write one uncompressed working image; keep the compressed master shared.
+        gzip -dc "$source" > "${dest%.gz}"
+        stem=${source%.nii.gz}
+        dest_stem=${dest%.nii.gz}
+    else
+        cp --reflink=auto "$source" "$dest"
+        chmod u+rw "$dest"
+        stem=${source%.nii}
+        dest_stem=${dest%.nii}
+    fi
+    if [ -f "$stem.json" ]; then
+        cp --reflink=auto "$stem.json" "$dest_stem.json"
+        chmod u+rw "$dest_stem.json"
+    fi
+done
+printf 'Staged %s original scans in %s/vbm\n' "${#inputs[@]}" "$base"
+du -sh "$base/vbm"
+BASH
 ```
 
-Important points:
+`--reflink=auto` uses storage-sharing copies if the filesystem supports them; otherwise it makes ordinary independent copies. We cannot assume this saves space on HiPerGator. The main saving here is limiting what we copy. Compressed originals are expanded directly into a single `.nii` working file for SPM, without retaining a second private `.nii.gz` copy.
 
-- `-R` means **recursive**, so the entire folder tree is copied.
-- the destination should be **your** folder
-- check that the copy finished before moving on
+In MATLAB, set your working directory with:
 
-After copying, confirm that the folder structure looks correct and that both group folders are present.
+```matlab
+cd(fullfile('/blue/psy4930/share/students', getenv('USER'), 'Module7', 'vbm'))
+```
+
+MATLAB does not expand `$USER` when you paste it into a path field. Use your actual Gatorlink ID there, or the command above. Keep using the same directory for preprocessing, smoothing, and group analysis. See [Managing course storage](Managing-course-storage).
 
 ---
 
@@ -237,7 +275,7 @@ In CAT12:
 2. choose **Volumes**
 3. navigate to **your copied VBM folder**, not the shared original
 4. go to the top-level folder that contains **both groups**
-5. use a file filter such as `nii.*`
+5. use the file filter `^sub-.*_T1w\.nii$` to select the original scans, not the generated images
 6. use **recursive selection** so CAT12 searches through subfolders
 
 ### What you should see
@@ -262,9 +300,11 @@ After all expected files are selected:
 
 1. click **Done**
 2. confirm the file list looks correct
-3. click **Run**
+3. under **Writing options**, set **Surface and thickness estimation** to **No** for this volume-based assignment; we do not use cortical surfaces here
+4. retain the modulated normalized gray matter maps (`mwp1*`), reports, and XML information needed for TIV and quality checks
+5. save your batch in your Module7 directory, then click **Run**
 
-CAT12 will then process each subject.
+CAT12 will then process each subject. Leave the other settings as demonstrated in the tutorial. The [CAT documentation](https://neuro-jena.github.io/cat12-help/) describes surface estimation as an additional analysis; it is not needed for this VBM exercise. If you already completed preprocessing with surfaces enabled, reuse those results rather than processing again just to change this setting.
 
 ---
 
@@ -290,7 +330,7 @@ In the video example, only **27 of 40** subjects finished on the first attempt. 
 
 For a completed subject, the subject's `anat` folder should usually contain:
 
-- Four directories (label, MRI, report, surf)
+- Output directories such as `label`, `mri`, and `report`; `surf` is not required when surface estimation is disabled
 - a **CAT report PDF** in the report directory
 
 A completed subject typically has a file like this:
@@ -330,9 +370,11 @@ You can do this in either of two ways:
 From your VBM directory, a command like this can help:
 
 ```bash
-for d in */sub-*/anat/report/; do
-    if [ -z "$(find "$d" -name "catreport_sub-*_T1w.pdf")" ]; then
-        echo "Missing report in: $d"
+for d in Con/sub-*/ Sz/sub-*/; do
+    [ -d "$d" ] || continue
+    reports=$(find "${d}anat" -type f -name 'catreport_*.pdf' -print)
+    if [ -z "$reports" ]; then
+        echo "Check this subject; no CAT report found: $d"
     fi
 done
 ```
@@ -342,7 +384,7 @@ This command assumes:
 - your group folders are named `Con` and `Sz`
 - subject folders are named like `sub-001`
 
-If your folder names differ, update the command accordingly.
+If your folder names differ, update the command accordingly. A report is a useful check, not proof of success: also inspect the MATLAB log, the expected `mwp1` image, and the quality report. If your CAT version uses a different output layout, ask the instructor to locate those outputs before rerunning subjects.
 
 ### Reprocessing workflow
 
@@ -374,12 +416,14 @@ In the SPM12 GUI:
 
 1. click **Smooth**
 2. double-click **Images to smooth**
-3. navigate to your `CAT12_Tutorial` directory
-4. enter `mwp1` in the **Filter** field
+3. navigate to your own `Module7/vbm` directory
+4. enter `^mwp1.*\.nii$` in the **Filter** field (this excludes already-smoothed `smwp1` images)
 5. click **Rec** to recursively find the files
 6. once the images are loaded, click **Done**
 7. keep the default smoothing kernel at `[8 8 8]`
 8. click the green **Go** button to run the job
+
+Run smoothing once for this kernel. If the expected `smwp1` images already exist, inspect and reuse them; do not smooth them again or copy the whole dataset for another model.
 
 The CAT12 manual recommends a smoothing kernel in the range of **6–8 mm**. For this tutorial, keep the default value of **[8 8 8]**.
 
@@ -617,7 +661,7 @@ Use this checklist before trusting your results.
 
 ### Data setup
 
-- [ ] I copied the VBM folder into my own directory.
+- [ ] I staged the original scans once in my own Module7/vbm directory.
 - [ ] I am not working in the shared directory.
 - [ ] My two groups are in separate folders.
 
@@ -629,7 +673,7 @@ Use this checklist before trusting your results.
 
 ### Segmentation
 
-- [ ] I selected the correct `.nii` or `.nii.gz` files recursively.
+- [ ] I selected only the original `sub-*_T1w.nii` working images recursively.
 - [ ] The total number of selected files matches what I expected.
 - [ ] CAT12 finished processing all intended subjects.
 - [ ] Each completed subject has a CAT report.
@@ -716,3 +760,9 @@ If you stay organized and verify each step before moving on, you avoid most of t
 ## What You Turn In
 
 For this assignment, please upload a screenshot of the Matlab session showing some results.
+
+## Keep one set of preprocessing results
+
+For another contrast, use the existing model where appropriate. For a different model, make a small, clearly named model directory under `Module7/vbm` and select the existing smoothed images; do not duplicate `Con` and `Sz`. Keep the image paths unchanged because SPM batches and `SPM.mat` refer to them.
+
+Keep your working scans, CAT outputs, reports, TIV values, saved batches, and statistical results through grading. Reprocess only failed subjects after checking their logs. Do not delete intermediate files during an active job. After grading, use the instructor's cleanup instructions rather than removing files that a saved model may still need.

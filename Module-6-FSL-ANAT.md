@@ -25,7 +25,9 @@ Reference overview of FSL tools: https://fsl.fmrib.ox.ac.uk/fsl/fslwiki/FslOverv
 ---
 
 ### Command(s) to run
-Run these commands on HiPerGator from the directory where you want outputs saved:
+Use the T1 image already in your Module3 BIDS directory as input; there is no need to copy it into Module6. Run these commands from your own Module6 working directory, so `fsl_anat` writes its outputs there. Choose one subject and run the pipeline once. If its output directory already exists, inspect the log before starting again.
+
+See [Managing course storage](Managing-course-storage).
 
 ```bash
 module load fsl

@@ -1,3 +1,11 @@
+## Set up one CONN workspace
+
+Use one writable `Module9` folder in your student directory. Copy only the assigned subjects' original anatomical and functional inputs and required covariates, once, following the dataset layout demonstrated in the video. Do not copy preprocessed data, another student's project, or the entire course directory. For this workflow, keep private working inputs: preprocessing can write files alongside the images, so do not replace them with links to shared originals without a tested instructor setup.
+
+Use the shared SPM/CONN installations rather than copying software into Module9. Save your CONN project in your own Module9 directory. When returning to the assignment, open that project; do not start another full project or repeat completed preprocessing. Use the same project's second-level tools for additional analyses.
+
+Keep both the project `.mat` file and its associated data/results folders through grading. A project file alone is not a backup of the images it refers to. Do not move those folders, remove intermediates during processing, or delete files to save space without checking their role with the instructor. See [Managing course storage](Managing-course-storage).
+
 CONN is a front-end for SPM, which is one of the most influential fMRI software packages.
 
 Spend time on the CONN website: [https://web.conn-toolbox.org/](https://web.conn-toolbox.org/)
