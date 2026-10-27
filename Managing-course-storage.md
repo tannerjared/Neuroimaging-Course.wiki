@@ -1,6 +1,6 @@
 # Managing course storage
 
-With a class of 60 students, a small extra copy per person can become a large amount of data. Keep shared inputs in the class data directory and keep your own scripts, working files, and results in one student directory.
+With a class, a small extra copy per person can become a large amount of data. Keep shared inputs in the class data directory and keep your own scripts, working files, and results in one student directory.
 
 ## Before copying anything
 
