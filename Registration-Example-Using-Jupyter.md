@@ -1,4 +1,4 @@
-# PSY4930 Lab: Brain Image Registration (HiPerGator + JupyterLab)
+# psb4353c Lab: Brain Image Registration (HiPerGator + JupyterLab)
 
 ## Goal
 Learn how we align an individual brain to a universal “average” brain (**MNI space**) so we can compare neuroimaging and neuropsychological data across people.
@@ -13,24 +13,24 @@ Learn how we align an individual brain to a universal “average” brain (**MNI
 
 ### A) Create a shortcut to the class directory
 ```bash
-ln -s /blue/psy4930 ~/psy4930
+ln -s /blue/psb4353c ~/psb4353c
 ```
 
-### B) Install the PSY4930 Jupyter kernel (one-time setup)
+### B) Install the psb4353c Jupyter kernel (one-time setup)
 ```bash
-/blue/psy4930/share/data/neurotools/envs/psy4930/bin/python -m ipykernel install --user --name psy4930 --display-name "PSY4930 Class Kernel"
+/blue/psb4353c/share/data/neurotools/envs/psb4353c/bin/python -m ipykernel install --user --name psb4353c --display-name "psb4353c Class Kernel"
 ```
 
 ### C) Create your personal class folder and copy the notebook
 This creates your folder (if needed) and copies the notebook you will run:
 ```bash
-mkdir -p /blue/psy4930/$USER
-cp /blue/psy4930/share/data/registration/class_image_registration_demo.ipynb /blue/psy4930/$USER/
+mkdir -p /blue/psb4353c/$USER
+cp /blue/psb4353c/share/data/registration/class_image_registration_demo.ipynb /blue/psb4353c/$USER/
 ```
 
 **Sanity check (optional):**
 ```bash
-ls -lh /blue/psy4930/$USER/class_image_registration_demo.ipynb
+ls -lh /blue/psb4353c/$USER/class_image_registration_demo.ipynb
 ```
 
 ---
@@ -49,10 +49,10 @@ ls -lh /blue/psy4930/$USER/class_image_registration_demo.ipynb
 ## Phase 3 — Open the notebook and select the correct kernel
 
 1. In JupyterLab’s left sidebar, open:
-   - `psy4930` → your GatorLink ID (your `$USER` folder)
+   - `psb4353c` → your GatorLink ID (your `$USER` folder)
 2. Open **class_image_registration_demo.ipynb**.
 3. **CRITICAL:** In the top-right kernel selector, choose:
-   - **PSY4930 Class Kernel**
+   - **psb4353c Class Kernel**
 
 If you do not select the class kernel, cells may fail due to missing Python packages.
 
@@ -103,5 +103,5 @@ If you do not select the class kernel, cells may fail due to missing Python pack
 
 ## Troubleshooting (quick)
 - **Kernel not found:** Re-run Phase 1B, then refresh JupyterLab.
-- **Permission/path issues:** Confirm you opened the notebook from `/blue/psy4930/$USER/` and not from a read-only shared folder.
+- **Permission/path issues:** Confirm you opened the notebook from `/blue/psb4353c/$USER/` and not from a read-only shared folder.
 - **Out of memory/time:** Relaunch JupyterLab with the requested resources (or higher if instructed).

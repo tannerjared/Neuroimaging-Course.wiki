@@ -22,9 +22,9 @@ Once data are set up, running a VBM analysis is straightforward. The most challe
 
 For the VBM analysis, organization of files depends on what type of analysis you are doing. If you are running a between-group analysis, the convention is to group or name all the "control" MRIs so they group together and all the "patient" MRIs so they group together. For example, prepend con_ for control and pat_ for patient. In CAT12 it's easiest to have all group MRI in one directory and another group in another directory. For the homework, this has already been done for you.
 
-Data are stored in `/blue/psy4930/share/data/Module7/vbm`. Use **Step 1 below once** to make a working copy of only the original T1 scans in `Module7/vbm`. Do not copy the full Module7 directory or repeat the setup when you reach the detailed tutorial. If you already started in a different folder, keep that location rather than creating a second copy.
+Data are stored in `/blue/psb4353c/share/data/Module7/vbm`. Use **Step 1 below once** to make a working copy of only the original T1 scans in `Module7/vbm`. Do not copy the full Module7 directory or repeat the setup when you reach the detailed tutorial. If you already started in a different folder, keep that location rather than creating a second copy.
 
-Use a Matlab session for this (I've had good experiences with Matlab R2024b but you can try a different version; I had some problems with 2025b). Request 8 cores, about 32 GB of RAM, and to be safe, request at least 24 hours. You will need to use psy4930-b under QoS (refer to the video) and make sure Cluster partition has "default" selected.
+Use a Matlab session for this (I've had good experiences with Matlab R2024b but you can try a different version; I had some problems with 2025b). Request 8 cores, about 32 GB of RAM, and to be safe, request at least 24 hours. You will need to use psb4353c-b under QoS (refer to the video) and make sure Cluster partition has "default" selected.
 
 My tutorial is mostly based on one created by Dr. Jahn. You can refer to these. We are using different data but his guide is a great resource.
 
@@ -114,8 +114,8 @@ If your Module7 folder already exists, the block also stops. Keep using it if se
 bash <<'BASH'
 set -euo pipefail
 shopt -s nullglob
-source_dir=/blue/psy4930/share/data/Module7/vbm
-base=/blue/psy4930/share/students/$USER/Module7
+source_dir=/blue/psb4353c/share/data/Module7/vbm
+base=/blue/psb4353c/share/students/$USER/Module7
 
 if [ -e "$base" ] || [ -L "$base" ]; then
     echo "STOP: $base already exists. Inspect and reuse it."
@@ -171,7 +171,7 @@ BASH
 In MATLAB, set your working directory with:
 
 ```matlab
-cd(fullfile('/blue/psy4930/share/students', getenv('USER'), 'Module7', 'vbm'))
+cd(fullfile('/blue/psb4353c/share/students', getenv('USER'), 'Module7', 'vbm'))
 ```
 
 MATLAB does not expand `$USER` when you paste it into a path field. Use your actual Gatorlink ID there, or the command above. Keep using the same directory for preprocessing, smoothing, and group analysis. See [Managing course storage](Managing-course-storage).
@@ -190,8 +190,8 @@ Suggested settings:
 - cores: **8**
 - memory: **32 GB RAM**
 - time: **24 hours**
-- account: **psy4930**
-- QoS: **psy4930-b**
+- account: **psb4353c**
+- QoS: **psb4353c-b**
 
 Preprocessing often takes several hours. A full run may take **6 hours or more**, depending on the data and system load.
 
@@ -220,7 +220,7 @@ If spm does not open, add it to the path as described below.
 Example SPM12 location:
 
 ```text
-/blue/psy4930/share/data/neurotools/spm12
+/blue/psb4353c/share/data/neurotools/spm12
 ```
 
 ### Common issue: MATLAB cannot save the default path
@@ -265,7 +265,7 @@ Fix that before moving on.
 
 ## Step 5: Run segmentation on all structural scans
 
-This is the main preprocessing step for the VBM analysis. **Make sure you are in your directory within the MATLAB main window.** For example, if your data are in `/blue/psy4930/share/students/$USER/Module7/vbm`, you should have that path in the MATLAB navigation bar near the top of the MATLAB window (not in SPM or CAT12). This will reduce the potential for permissions errors.
+This is the main preprocessing step for the VBM analysis. **Make sure you are in your directory within the MATLAB main window.** For example, if your data are in `/blue/psb4353c/share/students/$USER/Module7/vbm`, you should have that path in the MATLAB navigation bar near the top of the MATLAB window (not in SPM or CAT12). This will reduce the potential for permissions errors.
 
 ### Open the segmentation module
 

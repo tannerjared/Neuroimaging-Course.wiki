@@ -36,8 +36,8 @@ Finally, the software calculates precisely how much the participant moved overal
    ```bash
    bash <<'BASH'
    set -euo pipefail
-   source_dir=/blue/psy4930/share/data/Module10
-   base=/blue/psy4930/share/students/$USER/Module10
+   source_dir=/blue/psb4353c/share/data/Module10
+   base=/blue/psb4353c/share/students/$USER/Module10
    test -r "$source_dir/derivatives/eddy_params.json"
    test -d "$source_dir/sub-004"
    test -d "$source_dir/sub-005"
@@ -71,8 +71,8 @@ Finally, the software calculates precisely how much the participant moved overal
    #SBATCH --mem=64GB
    #SBATCH --ntasks=1
    #SBATCH --cpus-per-task=10
-   #SBATCH --account=psy4930
-   #SBATCH --qos=psy4930
+   #SBATCH --account=psb4353c
+   #SBATCH --qos=psb4353c
    #SBATCH --mail-type=END,FAIL
    #SBATCH --mail-user=YOUR_GATORLINK@ufl.edu
    #SBATCH --partition=hpg-turin
@@ -83,8 +83,8 @@ Finally, the software calculates precisely how much the participant moved overal
    module load cuda gcc/5.2.0
 
    subject=sub-005
-   source_dir=/blue/psy4930/share/data/Module10
-   base=/blue/psy4930/share/students/$USER/Module10
+   source_dir=/blue/psb4353c/share/data/Module10
+   base=/blue/psb4353c/share/students/$USER/Module10
    work_dir="$base/work/$subject"
    test -r "$base/code/eddy_params.json"
    test -d "$source_dir/$subject"
@@ -100,7 +100,7 @@ Finally, the software calculates precisely how much the participant moved overal
        -B "$work_dir/tmp:/tmp" \
        -B "$work_dir/tmp:/var/tmp" \
        -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt:ro \
-       /blue/psy4930/share/data/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
+       /blue/psb4353c/share/data/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
        --participant-label "$subject" \
        --skip-bids-validation \
        --nprocs 10 \
@@ -151,8 +151,8 @@ Submit the image files called:
 Because of the `$USER` variable, you can find these in your processed directories here:
 
 ```bash
-/blue/psy4930/share/students/$USER/Module10/derivatives/qsiprep/sub-004/ses-04/figures
-/blue/psy4930/share/students/$USER/Module10/derivatives/qsiprep/sub-005/ses-04/figures
+/blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-004/ses-04/figures
+/blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-005/ses-04/figures
 ```
 
 ## Troubleshooting

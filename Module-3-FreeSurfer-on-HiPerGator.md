@@ -26,10 +26,10 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
 
 ### 2. Define Your Directories
 
-We will use one Module3 working directory for the semester. `$USER` is your Gatorlink ID. The examples use `/blue/psy4930/share/students/$USER`; if you already work under `/blue/psy4930/$USER`, use that location consistently instead. Do not make a second copy to match the examples.
+We will use one Module3 working directory for the semester. `$USER` is your Gatorlink ID. The examples use `/blue/psb4353c/share/students/$USER`; if you already work under `/blue/psb4353c/$USER`, use that location consistently instead. Do not make a second copy to match the examples.
 
-* **Shared inputs:** `/blue/psy4930/share/data/Module3`
-* **Your work:** `/blue/psy4930/share/students/$USER/Module3`
+* **Shared inputs:** `/blue/psb4353c/share/data/Module3`
+* **Your work:** `/blue/psb4353c/share/students/$USER/Module3`
 
 Keep the class ZIP in the shared directory. If the instructor has already extracted `ADNI_T1w` there, we can read those DICOMs directly. Otherwise, the setup below extracts from the shared ZIP into your own temporary working directory. Neither option copies the ZIP.
 
@@ -42,8 +42,8 @@ Paste the entire block into your Terminal. It stops if Module3 already exists so
 ```bash
 bash <<'BASH'
 set -euo pipefail
-source_dir=/blue/psy4930/share/data/Module3
-base=/blue/psy4930/share/students/$USER/Module3
+source_dir=/blue/psb4353c/share/data/Module3
+base=/blue/psb4353c/share/students/$USER/Module3
 
 if [ -e "$base" ] || [ -L "$base" ]; then
     echo "STOP: $base already exists. Reuse your work; do not copy it again."
@@ -88,8 +88,8 @@ Run this block in the same interactive session after loading the module. It refu
 ```bash
 bash <<'BASH'
 set -euo pipefail
-base=/blue/psy4930/share/students/$USER/Module3
-source_dir=/blue/psy4930/share/data/Module3
+base=/blue/psb4353c/share/students/$USER/Module3
+source_dir=/blue/psb4353c/share/data/Module3
 cd "$base"
 if [ -e nifti_output ] || [ -L nifti_output ] || [ -e ADNI_bids ] || [ -L ADNI_bids ]; then
     echo "STOP: Conversion or BIDS organization has already started. Inspect your existing files."
@@ -136,7 +136,7 @@ Move the images into BIDS folders; do not copy them. This also moves any matchin
 bash <<'BASH'
 set -euo pipefail
 shopt -s nullglob
-cd "/blue/psy4930/share/students/$USER/Module3"
+cd "/blue/psb4353c/share/students/$USER/Module3"
 
 # Check both subjects before moving either one.
 for id in 6303 6367; do
@@ -183,8 +183,8 @@ Open VS Code (or a text editor). Copy the code below. You MUST edit the lines ma
 #SBATCH --cpus-per-task=4                # Use 4 cores on node
 #SBATCH --mem=36gb                       # Job memory request (Using 36gb to reduce chance of receiving out of memory error)
 #SBATCH --time=12:00:00                  # Time limit hrs:min:sec
-#SBATCH --account=psy4930                # Allocation name
-#SBATCH --qos=psy4930-b                  # Burst allocation
+#SBATCH --account=psb4353c                # Allocation name
+#SBATCH --qos=psb4353c-b                  # Burst allocation
 #SBATCH --output=recon-all_sub-6303_%j.log   # Standard output log
 set -euo pipefail
 pwd; hostname; date
@@ -195,8 +195,8 @@ module load freesurfer/7.4.1
 # --- DEFINING PATHS ---
 
 # 1. Set your base directory (Where you did your work in Part 1)
-# <--- CHANGE THIS to match your path (e.g., /blue/psy4930/share/students/YOUR_USERNAME/Module3)
-export BASE_DIR="/blue/psy4930/share/students/$USER/Module3" # <--- CHANGE THIS only if you used a different location
+# <--- CHANGE THIS to match your path (e.g., /blue/psb4353c/share/students/YOUR_USERNAME/Module3)
+export BASE_DIR="/blue/psb4353c/share/students/$USER/Module3" # <--- CHANGE THIS only if you used a different location
 
 # 2. Define where FreeSurfer should save results (Derivatives)
 export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer" # <--- You might need to CHANGE THIS to match your path
@@ -267,7 +267,7 @@ dos2unix recon-all_sub-6367.sh
 First enter your Module3 directory. Submit each subject once, and check `squeue -u "$USER"` before submitting again. Do not run two jobs for the same subject at the same time.
 
 ```bash
-cd "/blue/psy4930/share/students/$USER/Module3"
+cd "/blue/psb4353c/share/students/$USER/Module3"
 sbatch recon-all_sub-6303.sh
 sbatch recon-all_sub-6367.sh
 ```

@@ -14,7 +14,7 @@ What we will do for quality assessment is use two semi-automated tools to provid
 
 Doing the first tutorial requires you to have completed the two recon-all commands. Some students had issues with running out of memory. Rather than keeping trying over and over, I've made the two processed brains available to students who need these. Copy only a missing subject that you need, once, into your existing `Module3/ADNI_bids/derivatives/freesurfer` directory. Do not merge it into a partial subject directory; ask me to help resolve that first. These must be private copies because the steps below may rename surface files.
 
-The processed brains are in `/blue/psy4930/share/data/Module4`
+The processed brains are in `/blue/psb4353c/share/data/Module4`
 
 Again, only copy those if your processing for Module 3 failed and I already gave you credit for it.
 
@@ -29,13 +29,13 @@ If you want to copy and paste commands or text to and from HiPerGator Desktop, w
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where your freesurfer output directory is):
 
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
+cd /blue/psb4353c/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer
 
 mkdir fsqc_out
 
-apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
+apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psb4353c/share/data/neurotools/fsqc.sif --subjects_dir /in --subjects sub-6303 sub-6367 --output_dir /out --skullstrip-html --surfaces-html --screenshots-html --fornix-html
 
-#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are in the directory where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
+#In the previous command $PWD is a variable that prints (calls) your current directory. Only use this if you are in the directory where the data are. Otherwise put in the full path (usually safer). Something like: apptainer run -B /blue/psb4353c/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer:/in
 
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
@@ -47,10 +47,10 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psy4930/share/data/neuroto
 ```
 In that case, rename the 4 files. In my case (update paths as needed), it was like this:
 ```
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6303/surf/
+cd /blue/psb4353c/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6303/surf/
 mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
-cd /blue/psy4930/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6367/surf/
+cd /blue/psb4353c/share/students/jjtanner/Module3/ADNI_bids/derivatives/freesurfer/sub-6367/surf/
 mv lh.pial.T1 lh.pial
 mv rh.pial.T1 rh.pial
 ```
@@ -65,7 +65,7 @@ This tutorial covers how to assess T1-weighted image quality using the CAT12 too
 ## Step 1: File Preparation in HiPerGator
 Set up your directory structure and copy your NIfTI files to be processed.
 
-1. Navigate to your user directory: `/blue/psy4930/$USER` or `/blue/psy4930/share/students/$USER`, and go into your BIDS folder.
+1. Navigate to your user directory: `/blue/psb4353c/$USER` or `/blue/psb4353c/share/students/$USER`, and go into your BIDS folder.
 2. Create a new directory named `CAT12` inside your `derivatives` folder (e.g., `derivatives/CAT12`). This will serve as both your input and output directory.
 3. Locate the original T1 NIfTI files for the participants you want to process. 
 4. **Copy** (do not move) these NIfTI files into the newly created `CAT12` folder. You can do this through the file explorer GUI or using the `cp` command in the terminal. *Note: You do not need the associated JSON files for this step.*
@@ -89,7 +89,7 @@ CAT12 requires significant computational resources, so we will request burst acc
 To use CAT12, MATLAB needs to know where the SPM12 software is located.
 
 1. Once MATLAB is open, click **Set Path** in the top menu, then click **Add Folder**.
-2. Navigate to the root directory `/`, then follow the path to: `/blue/psy4930/share/data/neurotools/`. If you cannot see this location, click on the Applications menu in the top left corner of the Matlab window, click on Xfce Terminal, type `cd /blue/psy4930` and then press enter/return. In the MATLAB Set Path window, try to navigate again to /blue/psy4930/share/data/neurotools/
+2. Navigate to the root directory `/`, then follow the path to: `/blue/psb4353c/share/data/neurotools/`. If you cannot see this location, click on the Applications menu in the top left corner of the Matlab window, click on Xfce Terminal, type `cd /blue/psb4353c` and then press enter/return. In the MATLAB Set Path window, try to navigate again to /blue/psb4353c/share/data/neurotools/
 3. Select the `spm12` folder to add it to your path.
 4. Click `Apply` and then `Okay` to close that window.
 
@@ -109,8 +109,8 @@ First check the MATLAB path with the instructor. A path or permissions error usu
     ```bash
     bash <<'BASH'
     set -euo pipefail
-    base=/blue/psy4930/$USER/neurotools
-    source_dir=/blue/psy4930/share/data/neurotools
+    base=/blue/psb4353c/$USER/neurotools
+    source_dir=/blue/psb4353c/share/data/neurotools
     test -r "$source_dir/spm12.zip"
     test -r "$source_dir/cat12_latest.zip"
     if [ -e "$base" ] || [ -L "$base" ]; then
@@ -129,9 +129,9 @@ First check the MATLAB path with the instructor. A path or permissions error usu
     mv "$base/cat12" "$base/spm12/toolbox/cat12"
     BASH
     ```
-4. Now go back to Step 3 above and add this to the Matlab path if that's where you copied and extracted the files: /blue/psy4930/{YOUR_GATORLINK}/neurotools/spm12
-5. Remove the /blue/psy4930/share/data/neurotools/spm12 path.
-6. If using MATLAB 2025b, see 4. under Step 3. Otherwise, if using an older version of MATLAB, click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psy4930/$USER`. Close the path window.
+4. Now go back to Step 3 above and add this to the Matlab path if that's where you copied and extracted the files: /blue/psb4353c/{YOUR_GATORLINK}/neurotools/spm12
+5. Remove the /blue/psb4353c/share/data/neurotools/spm12 path.
+6. If using MATLAB 2025b, see 4. under Step 3. Otherwise, if using an older version of MATLAB, click **Save**. If MATLAB prompts you with a warning asking if you want to save in a new location, click **OK** and then **Save** into your home directory `~/` or into `/blue/psb4353c/$USER`. Close the path window.
 7. Proceed with Steps 4 and 5.
 
 ## Step 4: Running the CAT12 Pipeline
@@ -141,7 +141,7 @@ First check the MATLAB path with the instructor. A path or permissions error usu
 4. Click on **Segment**. The Batch Editor window will open.
 5. In the Batch Editor, you will see a setting showing the job will split into separate processes based on your requested cores (e.g., 6). 
 6. Under the **Volumes** section, double-click to specify your files.
-7. Navigate to your `/blue/psy4930/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psy4930/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
+7. Navigate to your `/blue/psb4353c/share/students/$USER/.../derivatives/CAT12` directory. This could instead be `/blue/psb4353c/$USER/.../derivatives/CAT12`. Make sure you are where you have the data!
 8. Select the T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
 9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
 10. Leave all other settings as default. 
@@ -168,9 +168,9 @@ The generated visual report contains several important metrics that can be used 
 
 This is more for fun, but will give you additional experience with containers and scripting.
 
-Copy the script below (or from `/blue/psy4930/share/data/Module4`), update it accordingly, and submit it. You could instead watch the video below but it is more dated. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience. **Note that the video is dated now**.
+Copy the script below (or from `/blue/psb4353c/share/data/Module4`), update it accordingly, and submit it. You could instead watch the video below but it is more dated. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience. **Note that the video is dated now**.
 
-Again, if you use the script, it's in `/blue/psy4930/share/data/Module4`
+Again, if you use the script, it's in `/blue/psb4353c/share/data/Module4`
 
 Please copy (not move) it from there into somewhere in your own directory. Then edit it to match your paths and files. Make sure to change the email address in it too!
 
@@ -188,8 +188,8 @@ Here is an updated version of the script used in the video. Remember that paths 
 #SBATCH --ntasks=1
 #SBATCH --mem=8gb 
 #SBATCH --time=00:40:00
-#SBATCH --account=psy4930
-#SBATCH --qos=psy4930
+#SBATCH --account=psb4353c
+#SBATCH --qos=psb4353c
 #SBATCH --output=3dprintprep_%j.log
 
 pwd; hostname; date
@@ -204,7 +204,7 @@ USERNAME="your_username"
 SUBJECTS="sub-6367 sub-6303"
 
 # 3. Verify these paths match your module structure
-BASE_DIR="/blue/psy4930/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
+BASE_DIR="/blue/psb4353c/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
 # ====================================================================================================================
 
 OUT_DIR="${BASE_DIR}/3dprint"
@@ -229,7 +229,7 @@ apptainer run \
 -B "$OUT_DIR":/out \
 -B /apps \
 -B "$FREESURFER_HOME":/opt/freesurfer \
-/blue/psy4930/share/data/neurotools/fsqc.sif \
+/blue/psb4353c/share/data/neurotools/fsqc.sif \
 --subjects_dir /in \
 --subjects $SUBJECTS \
 --output_dir /out \
@@ -245,7 +245,7 @@ if [ -d "${OUT_DIR}/brainprint" ]; then
         apptainer run \
         -B "${OUT_DIR}/brainprint/${SUBJ}/surfaces/":/in \
         -B "${OUT_DIR}":/out \
-        /blue/psy4930/share/data/neurotools/3dprintprep_latest.sif \
+        /blue/psb4353c/share/data/neurotools/3dprintprep_latest.sif \
         /in \
         "/out/${SUBJ}.stl"
     done

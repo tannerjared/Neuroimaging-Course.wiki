@@ -39,8 +39,8 @@ If you already extracted the tutorial earlier, reuse that directory and skip the
 ```bash
 bash <<'BASH'
 set -euo pipefail
-archive=/blue/psy4930/share/data/Module5/tutorial_data.tar.gz
-base=/blue/psy4930/share/students/$USER/Module5
+archive=/blue/psb4353c/share/data/Module5/tutorial_data.tar.gz
+base=/blue/psb4353c/share/students/$USER/Module5
 test -r "$archive" || { echo "STOP: Cannot read the shared tutorial archive."; exit 1; }
 if [ -e "$base" ] || [ -L "$base" ]; then
     echo "STOP: $base already exists. Reuse your extracted tutorial."
@@ -65,7 +65,7 @@ BASH
 Enter the extracted group-analysis folder (update this path if you already used another location):
 
 ```bash
-cd "/blue/psy4930/share/students/$USER/Module5/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial"
+cd "/blue/psb4353c/share/students/$USER/Module5/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial"
 ```
 
 `module load freesurfer/7.4.1` #Make FreeSurfer 7.4.1 available to use
@@ -111,7 +111,7 @@ mri_glmfit \
 freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_outline=1:overlay=lh.gender_age.glmdir/lh-Avg-thickness-age-Cor/sig.mgh:overlay_threshold=1,5 -viewport 3d -layout 1
 ```
 # Stats and Group Cortex GLM Assignment
-1. Using the data you previously processed for Module3 (e.g., /blue/psy4930/share/students/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
+1. Using the data you previously processed for Module3 (e.g., /blue/psb4353c/share/students/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
 
 Hint: you will need to set your SUBJECTS_DIR first. Also, if your processing for that assignment did not complete, this step will fail. If you have issues, contact me and I can provide data.
 

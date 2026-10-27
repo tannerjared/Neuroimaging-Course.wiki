@@ -21,22 +21,22 @@ You can download the commands from the Module8 directory. They are also below. R
 #Run the following to create a directory and subdirectories for the pyment analysis
 #Before running the following commands, **make sure to replace the path with the paths for your data**
 
-mkdir -p /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/{tmp,in,images,predictions}
+mkdir -p /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/{tmp,in,images,predictions}
 
-cd /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/
+cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/
 
 #**Run the following to load the freesurfer and fsl modules** `module load freesurfer/7.4.1 fsl`
 #Run the following to convert the brain.mgz files to nifti format
 
-mri_convert /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6303/mri/brain.mgz \
-/blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6303_brain.nii.gz
+mri_convert /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6303/mri/brain.mgz \
+/blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6303_brain.nii.gz
 
-mri_convert /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6367/mri/brain.mgz \
-/blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6367_brain.nii.gz
+mri_convert /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6367/mri/brain.mgz \
+/blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6367_brain.nii.gz
 
 #Run the following to reorient the images to standard orientation
 
-cd /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp
+cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp
 
 fslreorient2std sub-6303_brain.nii.gz sub-6303_brain2std
 
@@ -44,21 +44,21 @@ fslreorient2std sub-6367_brain.nii.gz sub-6367_brain2std
 
 #Run the following to align the images with the MNI template using a 6 degrees of freedom transformation
 flirt -in sub-6303_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
--out /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6303_brain2mni -dof 6
+-out /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6303_brain2mni -dof 6
 
 flirt -in sub-6367_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
--out /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6367_brain2mni -dof 6
+-out /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6367_brain2mni -dof 6
 
-cd /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
+cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
 
 #Run the following to crop the images. **Make sure the paths to the data and container match.**
 
 apptainer run --cleanenv \
---bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in:/in \
---bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/images:/out \
-/blue/psy4930/share/data/Module8/crop_pyment_prep.sif /in /out
+--bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in:/in \
+--bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/images:/out \
+/blue/psb4353c/share/data/Module8/crop_pyment_prep.sif /in /out
 
-cd /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
+cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
 
 #Run the following command to create a csv file with the labels for the images
 
@@ -71,7 +71,7 @@ EOF
 #Make sure you have correct weights available. These don't always download correctly. Ideally the weights for the model would be included in the container. That's a fix to be implemented later.
 # Reuse a matching personal cache. Stop prediction if preparing weights fails.
 prepare_pyment_weights() {
-    local shared_weights=/blue/psy4930/share/data/Module8/regression_sfcn_brain_age_weights.hdf5
+    local shared_weights=/blue/psb4353c/share/data/Module8/regression_sfcn_brain_age_weights.hdf5
     local cached_weights="$HOME/.pyment/models/regression_sfcn_brain_age_weights.hdf5"
     mkdir -p "$HOME/.pyment/models" || return 1
     if [ ! -r "$shared_weights" ]; then
@@ -91,9 +91,9 @@ prepare_pyment_weights() {
 # Predict only after the model weights have been checked successfully.
 prepare_pyment_weights && \
 apptainer run --cleanenv \
---bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment:/images \
---bind /blue/psy4930/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/predictions:/predictions \
-/blue/psy4930/share/data/Module8/pyment.sif
+--bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment:/images \
+--bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/predictions:/predictions \
+/blue/psb4353c/share/data/Module8/pyment.sif
 ```
 **Please make sure you update all paths and names as needed.** Those commands work for my directories on HiPerGator but will not work for you without you editing them first. Most of the changes should be minor (my Gatorlink to yours) if you have similar paths. If you have your FreeSurfer-processed files named differently than what I have mine named and/or in a different relative location, update paths to match. You might have to make more changes to paths and file names on in the mri_convert commands (see the commands.txt file).
 

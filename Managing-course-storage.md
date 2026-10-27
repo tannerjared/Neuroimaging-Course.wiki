@@ -7,7 +7,7 @@ With a class, a small extra copy per person can become a large amount of data. K
 The examples use these locations:
 
 ```text
-/blue/psy4930/share/
+/blue/psb4353c/share/
 ├── data/                       Shared inputs and software
 │   ├── Module3/
 │   ├── Module7/
@@ -22,7 +22,7 @@ The examples use these locations:
         └── Module10/
 ```
 
-If you have already been using `/blue/psy4930/$USER` or another instructor-approved directory, keep using it and update the example paths. Do not create a second copy just to match a tutorial. In a Bash Terminal, `$USER` expands to your Gatorlink ID. In a GUI path field, type your actual ID.
+If you have already been using `/blue/psb4353c/$USER` or another instructor-approved directory, keep using it and update the example paths. Do not create a second copy just to match a tutorial. In a Bash Terminal, `$USER` expands to your Gatorlink ID. In a GUI path field, type your actual ID.
 
 1. Run `pwd` and check where you are before copying, extracting, or running a script.
 2. Set up only the module you are starting. Do not copy the entire `imagingClass` directory or all `Module*` directories.
@@ -53,7 +53,7 @@ Some tools write beside their input images. For those exercises, private working
 In a HiPerGator Terminal, this shows your total and the size of each immediate subdirectory:
 
 ```bash
-du -h --max-depth=1 "/blue/psy4930/share/students/$USER" | sort -h
+du -h --max-depth=1 "/blue/psb4353c/share/students/$USER" | sort -h
 ```
 
 To look inside a large module, use that module's path instead. This is read-only, although a large file tree can take time to scan. Run it when needed, not repeatedly in a tight loop.
@@ -79,7 +79,7 @@ These are setup tasks for the instructor, not commands students should run again
 
 ### Shared source and permissions
 
-Keep `/orange/jjtanner/imagingClass` as the master if desired. The module examples use `/blue/psy4930/share/data` for class access. Stage required datasets there once, or choose another shared source with RC staff and update the source paths consistently. Do not have each student stage the same master data from Orange independently. Count any shared Blue copy separately from the Orange master when planning the two allocations.
+Keep `/orange/jjtanner/imagingClass` as the master if desired. The module examples use `/blue/psb4353c/share/data` for class access. Stage required datasets there once, or choose another shared source with RC staff and update the source paths consistently. Do not have each student stage the same master data from Orange independently. Count any shared Blue copy separately from the Orange master when planning the two allocations.
 
 Ensure students have read/traverse access to shared inputs and software but cannot modify them, including through inherited ACLs or group permissions. Keep write access with the instructor or designated maintainers. Students need write access to their own workspace. Check this from a student account; a directory's name or a symbolic link does not enforce read-only access. Avoid changing an entire allocation's permissions recursively.
 

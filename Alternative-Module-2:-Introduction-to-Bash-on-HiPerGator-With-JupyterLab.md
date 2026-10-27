@@ -6,11 +6,11 @@ This explains exactly how to open and use the `bash101` tutorial Markdown file i
 
 ## What you will do
 
-1. Create a **symlink in your Home directory** that points to `/blue/psy4930/share`.
+1. Create a **symlink in your Home directory** that points to `/blue/psb4353c/share`.
 2. Open the `bash101` tutorial Markdown file in **Markdown Preview**.
 3. Open a **Terminal** and run the commands in the tutorial.
 
-**Important:** You are linking to the **shared course location** `/blue/psy4930/share`, **not** to an individual directory under `/blue/psy4930`.
+**Important:** You are linking to the **shared course location** `/blue/psb4353c/share`, **not** to an individual directory under `/blue/psb4353c`.
 
 ---
 
@@ -31,7 +31,7 @@ This explains exactly how to open and use the `bash101` tutorial Markdown file i
 
 ---
 
-## Step 3 — Create a symlink to `/blue/psy4930/share`
+## Step 3 — Create a symlink to `/blue/psb4353c/share`
 
 ### What this does
 JupyterLab usually starts you in your **home directory**. A symlink is a shortcut that makes the course share storage easy to reach from home.
@@ -42,41 +42,41 @@ In the Terminal, run:
 
 ```bash
 cd
-ln -s /blue/psy4930/share blue_psy4930
+ln -s /blue/psb4353c/share blue_psb4353c
 ```
 
-This creates a link named `blue_psy4930` in your home directory. You should see blue_psy4930 in the list of folders on the left side of the JupyterLab window.
+This creates a link named `blue_psb4353c` in your home directory. You should see blue_psb4353c in the list of folders on the left side of the JupyterLab window.
 
 ### Verify the link worked
 
 ```bash
-ls -l ~/blue_psy4930
+ls -l ~/blue_psb4353c
 ```
 
 You should see output like:
 
 ```
-blue_psy4930 -> /blue/psy4930/share
+blue_psb4353c -> /blue/psb4353c/share
 ```
 
 ### If you see “File exists”
-That means you already have something named `blue_psy4930` in home.
+That means you already have something named `blue_psb4353c` in home.
 
 1) Check what it is:
 
 ```bash
-ls -ld ~/blue_psy4930
-ls -l ~/blue_psy4930
+ls -ld ~/blue_psb4353c
+ls -l ~/blue_psb4353c
 ```
 
 2) If your instructor tells you to replace it, remove the old link and recreate it:
 
 ```bash
-rm ~/blue_psy4930
-ln -s /blue/psy4930/share ~/blue_psy4930
+rm ~/blue_psb4353c
+ln -s /blue/psb4353c/share ~/blue_psb4353c
 ```
 
-**Note:** `rm ~/blue_psy4930` removes only the shortcut in your home folder, not the real course data in `/blue`.
+**Note:** `rm ~/blue_psb4353c` removes only the shortcut in your home folder, not the real course data in `/blue`.
 
 ---
 
@@ -86,7 +86,7 @@ ln -s /blue/psy4930/share ~/blue_psy4930
 Copy/paste:
 
 ```bash
-cd ~/blue_psy4930
+cd ~/blue_psb4353c
 pwd
 ls
 ```
@@ -95,7 +95,7 @@ ls
 You will typically have a folder named with your username (gatorlink). Replace `{gatorlinkID}` with your own.
 
 ```bash
-cd ~/blue_psy4930/{gatorlinkID}
+cd ~/blue_psb4353c/{gatorlinkID}
 pwd
 ls
 ```
@@ -106,7 +106,7 @@ If you do not see your folder or cannot enter it, stop and contact the course in
 If the tutorial has already created it, you can enter it:
 
 ```bash
-cd ~/blue_psy4930/{gatorlinkID}/bash101
+cd ~/blue_psb4353c/{gatorlinkID}/bash101
 pwd
 ls
 ```
@@ -118,14 +118,14 @@ If you have not created it yet, the tutorial’s Setup section will create it.
 ## Step 5 — Open the `bash101` tutorial file in JupyterLab
 
 ### Option A: The tutorial file is already in the course share folder
-1. In the JupyterLab File Browser, click `blue_psy4930`.
+1. In the JupyterLab File Browser, click `blue_psb4353c`.
 2. Click the `Module2` folder.
 3. Find the tutorial `.md` file. There should only be one file in there. If there are more files or no files, someone did something they should not have done. Please contact your instructor.
 4. Right‑click the `.md` file → **Show Markdown Preview**.
 
 ### Option B: You need to upload the tutorial `.md` file
 1. Download the file from the `Module2` folder or from Canvas under Module 2.
-2. In JupyterLab, open your folder: `blue_psy4930/{gatorlinkID}/`.
+2. In JupyterLab, open your folder: `blue_psb4353c/{gatorlinkID}/`.
 3. Upload the file:
    - Drag-and-drop the `.md` file into the file browser, **or**
    - Use File → **Upload Files**.
@@ -162,7 +162,7 @@ ls -la
 If you need to get back to the tutorial working directory:
 
 ```bash
-cd ~/blue_psy4930/{gatorlinkID}/bash101/work
+cd ~/blue_psb4353c/{gatorlinkID}/bash101/work
 pwd
 ```
 
@@ -181,7 +181,7 @@ ls
 Then navigate back using:
 
 ```bash
-cd ~/blue_psy4930/{gatorlinkID}
+cd ~/blue_psb4353c/{gatorlinkID}
 ```
 
 ### “Permission denied” when running a script
@@ -191,10 +191,10 @@ You likely need to make it executable:
 chmod +x count_errors.sh
 ```
 
-### “I can’t find `blue_psy4930` in the JupyterLab file browser”
+### “I can’t find `blue_psb4353c` in the JupyterLab file browser”
 - Confirm it exists in home:
   ```bash
-  ls -l ~ | grep blue_psy4930
+  ls -l ~ | grep blue_psb4353c
   ```
 - If it exists, refresh the file browser (or reload the JupyterLab page).
 
@@ -203,8 +203,8 @@ chmod +x count_errors.sh
 ## What to submit
 
 Submit exactly what your instructor specifies. It should be:
-- `~/blue_psy4930/{gatorlinkID}/bash101/work/notes/todo.txt`
-- `~/blue_psy4930/{gatorlinkID}/bash101/work/count_errors.sh`
+- `~/blue_psb4353c/{gatorlinkID}/bash101/work/notes/todo.txt`
+- `~/blue_psb4353c/{gatorlinkID}/bash101/work/count_errors.sh`
 - A short log or screenshot showing the script ran successfully
 
 If submission requirements differ in the current year, follow the course instructions on GitHub or Canvas.
