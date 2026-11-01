@@ -166,100 +166,132 @@ The generated visual report contains several important metrics that can be used 
 
 # Preparing for 3D Printing
 
-This is more for fun, but will give you additional experience with containers and scripting.
+This is more for fun, but will give you additional experience with scripting and working with FreeSurfer output. You only need to prepare one brain for the homework.
 
-Copy the script below (or from `/blue/psb4353c/share/data/Module4`), update it accordingly, and submit it. You could instead watch the video below but it is more dated. I show both running the processing "live" and in a script (script is the last part of the video). You can do either method or both, for the experience. **Note that the video is dated now**.
+**The updated exporter reads your completed FreeSurfer subject directly. You do not need to run `fsqc.sif`, BrainPrint `--shape`, or the old print-preparation container for this step.** You still need to complete the FSQC quality-assessment exercise above and submit its reports.
 
-Again, if you use the script, it's in `/blue/psb4353c/share/data/Module4`
+The exporter uses `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces in `surf`. It accepts either `lh.pial`/`rh.pial` or `lh.pial.T1`/`rh.pial.T1`. You do not need to rename those files for printing. If you copied a subject with symbolic links, make sure the files those links point to were included. FreeSurfer processing must be complete; the original T1 image by itself is not enough.
 
-Please copy (not move) it from there into somewhere in your own directory. Then edit it to match your paths and files. Make sure to change the email address in it too!
+Use the FreeSurfer subject you already created in Module 3. **Do not copy the subject into Module 4 or create another FreeSurfer reconstruction just for printing.** The input subject is read without modification, and the STL files go into a separate output directory.
 
-[https://youtu.be/ROm5F_075ac](https://youtu.be/ROm5F_075ac)
+## Step 1: Get the updated script
 
-At the end of this you will have 1 or 2 .stl files that are 3D models of human brains. These could be imported into 3D modeling software, or, with some additional minor preparation, are ready for 3D printing.
+The [exporter, pinned Python requirements, and instructions](https://github.com/tannerjared/Neuroimaging-Course/tree/main/tools/freesurfer-to-stl) are in the course repository. The [student batch script](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/3dprintprep-student.sbatch) is also available there.
 
-Here is an updated version of the script used in the video. Remember that paths listed here will need to be updated to match where your data are.
+On HiPerGator, students use one shared exporter installation. **The instructor must finish the [one-time shared setup](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/INSTRUCTOR-SETUP.md) and test a class subject before students submit jobs.** If the shared installation is missing, ask me rather than copying software or trying the old container. The shared location used below is `/blue/psb4353c/share/data/neurotools/freesurfer-to-stl`.
 
-```
+Copy the small batch script into your own working directory, or save the block below as `3dprintprep-student.sbatch`. Update your email address, username, subject ID, and paths. Pay attention to the names you used in Module 3: `sub-6303` is only an example. Keep the existing account and QoS unless I tell you to change them.
+
+## Step 2: Submit the print-preparation job
+
+Do not run the export on the login node. Submit the script with `sbatch`, or run the exporter inside an allocated interactive compute session.
+
+```bash
 #!/bin/bash
 #SBATCH --job-name=3dprintprep-student
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=USER@ufl.edu          # EDIT: Change to your email
+#SBATCH --mail-user=USER@ufl.edu
 #SBATCH --ntasks=1
-#SBATCH --mem=8gb 
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=8gb
 #SBATCH --time=00:40:00
 #SBATCH --account=psb4353c
 #SBATCH --qos=psb4353c
 #SBATCH --output=3dprintprep_%j.log
 
-pwd; hostname; date
+set -euo pipefail
 
-# ====================================================================================================================
-# STUDENT CONFIGURATION AREA. YOU SHOULD ONLY NEED TO CHANGE INFO HERE AND YOUR EMAIL ADDRESS ABOVE.
-# ====================================================================================================================
-# 1. Enter your GatorLink username
-USERNAME="your_username" 
-
-# 2. List the subjects you want to process (separated by space). For the homework you shouldn't need to change this.
-SUBJECTS="sub-6367 sub-6303"
-
-# 3. Verify these paths match your module structure
+# EDIT: Your username, subject IDs, and paths. Also change the email above.
+USERNAME="your_username"
+SUBJECTS=("sub-6303")  # One brain is enough for the homework.
 BASE_DIR="/blue/psb4353c/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
-# ====================================================================================================================
+OUT_DIR="${BASE_DIR}/3dprint-direct"
+TOOL_DIR="/blue/psb4353c/share/data/neurotools/freesurfer-to-stl"
 
-OUT_DIR="${BASE_DIR}/3dprint"
-FS_LICENSE_PATH="/apps/freesurfer/license/license.txt"
-
-# Create output directory and enter base directory
-mkdir -p "$OUT_DIR"
-cd "$BASE_DIR" || { echo "Error: Could not find directory $BASE_DIR"; exit 1; }
-
-# Load FreeSurfer module for the host environment
-module load freesurfer/7.4.1
-
-echo "Step 1: Running Surface QC and Shape Preparation..."
-
-# Run the preparation container
-# -B /apps is required for the container to see the license file
-apptainer run \
---env FREESURFER_HOME=/opt/freesurfer \
---env "FS_LICENSE=${FS_LICENSE_PATH}" \
---env "PATH=/opt/freesurfer/bin:$PATH" \
--B "$PWD":/in \
--B "$OUT_DIR":/out \
--B /apps \
--B "$FREESURFER_HOME":/opt/freesurfer \
-/blue/psb4353c/share/data/neurotools/fsqc.sif \
---subjects_dir /in \
---subjects $SUBJECTS \
---output_dir /out \
---shape
-
-echo "Step 2: Converting processed surfaces to STL files..."
-
-# Convert results to STL
-if [ -d "${OUT_DIR}/brainprint" ]; then
-    for SUBJ in $SUBJECTS; do
-        echo "Converting ${SUBJ} to STL..."
-        
-        apptainer run \
-        -B "${OUT_DIR}/brainprint/${SUBJ}/surfaces/":/in \
-        -B "${OUT_DIR}":/out \
-        /blue/psb4353c/share/data/neurotools/3dprintprep_latest.sif \
-        /in \
-        "/out/${SUBJ}.stl"
-    done
-    
-    # Ensure others in the group can access the output files
-    chmod -R 775 "${OUT_DIR}"
-    echo "Processing complete. Check ${OUT_DIR} for your .stl files."
-else
-    echo "ERROR: ${OUT_DIR}/brainprint not found. Preparation likely failed."
+if [[ "$USERNAME" == "your_username" ]]; then
+    echo "STOP: Edit USERNAME, SUBJECTS, BASE_DIR, and the email before submitting."
     exit 1
 fi
+if [[ ! -r "$TOOL_DIR/environment.sh" ]]; then
+    echo "STOP: Shared exporter setup is missing. Ask the instructor; do not use the old print container."
+    exit 1
+fi
+# The instructor records the module(s) needed by the shared Python environment here.
+# Source before enabling nounset again because some module setup scripts use unset variables.
+set +u
+source "$TOOL_DIR/environment.sh"
+set -u
+PYTHON="$TOOL_DIR/.venv/bin/python"
+if [[ ! -x "$PYTHON" || ! -r "$TOOL_DIR/3Dprintprep.py" || ! -r "$TOOL_DIR/subject_input.py" ]]; then
+    echo "STOP: Shared exporter is incomplete. Ask the instructor to finish setup."
+    exit 1
+fi
+export PYTHONNOUSERSITE=1
+export PYTHONDONTWRITEBYTECODE=1
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-2}"
+export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS"
+export MKL_NUM_THREADS="$OMP_NUM_THREADS"
 
+# Check every input before starting any exports.
+for SUBJ in "${SUBJECTS[@]}"; do
+    [[ "$SUBJ" != */* && "$SUBJ" != "." && "$SUBJ" != ".." && -n "$SUBJ" ]] || {
+        echo "STOP: Invalid subject ID: $SUBJ"; exit 1;
+    }
+    "$PYTHON" "$TOOL_DIR/3Dprintprep.py" "$BASE_DIR" --subject "$SUBJ" --check-input
+    if [[ -e "$OUT_DIR/$SUBJ.stl" || -e "$OUT_DIR/${SUBJ}_surfaces" ]]; then
+        echo "STOP: Output for $SUBJ already exists. Review it before choosing a new OUT_DIR."
+        exit 1
+    fi
+done
+
+mkdir -p "$OUT_DIR"
+date
+for SUBJ in "${SUBJECTS[@]}"; do
+    echo "Exporting $SUBJ directly from FreeSurfer..."
+    "$PYTHON" -u "$TOOL_DIR/3Dprintprep.py" \
+        "$BASE_DIR" "$OUT_DIR/$SUBJ.stl" --subject "$SUBJ"
+done
+echo "Finished. Check $OUT_DIR for your STL files and source manifests."
 date
 ```
+
+From the directory where you saved your edited script:
+
+```bash
+bash -n 3dprintprep-student.sbatch
+sbatch 3dprintprep-student.sbatch
+squeue -u "$USER"
+```
+
+`bash -n` checks shell syntax; it does not run the export. After submission, check `3dprintprep_JOBID.log`, replacing `JOBID` with the job number printed by `sbatch`. Wait for the job to finish and check the log before resubmitting. The script stops if input files or the shared software are missing, or if outputs already exist. If it stops, read the message and inspect the existing files rather than repeatedly submitting it.
+
+## Step 3: Find and inspect your STL
+
+With the example settings, your final model is:
+
+```text
+/blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/freesurfer/3dprint-direct/sub-6303.stl
+```
+
+The adjacent `sub-6303_surfaces` folder contains individual and combined components, versions before and after smoothing, and `source_manifest.json`. The manifest records the input files, coordinate transform, included structures, and checks of the saved meshes. Keep it with your output. `cortex.stl` in that folder preserves the original cortical surface geometry before print smoothing.
+
+The whole-brain model includes cortex, cerebellum, brainstem, and selected non-cortical structures. Generic CSF and ventricles are excluded. The meshes stay aligned at their original size in millimetres, with no triangle reduction. The exporter applies the documented smoothing settings and checks that the final surfaces are closed and consistently wound.
+
+Open the STL in ParaView on HiPerGator or download it to your own computer for viewing in a 3D-modeling program or slicer. Check that it looks reasonable. A completed export does not guarantee a successful print: the model contains multiple anatomical shells, and you still need to check for intersections, choose an orientation, and set supports in your slicer.
+
+## Using the exporter on your own computer
+
+You can use the same exporter with any completed, compatible FreeSurfer subject. You do not need FreeSurfer installed on the computer doing the export. Download the [course repository ZIP](https://github.com/tannerjared/Neuroimaging-Course/archive/refs/heads/main.zip), extract it, and open a terminal in `tools/freesurfer-to-stl`. Keep `3Dprintprep.py` and `subject_input.py` together. With Python 3.12 installed, the macOS/Linux commands are:
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python 3Dprintprep.py "/path/to/subject01" "/path/to/exports/subject01.stl"
+```
+
+Replace both paths. Put output outside the source subject folder. On Windows, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`. The [README](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/README.md) has input checks, output details, and validation limits. The Python exporter has been tested locally; the shared HiPerGator installation still needs the instructor's cluster test.
+
+The [older print-preparation video](https://youtu.be/ROm5F_075ac) shows the former FSQC/BrainPrint workflow. Follow the written instructions above for the updated workflow.
 
 # What you submit
 The goal will be to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.
