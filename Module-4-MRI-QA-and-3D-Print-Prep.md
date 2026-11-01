@@ -170,15 +170,15 @@ This is more for fun, but will give you additional experience with scripting and
 
 **The updated exporter reads your completed FreeSurfer subject directly. You do not need to run `fsqc.sif`, BrainPrint `--shape`, or the old print-preparation container for this step.** You still need to complete the FSQC quality-assessment exercise above and submit its reports.
 
-The exporter uses `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces in `surf`. It accepts either `lh.pial`/`rh.pial` or `lh.pial.T1`/`rh.pial.T1`. You do not need to rename those files for printing. If you copied a subject with symbolic links, make sure the files those links point to were included. FreeSurfer processing must be complete; the original T1 image by itself is not enough.
+The exporter uses `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces in `surf`. It accepts either `lh.pial`/`rh.pial` or `lh.pial.T1`/`rh.pial.T1`. You do not need to rename those files for printing. If you copied a subject with symbolic links, make sure their target files are included and resolve within the mounted subjects directory. FreeSurfer processing must be complete; the original T1 image by itself is not enough.
 
 Use the FreeSurfer subject you already created in Module 3. **Do not copy the subject into Module 4 or create another FreeSurfer reconstruction just for printing.** The input subject is read without modification, and the STL files go into a separate output directory.
 
 ## Step 1: Get the updated script
 
-The [exporter, pinned Python requirements, and instructions](https://github.com/tannerjared/Neuroimaging-Course/tree/main/tools/freesurfer-to-stl) are in the course repository. The [student batch script](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/3dprintprep-student.sbatch) is also available there.
+The [exporter, container recipe, and instructions](https://github.com/tannerjared/Neuroimaging-Course/tree/main/tools/freesurfer-to-stl) are in the course repository. The [student batch script](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/3dprintprep-student.sbatch) is also available there.
 
-On HiPerGator, students use one shared exporter installation. **The instructor must finish the [one-time shared setup](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/INSTRUCTOR-SETUP.md) and test a class subject before students submit jobs.** If the shared installation is missing, ask me rather than copying software or trying the old container. The shared location used below is `/blue/psb4353c/share/data/neurotools/freesurfer-to-stl`.
+On HiPerGator, students use one shared container. **The instructor must finish the [one-time container setup](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/INSTRUCTOR-SETUP.md) and test a class subject before students submit jobs.** The container includes Python and all required libraries, so you do not need to create a Python environment or load FreeSurfer. If it is missing, ask me rather than installing a separate copy. The shared image used below is `/blue/psb4353c/share/data/neurotools/3dprintprep-direct-1.0.0.sif`.
 
 Copy the small batch script into your own working directory, or save the block below as `3dprintprep-student.sbatch`. Update your email address, username, subject ID, and paths. Pay attention to the names you used in Module 3: `sub-6303` is only an example. Keep the existing account and QoS unless I tell you to change them.
 
@@ -206,39 +206,32 @@ USERNAME="your_username"
 SUBJECTS=("sub-6303")  # One brain is enough for the homework.
 BASE_DIR="/blue/psb4353c/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
 OUT_DIR="${BASE_DIR}/3dprint-direct"
-TOOL_DIR="/blue/psb4353c/share/data/neurotools/freesurfer-to-stl"
+IMAGE="/blue/psb4353c/share/data/neurotools/3dprintprep-direct-1.0.0.sif"
 
 if [[ "$USERNAME" == "your_username" ]]; then
     echo "STOP: Edit USERNAME, SUBJECTS, BASE_DIR, and the email before submitting."
     exit 1
 fi
-if [[ ! -r "$TOOL_DIR/environment.sh" ]]; then
-    echo "STOP: Shared exporter setup is missing. Ask the instructor; do not use the old print container."
-    exit 1
-fi
-# The instructor records the module(s) needed by the shared Python environment here.
-# Source before enabling nounset again because some module setup scripts use unset variables.
-set +u
-source "$TOOL_DIR/environment.sh"
-set -u
-PYTHON="$TOOL_DIR/.venv/bin/python"
-if [[ ! -x "$PYTHON" || ! -r "$TOOL_DIR/3Dprintprep.py" || ! -r "$TOOL_DIR/subject_input.py" ]]; then
-    echo "STOP: Shared exporter is incomplete. Ask the instructor to finish setup."
-    exit 1
-fi
-export PYTHONNOUSERSITE=1
-export PYTHONDONTWRITEBYTECODE=1
-export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-2}"
-export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS"
-export MKL_NUM_THREADS="$OMP_NUM_THREADS"
+command -v apptainer >/dev/null || { echo "STOP: Apptainer is not available. Ask the instructor."; exit 1; }
+[[ -r "$IMAGE" ]] || { echo "STOP: Shared container is missing: $IMAGE. Ask the instructor."; exit 1; }
+[[ -d "$BASE_DIR" ]] || { echo "STOP: Subject directory does not exist: $BASE_DIR"; exit 1; }
+[[ ${#SUBJECTS[@]} -gt 0 ]] || { echo "STOP: List at least one subject."; exit 1; }
+# Commas and colons are Apptainer bind delimiters; avoid them in these paths.
+for path in "$BASE_DIR" "$OUT_DIR"; do
+    [[ "$path" != *:* && "$path" != *,* ]] || { echo "STOP: Bind paths cannot contain commas or colons."; exit 1; }
+done
+THREADS="${SLURM_CPUS_PER_TASK:-2}"
+RUN=(apptainer run --cleanenv --containall --pwd /tmp
+    --env "OMP_NUM_THREADS=$THREADS,OPENBLAS_NUM_THREADS=$THREADS,MKL_NUM_THREADS=$THREADS"
+    --bind "$BASE_DIR:/in:ro")
 
-# Check every input before starting any exports.
+# Check every input and destination before starting any exports.
 for SUBJ in "${SUBJECTS[@]}"; do
     [[ "$SUBJ" != */* && "$SUBJ" != "." && "$SUBJ" != ".." && -n "$SUBJ" ]] || {
         echo "STOP: Invalid subject ID: $SUBJ"; exit 1;
     }
-    "$PYTHON" "$TOOL_DIR/3Dprintprep.py" "$BASE_DIR" --subject "$SUBJ" --check-input
-    if [[ -e "$OUT_DIR/$SUBJ.stl" || -e "$OUT_DIR/${SUBJ}_surfaces" ]]; then
+    "${RUN[@]}" "$IMAGE" /in --subject "$SUBJ" --check-input
+    if [[ -e "$OUT_DIR/$SUBJ.stl" || -L "$OUT_DIR/$SUBJ.stl" || -e "$OUT_DIR/${SUBJ}_surfaces" || -L "$OUT_DIR/${SUBJ}_surfaces" ]]; then
         echo "STOP: Output for $SUBJ already exists. Review it before choosing a new OUT_DIR."
         exit 1
     fi
@@ -248,8 +241,8 @@ mkdir -p "$OUT_DIR"
 date
 for SUBJ in "${SUBJECTS[@]}"; do
     echo "Exporting $SUBJ directly from FreeSurfer..."
-    "$PYTHON" -u "$TOOL_DIR/3Dprintprep.py" \
-        "$BASE_DIR" "$OUT_DIR/$SUBJ.stl" --subject "$SUBJ"
+    "${RUN[@]}" --bind "$OUT_DIR:/out:rw" "$IMAGE" \
+        /in "/out/$SUBJ.stl" --subject "$SUBJ"
 done
 echo "Finished. Check $OUT_DIR for your STL files and source manifests."
 date
@@ -289,7 +282,7 @@ python3.12 -m venv .venv
 .venv/bin/python 3Dprintprep.py "/path/to/subject01" "/path/to/exports/subject01.stl"
 ```
 
-Replace both paths. Put output outside the source subject folder. On Windows, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`. The [README](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/README.md) has input checks, output details, and validation limits. The Python exporter has been tested locally; the shared HiPerGator installation still needs the instructor's cluster test.
+Replace both paths. Put output outside the source subject folder. On Windows, use `py -3.12 -m venv .venv` and `.\.venv\Scripts\python.exe` in place of `.venv/bin/python`. The [README](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/README.md) has input checks, output details, and validation limits. The Linux container has been tested locally; SIF conversion and the shared HiPerGator image still need the instructor's cluster test. The README also explains how to use Docker on your own computer instead of installing Python packages.
 
 The [older print-preparation video](https://youtu.be/ROm5F_075ac) shows the former FSQC/BrainPrint workflow. Follow the written instructions above for the updated workflow.
 
