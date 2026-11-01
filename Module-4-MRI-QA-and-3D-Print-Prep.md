@@ -168,11 +168,11 @@ The generated visual report contains several important metrics that can be used 
 
 This is more for fun, but will give you additional experience with scripting and working with FreeSurfer output. You only need to prepare one brain for the homework.
 
-**The updated exporter reads your completed FreeSurfer subject directly. You do not need to run `fsqc.sif`, BrainPrint `--shape`, or the old print-preparation container for this step.** You still need to complete the FSQC quality-assessment exercise above and submit its reports.
+**The updated exporter reads your completed FreeSurfer subject directly.
 
 The exporter uses `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces in `surf`. It accepts either `lh.pial`/`rh.pial` or `lh.pial.T1`/`rh.pial.T1`. You do not need to rename those files for printing. If you copied a subject with symbolic links, make sure their target files are included and resolve within the mounted subjects directory. FreeSurfer processing must be complete; the original T1 image by itself is not enough.
 
-Use the FreeSurfer subject you already created in Module 3. **Do not copy the subject into Module 4 or create another FreeSurfer reconstruction just for printing.** The input subject is read without modification, and the STL files go into a separate output directory.
+Use a FreeSurfer subject you already created in Module 3. **Do not copy the subject into Module 4 or create another FreeSurfer reconstruction just for printing.** The input subject is read without modification, and the STL files go into a separate output directory.
 
 ## Step 1: Get the updated script
 
@@ -190,7 +190,7 @@ Do not run the export on the login node. Submit the script with `sbatch`, or run
 #!/bin/bash
 #SBATCH --job-name=3dprintprep-student
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=USER@ufl.edu
+#SBATCH --mail-user=USER@ufl.edu #EDIT THIS TO BE YOUR EMAIL
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=8gb
