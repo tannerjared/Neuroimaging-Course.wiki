@@ -21,14 +21,13 @@ A previous recorded class Zoom recording (watch at 1.5 speed) will provide an ov
 
 Follow along with the tutorial to learn how to perform a group analysis (first 26 minutes or so): [https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G](https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G)
 
-
 Link to the tutorial that I follow in the above video: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/GroupAnalysis 
 
-Here are the commands I use in the video (with some modifications to match the 2026 class data structure)
+Below are the steps I use in the video (with some modifications to match the 2026 class data structure).
 
 ### Steps to run through the FreeSurfer GLM tutorial in a HiPerGator Desktop session.
 
-**Some of the paths may be different from year to year. Make sure the paths match where the data are this year and where your directory is.**
+**Some of the paths and will be different from year to year. Make sure the paths match where the data are this year and where your directory is.**
 
 I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least 3 hours of time.
 
