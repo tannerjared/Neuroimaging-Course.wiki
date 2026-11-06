@@ -174,13 +174,13 @@ The exporter uses `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces 
 
 Use a FreeSurfer subject you already created in Module 3. **Do not copy the subject into Module 4 or create another FreeSurfer reconstruction just for printing.** The input subject is read without modification, and the STL files go into a separate output directory.
 
-## Step 1: Get the updated script
+## Step 1: Get the script
 
 The [exporter, container recipe, and instructions](https://github.com/tannerjared/Neuroimaging-Course/tree/main/tools/freesurfer-to-stl) are in the course repository. The [student batch script](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/3dprintprep-student.sbatch) is also available there.
 
-On HiPerGator, students use one shared container. **The instructor must finish the [one-time container setup](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/INSTRUCTOR-SETUP.md) and test a class subject before students submit jobs.** The container includes Python and all required libraries, so you do not need to create a Python environment or load FreeSurfer. If it is missing, ask me rather than installing a separate copy. The shared image used below is `/blue/psb4353c/share/data/neurotools/3dprintprep-direct-1.0.0.sif`.
+On HiPerGator, students use one shared container. **The instructor will finish the [one-time container setup](https://github.com/tannerjared/Neuroimaging-Course/blob/main/tools/freesurfer-to-stl/INSTRUCTOR-SETUP.md) and test a class subject before students submit jobs.** The container includes everything you need to complete this. If the container is missing or something isn't working, ask the instructor for assistance. The shared image used below is `/blue/psb4353c/share/data/neurotools/3dprintprep-direct-1.0.0.sif`.
 
-Copy the small batch script into your own working directory, or save the block below as `3dprintprep-student.sbatch`. Update your email address, username, subject ID, and paths. Pay attention to the names you used in Module 3: `sub-6303` is only an example. Keep the existing account and QoS unless I tell you to change them.
+Copy the small batch script into your own working directory, or save the block below as `3dprintprep-student.sbatch`. **Update your email address, username, subject ID, and paths.** Pay attention to the names you used in Module 3: `sub-6303` is only an example. Keep the existing account and QoS unless I tell you to change them.
 
 ## Step 2: Submit the print-preparation job
 
@@ -270,7 +270,7 @@ The adjacent `sub-6303_surfaces` folder contains individual and combined compone
 
 The whole-brain model includes cortex, cerebellum, brainstem, and selected non-cortical structures. Generic CSF and ventricles are excluded. The meshes stay aligned at their original size in millimetres, with no triangle reduction. The exporter applies the documented smoothing settings and checks that the final surfaces are closed and consistently wound.
 
-Open the STL in ParaView on HiPerGator or download it to your own computer for viewing in a 3D-modeling program or slicer. Check that it looks reasonable. A completed export does not guarantee a successful print: the model contains multiple anatomical shells, and you still need to check for intersections, choose an orientation, and set supports in your slicer.
+Open the STL in ParaView on HiPerGator or download it to your own computer for viewing in a 3D-modeling program or slicer (Preview on a Mac also works). Check that it looks reasonable. This isn't necessary for this assignment, but a note about 3D printing: a completed export does not guarantee a successful print. The model contains multiple anatomical shells, and you still need to check for intersections, choose an orientation, and set supports in your slicer.
 
 ## Using the exporter on your own computer
 
