@@ -37,6 +37,13 @@ Submit one rectangular table in an Excel workbook (`.xlsx`) or a comma-separated
 - Use one data worksheet if submitting Excel. Avoid merged cells, title rows above the headers, blank separator rows, totals rows, and information conveyed only by color. Keep both subjects and all three sets of measurements in the same table.
 - Investigate missing values before submitting. Do not replace them with zero or silently drop a subject. If a value remains unavailable, leave the cell blank and explain it in your submission comment. A zero actually reported by FreeSurfer is different from a missing value.
 
+Here is a small example of the layout. **The subject IDs and values are made up**, and only three measurement columns are shown. Your submission should contain your own subject IDs and the full set of required measurements.
+
+| subject_id | aseg_left_hippocampus_volume_mm3 | aparc_lh_bankssts_thickness_mm | aparc_rh_bankssts_thickness_mm |
+| --- | --- | --- | --- |
+| sub-example01 | 3824.6 | 2.431 | 2.508 |
+| sub-example02 | 4107.2 | 2.617 | 2.562 |
+
 A `.csv` file must actually use commas between fields; changing a tab-delimited file's extension does not convert it. Reopen the final file to check that columns are separated correctly and subject IDs have been preserved.
 
 ### Check your table
