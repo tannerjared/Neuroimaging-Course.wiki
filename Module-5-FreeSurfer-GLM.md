@@ -7,13 +7,41 @@ Walk-through video here (most of this is repeated in the Zoom link below, if you
 [https://youtu.be/nqWz6PY7XrQ](https://youtu.be/nqWz6PY7XrQ)
 
 
-Commands of interest
+### What to export
 
-[https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table)
+Export measurements for **both subjects you processed in Module3**, including both hemispheres for each subject. Set `SUBJECTS_DIR` to the directory containing their FreeSurfer subject folders.
 
-[https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table)
+Look in each subject's `stats` directory. For this assignment, export:
 
-Reminder: You will need to set your FreeSurfer subjects directory: `export SUBJECTS_DIR=/path/to/directory`
+| Source file | Measurements to include | Units |
+| --- | --- | --- |
+| `aseg.stats` | Regional segmentation volumes | mm³ |
+| `lh.aparc.stats` | Mean cortical thickness for each left-hemisphere region | mm |
+| `rh.aparc.stats` | Mean cortical thickness for each right-hemisphere region | mm |
+
+Use the standard `aparc` parcellation consistently for both subjects and hemispheres. Include all regions in these exports, not just a few selected structures. Retain any summary measures included by the export tools and identify them clearly in your column names.
+
+### Work out the export commands
+
+Use the video and the documentation for [asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table) and [aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table) to decide how to specify the subjects, measurement, hemisphere, output filename, and delimiter. The commands' `--help` output is also useful. Check the measurement option carefully: `aparcstats2table` exports surface area by default, while this assignment asks for thickness.
+
+You will initially have separate exports for aseg, left aparc, and right aparc. Combine them using the subject ID to match records. Do not assume that the subjects appear in the same row order in every file. You can use a spreadsheet or another tool to combine the tables.
+
+### Organize the file for a database
+
+Submit one rectangular table in an Excel workbook (`.xlsx`) or a comma-separated file (`.csv`). Use **one row per subject and one column per measurement**, with a single header row. Your table should have two subject rows. This layout should allow someone to import the file and join it to another table using the subject ID without rearranging the data.
+
+- Put `subject_id` in the first column. Use the exact FreeSurfer subject folder names, keep them as text, and include each subject once.
+- Give every measurement a unique, descriptive column name. Include the source or atlas, region, hemisphere where applicable, measurement, and units. Use a consistent convention with letters, numbers, and underscores. For example, `aseg_left_hippocampus_volume_mm3` and `aparc_lh_bankssts_thickness_mm` identify different measurements. Keep the corresponding right-hemisphere measurement in its own column.
+- Keep measurement cells numeric. Put units in column names, not in the cells. Preserve the exported precision rather than rounding values for presentation.
+- Use one data worksheet if submitting Excel. Avoid merged cells, title rows above the headers, blank separator rows, totals rows, and information conveyed only by color. Keep both subjects and all three sets of measurements in the same table.
+- Investigate missing values before submitting. Do not replace them with zero or silently drop a subject. If a value remains unavailable, leave the cell blank and explain it in your submission comment. A zero actually reported by FreeSurfer is different from a missing value.
+
+A `.csv` file must actually use commas between fields; changing a tab-delimited file's extension does not convert it. Reopen the final file to check that columns are separated correctly and subject IDs have been preserved.
+
+### Check your table
+
+Before submitting, confirm that both subjects have aseg volumes and left and right aparc thickness values, and that there are no duplicate IDs or column names. For each subject, compare a few values from each export with the original `.stats` files. Check the region, hemisphere, measurement, and units as well as the number. A table can look tidy even when values have been matched to the wrong subject.
 
 # Group Analysis
 
@@ -104,13 +132,9 @@ mri_glmfit \
 freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_outline=1:overlay=lh.gender_age.glmdir/lh-Avg-thickness-age-Cor/sig.mgh:overlay_threshold=1,5 -viewport 3d -layout 1
 ```
 # Stats and Group Cortex GLM Assignment
-1. Using the data you previously processed for Module3 (e.g., /blue/psb4353c/share/students/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
+1. Export aseg regional volumes and left and right aparc mean cortical thickness for both Module3 subjects. Combine the exports into one Excel or CSV table following the [export and formatting guidance above](#exporting-freesurfer-statsmetrics).
 
-Hint: you will need to set your SUBJECTS_DIR first. Also, if your processing for that assignment did not complete, this step will fail. If you have issues, contact me and I can provide data.
-
-Example here for how to export the aseg stats: [https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table)
-
-And here for the aparc (cortical) stats: [https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table)
+If your Module3 processing did not complete or the required statistics files are missing, contact me so I can help or provide data.
 
 2. For the group analysis, your assignment will be to use the tutorial data to run an analysis on the left hemisphere. Create an FSGD file and contrasts for a thickness study. An example is in the tutorial dataset (called gender_age.fsgd) but you will create a new analysis by changing Age to some other continuous variable and modifying the values. An example is if you wanted to assess if there was a relationship between running speed and cortical thickness. You can be creative. You can create a copy of the .fsgd file and modify and rename it. You will also create a copy and rename the contrasts file (lh-Avg-thickness-age-Cor.mtx). You are welcome to modify this as appropriate.
 
@@ -121,7 +145,7 @@ For this part of the assignment, you can refer to this tutorial video (start at 
 
 ## What you submit
 
-1. An Excel or CSV file with the aseg and aparc values from both brains.
+1. One Excel (`.xlsx`) or CSV (`.csv`) file containing a single table with one row per Module3 subject and clearly labeled columns for aseg volumes and left and right aparc mean cortical thickness. Follow the formatting and checks above.
 2. The new fsgd file (sample one in buckner_data/tutorial_subjs/group_analysis_tutorial/glm/)
 3. The new contrasts file (sample one in the same location as above)
 4. Two screenshots of the results displayed in Freeview.
