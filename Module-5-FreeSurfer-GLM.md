@@ -32,11 +32,7 @@ Here are the commands I use in the video (with some modifications to match the 2
 
 I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory and at least 3 hours of time.
 
-Use the smaller **`tutorial_data_glm.tar.gz`** archive for this assignment (about **31 MB**, compared with 8.87 GB for the full tutorial archive). It contains the prepared left-hemisphere thickness data for 40 subjects, the example FSGD and contrast files, and the `fsaverage` files needed for the GLM and Freeview. The unrelated tutorials, individual subject data, preprocessing intermediates, and example analysis results have been removed.
-
-We will extract from the **shared** archive directly into one personal Module5 folder. Do not copy the archive first. No exclusion options or cleanup commands are needed.
-
-The instructor should place `tutorial_data_glm.tar.gz` in `/blue/psb4353c/share/data/Module5/` before students run the setup below.
+Extract the shared `tutorial_data_glm.tar.gz` archive directly into your Module5 folder using the commands below.
 
 If you already extracted the tutorial earlier, reuse that directory and skip the setup block. In particular, do not extract a second copy for the assignment at the bottom of this page.
 
@@ -74,7 +70,7 @@ done
 BASH
 ```
 
-The archive preserves the original folder layout, including the `fsaverage` link to `../fsaverage`. Keep the extracted folders together so that link continues to work.
+Keep the extracted folders together so FreeSurfer can find the required surfaces.
 
 Enter the extracted group-analysis folder (update this path if you already used another location):
 
@@ -92,7 +88,7 @@ cd "/blue/psb4353c/share/students/$USER/Module5/tutorial_data_20190918_1558/buck
 
 ### Preprocessing for the analysis has already been done.
 
-The file `lh.gender_age.thickness.10.mgh` already contains the 40 subjects' left-hemisphere thickness data mapped to `fsaverage` and smoothed at 10 mm FWHM. **Skip the `mris_preproc` and `mri_surf2surf` steps shown in the video or the full FreeSurfer tutorial.** The compact archive does not include the individual subject data or unsmoothed intermediate needed to rerun those steps. Start with `mri_glmfit` below; it will create your analysis results.
+The file `lh.gender_age.thickness.10.mgh` already contains the 40 subjects' left-hemisphere thickness data mapped to `fsaverage` and smoothed at 10 mm FWHM. **Skip the `mris_preproc` and `mri_surf2surf` steps shown in the video or the full FreeSurfer tutorial.** Start with `mri_glmfit` below; it will create your analysis results.
 
 ### This next command runs the general linear model, which is a linear regression. What you are testing is if there is a relationship between cortical thickness and age, adjusting for sex
 
@@ -112,8 +108,6 @@ freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_out
 ```
 # Stats and Group Cortex GLM Assignment
 1. Using the data you previously processed for Module3 (e.g., /blue/psb4353c/share/students/[your gatorlink]/ADNI_bids/derivatives/freesurfer), export aseg and aparc stats for subjects. For the homework you will submit one Excel or csv file with the aseg, and left and right aparc stats for the subjects.
-
-The compact GLM archive does not contain the Module3 reconstructions or their aseg/aparc statistics. Use your existing Module3 data for this part.
 
 Hint: you will need to set your SUBJECTS_DIR first. Also, if your processing for that assignment did not complete, this step will fail. If you have issues, contact me and I can provide data.
 
