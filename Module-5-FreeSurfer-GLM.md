@@ -39,7 +39,7 @@ Submit one rectangular table in an Excel workbook (`.xlsx`) or a comma-separated
 
 Here is a small example of the layout. **The subject IDs and values are made up**, and only three measurement columns are shown. Your submission should contain your own subject IDs and the full set of required measurements.
 
-| subject_id | aseg_left_hippocampus_volume_mm3 | aparc_lh_bankssts_thickness_mm | aparc_rh_bankssts_thickness_mm |
+| subject_id | Left_Hippocampus | lh_parsorbitalis_thickness | rh_parsorbitalis_thickness |
 | --- | --- | --- | --- |
 | sub-example01 | 3824.6 | 2.431 | 2.508 |
 | sub-example02 | 4107.2 | 2.617 | 2.562 |
