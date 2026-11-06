@@ -34,6 +34,42 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 
 Extract the shared `tutorial_data_glm.tar.gz` archive directly into your Module5 folder using the commands below.
 
+If you already extracted the tutorial earlier, reuse that directory and skip the setup block. In particular, do not extract a second copy for the assignment at the bottom of this page.
+
+```bash
+bash <<'BASH'
+set -euo pipefail
+archive=/blue/psb4353c/share/data/Module5/tutorial_data_glm.tar.gz
+base=/blue/psb4353c/share/students/$USER/Module5
+test -r "$archive" || { echo "STOP: Cannot read $archive. Contact the instructor."; exit 1; }
+if [ -e "$base" ] || [ -L "$base" ]; then
+    echo "STOP: $base already exists. Reuse your extracted tutorial."
+    exit 1
+fi
+mkdir -p "$(dirname "$base")"
+mkdir "$base"
+tar -xzf "$archive" -C "$base"
+subjects="$base/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial"
+for input in \
+    glm/lh.gender_age.thickness.10.mgh \
+    glm/gender_age.fsgd \
+    glm/lh-Avg-thickness-age-Cor.mtx \
+    fsaverage/surf/lh.white \
+    fsaverage/surf/lh.white.avg.area.mgh \
+    fsaverage/surf/lh.inflated \
+    fsaverage/surf/lh.curv \
+    fsaverage/label/lh.cortex.label \
+    fsaverage/label/lh.aparc.annot \
+    fsaverage/mri/transforms/talairach.xfm
+do
+    test -r "$subjects/$input" || {
+        echo "STOP: Missing $input. Contact the instructor; do not extract again."
+        exit 1
+    }
+done
+BASH
+```
+
 Keep the extracted folders together so FreeSurfer can find the required surfaces.
 
 Enter the extracted group-analysis folder (update this path if you already used another location):
