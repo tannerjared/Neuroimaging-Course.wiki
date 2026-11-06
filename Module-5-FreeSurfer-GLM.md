@@ -34,8 +34,6 @@ I recommend running this in a HiPerGator Desktop session. Request 8 GB of memory
 
 Extract the shared `tutorial_data_glm.tar.gz` archive directly into your Module5 folder using the commands below.
 
-If you already extracted the tutorial earlier, reuse that directory and skip the setup block. In particular, do not extract a second copy for the assignment at the bottom of this page.
-
 ```bash
 bash <<'BASH'
 set -euo pipefail
