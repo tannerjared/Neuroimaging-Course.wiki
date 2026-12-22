@@ -1,66 +1,117 @@
-A more complete background to brain age models will be added later (possibly only available for future years).
+# Module 8: Brain Age
 
-In short, there are multiple machine learning models of brain age. These were typically trained on thousands to tens of thousands of images. They can be applied by taking a T1-weighted image (at least for the method we are using), preprocessing it (the methods vary from method to method), and then applying the prediction models.
+## What is brain age?
 
-The method we are using for this module is called Pyment. It was published in 2022: [https://www.sciencedirect.com/science/article/pii/S1053811922003342?via%3Dihub](https://www.sciencedirect.com/science/article/pii/S1053811922003342?via%3Dihub)
+A brain-age model is a machine-learning model trained on brain scans from thousands of people of known age. Give it a new T1-weighted image and it returns the age that brain most resembles. Subtracting the person's actual age gives the **brain-age gap**:
 
-Code available here: [https://github.com/estenhl/pyment-public?tab=readme-ov-file](https://github.com/estenhl/pyment-public?tab=readme-ov-file)
+```text
+brain-age gap = predicted age - actual age
+```
 
-I've taken the code and made a Singularity container from it. I also made another container that will be used in the preprocessing steps.
+A positive gap means the brain looks older than the person is. Researchers use the gap as a single summary of structural brain health and ask which factors go with a larger or smaller gap across groups of people.
 
-All code and containers used are available in the Module8 directory on the class share drive on HiPerGator. Please do not move or delete anything in there! Run the containers from those shared paths; copy only a script you need to edit. Read `brain.mgz` directly from your existing Module3 FreeSurfer results. Do not copy the subjects or all of Module8.
+Three cautions before you interpret a number:
 
-Use one `pyment` working directory for this module. If it already contains converted images or predictions, inspect and reuse them before running the same steps again. Keep the model weights in one personal cache as shown below; do not make another weights copy inside the module. See [Managing course storage](Managing-course-storage).
+- **The models are not exact.** Even good models are off by several years on average for a healthy person, so a gap of two or three years in one individual is within the model's ordinary error.
+- **Scanner and preprocessing matter.** A different scanner, sequence or preprocessing step can shift predictions.
+- **It describes groups better than individuals.** Findings such as "this factor is linked to lower brain age" are statements about group averages.
 
-Here is the walk-through video:
+The method we use in this module is called Pyment. It was published in 2022: [https://www.sciencedirect.com/science/article/pii/S1053811922003342?via%3Dihub](https://www.sciencedirect.com/science/article/pii/S1053811922003342?via%3Dihub)
+
+The developers' code is here: [https://github.com/estenhl/pyment-public](https://github.com/estenhl/pyment-public). **Note:** that repository has since been updated and its current instructions describe a newer workflow. The class containers hold the 2022 version, so follow this page and not the repository's README.
+
+I've taken the code and made a container from it. I also made another container that is used in the preprocessing steps.
+
+## Before you start
+
+- All code and containers are in the Module8 directory on the class share drive on HiPerGator: `/blue/psb4353c/share/data/Module8`. Please do not move or delete anything in there! Run the containers from those shared paths.
+- You need the two FreeSurfer subjects you processed in Module 3. This module reads their `brain.mgz` files directly. Do not copy the subjects or all of Module8.
+- Use one `pyment` working directory. If it already contains converted images or predictions, inspect and reuse them before running the same steps again. See [Managing course storage](Managing-course-storage).
+- **Do not run this on the login node.** Start a HiPerGator Desktop session (2 cores, 8 GB of memory, 2 hours is enough) and open a terminal, or use an `srun` session. See [Getting a compute session](Getting-a-compute-session-on-HiPerGator).
+
+Here is the walk-through video. Paths in the video are from an earlier year; use the commands on this page:
 [https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM](https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM)
 
-You can download the commands from the Module8 directory. They are also below. Remember to update paths and anything else that is different for where your data are.
+The whole process shouldn't take more than about 30 to 40 minutes, but leave time for troubleshooting.
 
+## Step 1: Load the software and set your paths
+
+Paste these lines into your terminal. They load FreeSurfer and FSL and store three paths in variables so that you do not have to retype them. `$USER` is filled in with your Gatorlink ID automatically.
+
+```bash
+module load freesurfer/7.4.1 fsl
+
+BIDS=/blue/psb4353c/share/students/$USER/Module3/ADNI_bids
+FS=$BIDS/derivatives/freesurfer
+PY=$BIDS/derivatives/pyment
+
+ls "$FS/sub-6303/mri/brain.mgz" "$FS/sub-6367/mri/brain.mgz"
 ```
-#Run the following to create a directory and subdirectories for the pyment analysis
-#Before running the following commands, **make sure to replace the path with the paths for your data**
 
-mkdir -p /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/{tmp,in,images,predictions}
+**Check:** the last command must list both files. If it says "No such file or directory", your Module 3 data are in a different place or have different subject names. Change the `BIDS=` line (and the subject names in the later steps) to match, then run the block again. Do not continue until both files are listed.
 
-cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/
+These variables last only for this terminal session. If you close the terminal and come back later, run Step 1 again before any other step.
 
-#**Run the following to load the freesurfer and fsl modules** `module load freesurfer/7.4.1 fsl`
-#Run the following to convert the brain.mgz files to nifti format
+## Step 2: Convert, reorient and align the images (once)
 
-mri_convert /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6303/mri/brain.mgz \
-/blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6303_brain.nii.gz
+This block makes your working folders, converts each `brain.mgz` to NIfTI, turns it to the standard orientation, and aligns it with the MNI template using a 6-parameter (rigid) registration: the image is moved and rotated but not stretched.
 
-mri_convert /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/freesurfer/sub-6367/mri/brain.mgz \
-/blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp/sub-6367_brain.nii.gz
+```bash
+bash <<'BASH'
+set -euo pipefail
+BIDS=/blue/psb4353c/share/students/$USER/Module3/ADNI_bids
+FS=$BIDS/derivatives/freesurfer
+PY=$BIDS/derivatives/pyment
 
-#Run the following to reorient the images to standard orientation
+for s in sub-6303 sub-6367; do
+    test -r "$FS/$s/mri/brain.mgz" || { echo "STOP: Cannot read $FS/$s/mri/brain.mgz. Check Step 1."; exit 1; }
+done
+if [ -e "$PY/in/sub-6303_brain2mni.nii.gz" ] || [ -e "$PY/in/sub-6367_brain2mni.nii.gz" ]; then
+    echo "STOP: Aligned images already exist in $PY/in. Reuse them and go to Step 3."
+    exit 1
+fi
 
-cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/tmp
+mkdir -p "$PY"/{tmp,in,images,predictions}
 
-fslreorient2std sub-6303_brain.nii.gz sub-6303_brain2std
+for s in sub-6303 sub-6367; do
+    echo "Converting $s"
+    mri_convert "$FS/$s/mri/brain.mgz" "$PY/tmp/${s}_brain.nii.gz"
+    fslreorient2std "$PY/tmp/${s}_brain.nii.gz" "$PY/tmp/${s}_brain2std"
+    flirt -in "$PY/tmp/${s}_brain2std" \
+          -ref "$FSLDIR/data/standard/MNI152_T1_1mm_brain" \
+          -out "$PY/in/${s}_brain2mni" -dof 6
+done
+ls -lh "$PY/in"
+BASH
+```
 
-fslreorient2std sub-6367_brain.nii.gz sub-6367_brain2std
+**Check:** the listing at the end shows two files, `sub-6303_brain2mni.nii.gz` and `sub-6367_brain2mni.nii.gz`.
 
-#Run the following to align the images with the MNI template using a 6 degrees of freedom transformation
-flirt -in sub-6303_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
--out /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6303_brain2mni -dof 6
+If you changed the `BIDS=` line in Step 1, make the same change on the `BIDS=` line inside this block.
 
-flirt -in sub-6367_brain2std.nii.gz -ref $FSLDIR/data/standard/MNI152_T1_1mm_brain.nii.gz \
--out /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in/sub-6367_brain2mni -dof 6
+## Step 3: Crop the images
 
-cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
+The model expects images cut to a fixed size. The first container does that.
 
-#Run the following to crop the images. **Make sure the paths to the data and container match.**
-
+```bash
 apptainer run --cleanenv \
---bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/in:/in \
---bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/images:/out \
-/blue/psb4353c/share/data/Module8/crop_pyment_prep.sif /in /out
+    --bind "$PY/in:/in" \
+    --bind "$PY/images:/out" \
+    /blue/psb4353c/share/data/Module8/crop_pyment_prep.sif /in /out
 
-cd /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment
+ls -lh "$PY/images"
+```
 
-#Run the following command to create a csv file with the labels for the images
+`--bind` connects one of your folders to a folder name inside the container. Here your `in` folder appears inside the container as `/in` and your `images` folder as `/out`.
+
+**Check:** `images` now holds two cropped files whose names end in `_crop`.
+
+## Step 4: Tell the model the actual ages
+
+The model compares its prediction with each person's actual age so that it can report the error. This creates a small text file listing each image and the participant's age at the scan.
+
+```bash
+cd "$PY"
 
 cat <<EOF > labels.csv
 id,age,
@@ -68,7 +119,14 @@ sub-6303_brain2mni_crop,75
 sub-6367_brain2mni_crop,70
 EOF
 
-#Make sure you have correct weights available. These don't always download correctly. Ideally the weights for the model would be included in the container. That's a fix to be implemented later.
+cat labels.csv
+```
+
+## Step 5: Get the model weights and predict
+
+The first part copies the trained model's weights into your home folder once (they do not always download correctly by themselves). The second part runs the prediction only if the weights are in place. Paste the whole block.
+
+```bash
 # Reuse a matching personal cache. Stop prediction if preparing weights fails.
 prepare_pyment_weights() {
     local shared_weights=/blue/psb4353c/share/data/Module8/regression_sfcn_brain_age_weights.hdf5
@@ -91,17 +149,33 @@ prepare_pyment_weights() {
 # Predict only after the model weights have been checked successfully.
 prepare_pyment_weights && \
 apptainer run --cleanenv \
---bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment:/images \
---bind /blue/psb4353c/share/students/{gatorlink}/ADNI_bids/derivatives/pyment/predictions:/predictions \
-/blue/psb4353c/share/data/Module8/pyment.sif
+    --bind "$PY:/images" \
+    --bind "$PY/predictions:/predictions" \
+    /blue/psb4353c/share/data/Module8/pyment.sif
+
+ls -lh "$PY/predictions"
 ```
-**Please make sure you update all paths and names as needed.** Those commands work for my directories on HiPerGator but will not work for you without you editing them first. Most of the changes should be minor (my Gatorlink to yours) if you have similar paths. If you have your FreeSurfer-processed files named differently than what I have mine named and/or in a different relative location, update paths to match. You might have to make more changes to paths and file names on in the mri_convert commands (see the commands.txt file).
 
-If you make sure you have all the files (they should have been processed with FreeSurfer earlier in the semester), following along with the video should be fairly straightforward.
+**Check:** `predictions` now holds `predictions.csv` and `logs.txt`. Open the predictions with:
 
-The whole process shouldn't take more than about 30 - 40 minutes, but leave time for troubleshooting when you request a HiPerGator Desktop session.
+```bash
+cat "$PY/predictions/predictions.csv"
+```
+
+## Troubleshooting
+
+- **`mri_convert: command not found` or `flirt: command not found`:** the modules are not loaded in this terminal. Run Step 1 again.
+- **A path error mentioning an empty folder name, such as `/in: No such file`:** the `$PY` variable is empty because this is a new terminal. Run Step 1 again.
+- **"STOP: Aligned images already exist":** Step 2 already ran. Go on to Step 3.
+- **Subject names differ:** if you named your FreeSurfer subjects something other than `sub-6303` and `sub-6367`, change those names in Steps 1, 2 and 4.
+
+## Check your understanding
+
+1. Compute the brain-age gap (predicted minus actual) for each participant. Which is larger?
+2. The model's typical error is several years. Is either gap clearly outside that range?
+3. Give one clinical and one technical reason an older adult could have a positive gap.
 
 ## What you submit
-Predict the brain age of two brains (using our ADNI ones you processed with FreeSurfer is easiest). Upload the logs.txt and predictions.csv files created by the pyment.sif container.
+Predict the brain age of two brains (using our ADNI ones you processed with FreeSurfer is easiest). Upload the `logs.txt` and `predictions.csv` files created by the pyment.sif container.
 
 After successful prediction and grading, `tmp` and `in` are candidates for cleanup with the instructor. Keep the cropped images used for prediction, `labels.csv`, scripts, logs, and predictions, and keep your Module3 results for other assignments. Do not delete intermediates during processing.

@@ -1,7 +1,12 @@
-# Bash Basics for MRI Neuroimaging (30–60 minutes)
+# Bash Basics for MRI Neuroimaging (about 2 to 3 hours, in two sittings)
 
-**Audience:** Undergraduate students with **zero** experience using terminals, command lines, or Bash.  
+**Audience:** Students with **zero** experience using terminals, command lines, or Bash.  
 **Goal:** Build a practical foundation for MRI neuroimaging work (Linux/HPC workflows, BIDS datasets, running pipelines, reading logs, and scripting safely).
+
+**Plan two sittings.** The section estimates add up to between two and three hours for someone who is new to this.
+
+- **Sitting 1, Sections 0 to 11** (about 75 to 100 minutes): moving around, files, wildcards, searching.
+- **Sitting 2, Sections 12 to 18** (about 50 to 75 minutes): variables, loops, scripts, and your first HiPerGator job.
 
 ---
 
@@ -22,7 +27,7 @@ For this course, you will typically run commands on **UF’s Open OnDemand (OOD)
 Choose the option that applies to you:
 
 1) **UF Open OnDemand (recommended for this class)**  
-   Go to the course HPC environment (e.g., `ood.rc.ufl.edu`) and open the **Terminal** inside your session.  
+   Log in at `ood.rc.ufl.edu`, choose **Clusters**, then **HiPerGator Shell Access**. A terminal opens in a new browser tab.  
    - This is the **default** workflow for nearly everyone in this class.
    - You will be running commands on a UF server, not your personal computer.
 
@@ -42,7 +47,6 @@ Choose the option that applies to you:
 ---
 
 ## 1) Absolute essentials: what you are looking at (3 minutes)
- Absolute essentials: what you are looking at (3 minutes)
 
 ### Prompt
 A prompt might look like:
@@ -54,6 +58,8 @@ student@machine:~$
 - `machine` is the computer/server name.
 - `~` means “your home directory.”
 - `$` indicates you are a normal user (not an administrator).
+
+On HiPerGator the prompt looks a little different, for example `[gatorlink@login5 ~]$`, but the parts mean the same: your username, the computer you are on, and the folder you are in.
 
 ### Command format
 A typical command looks like:
@@ -405,13 +411,10 @@ ls data/sub-00?_ses-01_task-rest_bold.nii.gz
 ### `grep` — search for matching lines in text
 Create a subject list:
 ```
-echo -e "sub-001
-sub-002
-sub-010" > data/subjects.txt
+printf 'sub-001\nsub-002\nsub-010\n' > data/subjects.txt
 ```
 
-- `echo -e` enables interpretation of `
-` as a newline.
+- `printf` prints text exactly as you format it. Inside the quotes, `\n` means "start a new line", so this writes three lines.
 - `>` overwrites the file if it already exists.
 
 View it:
@@ -558,6 +561,12 @@ Write a `find` command that lists only `*bold.nii.gz` files under `data/bids`.
 
 Variables reduce mistakes by keeping important paths in one place.
 
+If you are starting a new sitting, first go back to the tutorial folder. Everything from here on assumes you are in it.
+```
+cd ~/bash_mri_tutorial
+pwd
+```
+
 Set a variable:
 ```
 BIDS_DIR=~/bash_mri_tutorial/data/bids
@@ -567,6 +576,11 @@ echo $BIDS_DIR
 - `BIDS_DIR=...` assigns a value.
 - **No spaces** around `=`.
 - `$BIDS_DIR` reads the variable’s value.
+
+Two things to know about variables:
+
+- **They last only for the current terminal session.** If you close the terminal or log out, `BIDS_DIR` is gone and `echo $BIDS_DIR` prints an empty line. Set it again when you come back.
+- **`export` passes a variable on to the programs you start.** Writing `export SUBJECTS_DIR=/some/path` sets the variable and also makes it visible to any program you run afterwards, such as FreeSurfer. You will see `export` in Module 3.
 
 Use it:
 ```
@@ -601,6 +615,12 @@ This section simulates what real pipelines do:
 - read a subject list
 - make per-subject output folders
 - write logs
+
+First confirm you are in the tutorial folder, because the commands below use paths relative to it:
+```
+cd ~/bash_mri_tutorial
+pwd
+```
 
 Create output/log directories:
 ```
@@ -691,6 +711,27 @@ Run it:
 
 ---
 
+The script uses the relative path `data/bids`, so run it from `~/bash_mri_tutorial`.
+
+---
+
+### Editing a file with `nano`
+
+To change a script you need a text editor. `nano` is a simple one that runs in the terminal.
+
+```
+nano scripts/hello_mri.sh
+```
+
+- Move with the arrow keys and type as usual. The mouse does not move the cursor.
+- **Save:** press `Ctrl+O`, then `Enter` to confirm the file name.
+- **Exit:** press `Ctrl+X`.
+- The two bottom lines of the screen list the commands; `^` means the `Ctrl` key.
+
+In Open OnDemand you can instead use **Files**, browse to the file, and choose **Edit** from the menu beside it.
+
+---
+
 ### Checkpoint (2 minutes)
 Edit the script so it prints your subject count using:
 ```
@@ -726,6 +767,7 @@ After this tutorial, you should recognize what commands like these are doing at 
 recon-all -subjid sub-001 -i sub-001_T1w.nii.gz -all
 ```
 - Runs a FreeSurfer pipeline for a subject.
+- `-subjid` and `-s` mean the same thing; Module 3 uses the short form `-s`.
 
 ```
 fslmaths input.nii.gz -mas mask.nii.gz output_masked.nii.gz
@@ -773,7 +815,89 @@ results/pipeline.log
 
 5) Use `find` to verify your output files exist.
 
+Two traps to check if your loop misbehaves:
+
+- **A list made on Windows** has an invisible extra character at the end of each line, so your folders get odd names. Run `cat -A data/subjects.txt`: if each line ends in `^M$` (and not just `$`), fix the file with `dos2unix data/subjects.txt`.
+- **A list whose last line does not end with Enter** loses its last subject in a `while read` loop. Make sure you pressed Enter after the final subject ID.
+
 **If you can do this, you have enough Bash to start real MRI workflows safely.**
+
+---
+
+## 18) Your first HiPerGator job (15–20 minutes)
+
+This section must be done on HiPerGator (option 1 in Section 0), not in a terminal on your own computer.
+
+### Login node and compute nodes
+
+The terminal you have been using runs on a **login node**: a small shared computer for looking at files and typing short commands. Everything you did above is fine there. Real processing, such as FreeSurfer, must run on a **compute node**. You get one by asking the scheduler, a program called **Slurm**, for some cores, memory and time. The page [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator) explains this in full; here you will do the simplest version.
+
+### Write a job script
+
+A job script is an ordinary Bash script whose first lines, starting with `#SBATCH`, tell the scheduler what the job needs.
+
+```
+cd ~/bash_mri_tutorial
+cat > scripts/hello_job.sh << 'EOF'
+#!/bin/bash
+#SBATCH --job-name=hello
+#SBATCH --account=psb4353c
+#SBATCH --qos=psb4353c
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=1gb
+#SBATCH --time=00:05:00
+#SBATCH --output=hello_%j.log
+hostname
+date
+echo "Hello from $USER on a compute node"
+EOF
+```
+
+- `--account` and `--qos` say which allocation the job uses. For this class both are `psb4353c`.
+- `--cpus-per-task=1`, `--mem=1gb` and `--time=00:05:00` ask for one core, 1 GB of memory and five minutes. Ask for what a job needs: oversized requests make your classmates wait.
+- `--output=hello_%j.log` names the file that collects everything the job prints. `%j` becomes the job number.
+
+### Submit it and watch it
+
+```
+sbatch scripts/hello_job.sh
+squeue -u $USER
+```
+
+- `sbatch` hands the script to the scheduler and prints a job number.
+- `squeue -u $USER` lists your jobs. In the `ST` column, `PD` means waiting and `R` means running. When the job no longer appears, it has ended.
+
+Read the result (the log is written in the folder you submitted from):
+
+```
+ls hello_*.log
+cat hello_*.log
+```
+
+You should see a computer name that is **not** a login node, the date, and your greeting.
+
+### Loading software and containers
+
+Two more ideas you will meet in Module 3 and after:
+
+- **Modules.** Most software must be loaded before use, for example `module load freesurfer/7.4.1`. Loading lasts only for the current terminal or job, so job scripts include their own `module load` line.
+- **Containers.** Some software comes packaged in a single file ending in `.sif` and is run with the `apptainer` command. You will be given the exact command each time.
+
+### Checkpoint (2 minutes)
+Explain the difference between running `./scripts/hello_mri.sh` and running `sbatch scripts/hello_job.sh`. Where does each one run?
+
+---
+
+## What to submit
+
+Follow the list in Canvas. For this module it is:
+
+- your `scripts/hello_job.sh` script
+- the log file it produced (`hello_JOBID.log`)
+- your certificate or proof of completing the [HiPerGator New User Training](https://docs.rc.ufl.edu/training/new_user_training/)
+
+<!-- INSTRUCTOR: this list is drawn from the syllabus line "working Bash/HiPerGator submission script and HiPerGator New User Training". Edit it to match the Canvas assignment. -->
 
 ---
 
@@ -799,4 +923,12 @@ rm -i FILE
 grep -n "pattern" FILE
 find ROOT -type f -name "*.nii.gz"
 while read -r X; do ...; done < list.txt
+```
+
+### HiPerGator jobs
+```
+sbatch SCRIPT
+squeue -u $USER
+scancel JOBID
+module load NAME
 ```

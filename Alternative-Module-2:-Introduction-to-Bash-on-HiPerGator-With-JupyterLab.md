@@ -2,6 +2,10 @@
 
 This explains exactly how to open and use the `bash101` tutorial Markdown file in **JupyterLab**, and how to create the required symlink so you can access the course share storage.
 
+This page is an alternative route through the Module 2 skills, using a tutorial file that you open inside JupyterLab. The main page is [Module 2: Bash Basics for MRI Neuroimaging](Module-2:-Bash-Basics-for-MRI-Neuroimaging). Do whichever one your instructor assigns; you do not need to do both.
+
+<!-- INSTRUCTOR: say here, and in Canvas, which Module 2 page is the graded one this term. Also confirm the location in Step 5, Option A: this page says the tutorial file is in share/Module2, while the storage page puts shared inputs under share/data/. -->
+
 ---
 
 ## What you will do
@@ -10,16 +14,16 @@ This explains exactly how to open and use the `bash101` tutorial Markdown file i
 2. Open the `bash101` tutorial Markdown file in **Markdown Preview**.
 3. Open a **Terminal** and run the commands in the tutorial.
 
-**Important:** You are linking to the **shared course location** `/blue/psb4353c/share`, **not** to an individual directory under `/blue/psb4353c`.
+**Important:** You are linking to the **shared course location** `/blue/psb4353c/share`. Your own folder is inside it, at `students/` followed by your Gatorlink ID.
 
 ---
 
 ## Step 1 — Start JupyterLab (Open OnDemand)
 
 1. Log in to Open OnDemand: ood.rc.ufl.edu.
-2. Start a **JupyterLab** session. It should be pinned to the bottom of the page as `Jupyter Notebook`. Or, you can click on the `Interactive Apps` menu, scroll down to `Servers -> Jupyter Notebook`). Single click on it. Use the course/cluster defaults but set `Job Time Limit` to `2` and then click `Launch`.
+2. Start a **JupyterLab** session. Open OnDemand lists the app as `Jupyter Notebook`; it is pinned to the bottom of the page, and it is also in the `Interactive Apps` menu under `Servers`. Click it once. Use the course/cluster defaults but set `Job Time Limit` to `2` and then click `Launch`.
 3. You might need to wait for a while, but the session typically starts quickly. When it's ready click on `Connect to Jupyter`.
-3. When JupyterLab opens in a new tab, keep the **File Browser** visible (left side).
+4. When JupyterLab opens in a new tab, keep the **File Browser** visible (left side).
 
 ---
 
@@ -92,10 +96,10 @@ ls
 ```
 
 ### Go to your personal course share folder
-You will typically have a folder named with your username (gatorlink). Replace `{gatorlinkID}` with your own.
+Your folder is inside `students` and is named with your Gatorlink ID. In the terminal, `$USER` fills that in for you, so type the commands as shown.
 
 ```bash
-cd ~/blue_psb4353c/{gatorlinkID}
+cd ~/blue_psb4353c/students/$USER
 pwd
 ls
 ```
@@ -106,7 +110,7 @@ If you do not see your folder or cannot enter it, stop and contact the course in
 If the tutorial has already created it, you can enter it:
 
 ```bash
-cd ~/blue_psb4353c/{gatorlinkID}/bash101
+cd ~/blue_psb4353c/students/$USER/bash101
 pwd
 ls
 ```
@@ -125,7 +129,7 @@ If you have not created it yet, the tutorial’s Setup section will create it.
 
 ### Option B: You need to upload the tutorial `.md` file
 1. Download the file from the `Module2` folder or from Canvas under Module 2.
-2. In JupyterLab, open your folder: `blue_psb4353c/{gatorlinkID}/`.
+2. In the JupyterLab file browser, open `blue_psb4353c`, then `students`, then the folder named with your Gatorlink ID.
 3. Upload the file:
    - Drag-and-drop the `.md` file into the file browser, **or**
    - Use File → **Upload Files**.
@@ -147,7 +151,7 @@ In JupyterLab you can drag tabs to split the workspace. Keep both panes on-scree
 
 ### Rules that prevent most errors
 - Run the tutorial **top to bottom**. Do not skip the Setup section.
-- When the tutorial says “replace `{gatorlinkID}`,” do it.
+- When the tutorial shows `{gatorlinkID}`, type your own Gatorlink ID in its place, without the braces.
 - If something fails, run `pwd` and `ls` to confirm where you are.
 - Copilot/ChatGPT/Gemini/etc. can be useful for troubleshooting. Pay attention to errors!
 
@@ -162,7 +166,7 @@ ls -la
 If you need to get back to the tutorial working directory:
 
 ```bash
-cd ~/blue_psb4353c/{gatorlinkID}/bash101/work
+cd ~/blue_psb4353c/students/$USER/bash101/work
 pwd
 ```
 
@@ -181,7 +185,7 @@ ls
 Then navigate back using:
 
 ```bash
-cd ~/blue_psb4353c/{gatorlinkID}
+cd ~/blue_psb4353c/students/$USER
 ```
 
 ### “Permission denied” when running a script
@@ -203,8 +207,8 @@ chmod +x count_errors.sh
 ## What to submit
 
 Submit exactly what your instructor specifies. It should be:
-- `~/blue_psb4353c/{gatorlinkID}/bash101/work/notes/todo.txt`
-- `~/blue_psb4353c/{gatorlinkID}/bash101/work/count_errors.sh`
+- `~/blue_psb4353c/students/$USER/bash101/work/notes/todo.txt`
+- `~/blue_psb4353c/students/$USER/bash101/work/count_errors.sh`
 - A short log or screenshot showing the script ran successfully
 
 If submission requirements differ in the current year, follow the course instructions on GitHub or Canvas.

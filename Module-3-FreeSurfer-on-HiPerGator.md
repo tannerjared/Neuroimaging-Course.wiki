@@ -5,7 +5,8 @@ This guide covers the process of converting raw MRI data (DICOM) into NIfTI form
 
 **Prerequisites:**
 * Access to HiPerGator.
-* Basic familiarity with the command line (Terminal).
+* Basic familiarity with the command line (Module 2), including submitting a job with `sbatch`.
+* The page [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator).
 * Visual Studio Code (recommended for editing scripts).
 
 ---
@@ -17,16 +18,16 @@ This guide covers the process of converting raw MRI data (DICOM) into NIfTI form
 ### 1. Start an Interactive Session
 Instead of queuing a job immediately, we will do our file setup in an "Interactive Session." This gives you a dedicated computer node to work on.
 
-1.  Open your terminal/console on HiPerGator.
-2.  Paste the following command to request a 2-hour session with 4GB of RAM:
+1.  Log in at `ood.rc.ufl.edu`, choose **Clusters**, then **HiPerGator Shell Access**. A terminal opens on a login node.
+2.  Paste the following command to request a 2-hour session with 4GB of RAM on a compute node:
     ```
-    srun --mem=4gb --time=02:00:00 --pty bash -i
+    srun --account=psb4353c --qos=psb4353c --mem=4gb --time=02:00:00 --pty bash -i
     ```
     *Wait for the prompt to change (e.g., from `user@login` to `user@c0123`).*
 
 ### 2. Define Your Directories
 
-We will use one Module3 working directory for the semester. `$USER` is your Gatorlink ID. The examples use `/blue/psb4353c/share/students/$USER`; if you already work under `/blue/psb4353c/$USER`, use that location consistently instead. Do not make a second copy to match the examples.
+We will use one Module3 working directory for the semester. `$USER` is your Gatorlink ID. All examples use `/blue/psb4353c/share/students/$USER`. If the instructor has approved a different location for you, use that location consistently instead. Do not make a second copy to match the examples.
 
 * **Shared inputs:** `/blue/psb4353c/share/data/Module3`
 * **Your work:** `/blue/psb4353c/share/students/$USER/Module3`
@@ -71,7 +72,7 @@ BASH
 
 ## Part 2: DICOM to NIfTI Conversion
 
-MRI scanners produce DICOM files. Neuroimaging software (like FreeSurfer) prefers NIfTI files. We will use dcm2niix to read the DICOMs and write compressed NIfTI files into your own folder.
+MRI scanners produce DICOM files. Neuroimaging software (like FreeSurfer) prefers NIfTI files. Conversion is also a privacy step: DICOM headers can hold identifying details such as names and dates, while a NIfTI file keeps only the image and its geometry. The scan settings are saved beside it in a small JSON text file (the "sidecar"). We will use dcm2niix to read the DICOMs and write compressed NIfTI files into your own folder.
 
 ### 1. Load the converter module
 
@@ -172,7 +173,7 @@ Now we will write the script to process the data. This script submits a "Job" to
 
 ### 1. Create the Script
 
-Open VS Code (or a text editor). Copy the code below. You MUST edit the lines marked with <--- CHANGE THIS.
+Open VS Code (or a text editor). Copy the code below. **You must change one line: your email address** (marked `<--- CHANGE THIS`). The paths use `$USER`, which fills in your Gatorlink ID automatically, so change them only if your data are somewhere other than the location used on this page.
 
 ```
 #!/bin/bash
@@ -182,7 +183,7 @@ Open VS Code (or a text editor). Copy the code below. You MUST edit the lines ma
 #SBATCH --ntasks=1                       # Run on a single CPU task
 #SBATCH --cpus-per-task=4                # Use 4 cores on node
 #SBATCH --mem=36gb                       # Job memory request (Using 36gb to reduce chance of receiving out of memory error)
-#SBATCH --time=12:00:00                  # Time limit hrs:min:sec
+#SBATCH --time=24:00:00                  # Time limit hrs:min:sec (a ceiling; most runs finish sooner)
 #SBATCH --account=psb4353c                # Allocation name
 #SBATCH --qos=psb4353c-b                  # Burst allocation
 #SBATCH --output=recon-all_sub-6303_%j.log   # Standard output log
@@ -194,12 +195,12 @@ module load freesurfer/7.4.1
 
 # --- DEFINING PATHS ---
 
-# 1. Set your base directory (Where you did your work in Part 1)
-# <--- CHANGE THIS to match your path (e.g., /blue/psb4353c/share/students/YOUR_USERNAME/Module3)
-export BASE_DIR="/blue/psb4353c/share/students/$USER/Module3" # <--- CHANGE THIS only if you used a different location
+# 1. Your Module3 directory (where you did your work in Parts 1 to 3).
+#    $USER is your Gatorlink ID. Change this line only if your Module3 folder is somewhere else.
+export BASE_DIR="/blue/psb4353c/share/students/$USER/Module3"
 
-# 2. Define where FreeSurfer should save results (Derivatives)
-export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer" # <--- You might need to CHANGE THIS to match your path
+# 2. Where FreeSurfer saves its results (derivatives). No change needed.
+export SUBJECTS_DIR="$BASE_DIR/ADNI_bids/derivatives/freesurfer"
 
 # Check if output directory exists. If not, create it
 if [ ! -d "$SUBJECTS_DIR" ]; then
@@ -210,8 +211,8 @@ else
 fi
 
 # 3. Define the Input Image (NIfTI file)
-# Ensure this matches the path you created in Part 3
-INPUT_IMG="$BASE_DIR/ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz" # <--- You might need to CHANGE THIS to match your path
+#    This is the file you created in Part 3. No change needed if you followed Part 3.
+INPUT_IMG="$BASE_DIR/ADNI_bids/sub-6303/ses-01/anat/sub-6303_ses-01_T1w.nii.gz"
 
 # Refuse to start a second full run over an existing subject.
 test -r "$INPUT_IMG" || { echo "Missing input: $INPUT_IMG"; exit 1; }
@@ -227,7 +228,8 @@ echo "Starting Recon-all for sub-6303..."
 # -s: Subject ID (name of the output folder)
 # -i: Input NIfTI file
 # -all: Run the full pipeline
-# -qcache: Pre-calculate stats
+# -qcache: Also map thickness and other measures onto the average brain (fsaverage)
+#          and smooth them, ready for the group analysis in Module 5
 # -parallel -openmp 4: Use 4 CPUs (matches --cpus-per-task above)
 
 recon-all -s sub-6303 \
@@ -243,7 +245,7 @@ date
 
 ### 2. Save the Script
 
-Save this file as recon-all_sub-6303.sh.
+Save this file as recon-all_sub-6303.sh. The name must not contain spaces.
 
 ### 3. Create Script for Subject 2
 
@@ -253,7 +255,15 @@ Find and replace every instance of 6303 with 6367 in the new file.
 
 ### 4. Upload and Fix Format (Crucial for Windows Users)
 
-Upload your .sh files to your Module3 directory on HiPerGator. If you edited these files on Windows, you must run a special command to fix hidden formatting characters that break Linux scripts:
+Upload your .sh files to your Module3 directory on HiPerGator:
+
+1. In Open OnDemand (`ood.rc.ufl.edu`), choose **Files**.
+2. Go to `/blue/psb4353c/share/students/`, open the folder named with your Gatorlink ID, then `Module3`.
+3. Click **Upload** and choose the two `.sh` files.
+
+You can also create the scripts on HiPerGator directly: in the same **Files** view click **New File**, name it, then choose **Edit** from the menu beside it and paste the script. Files made this way do not have the Windows problem described next.
+
+If you edited these files on Windows, you must run a special command to fix hidden formatting characters that break Linux scripts:
 
 Run inside your Module3 directory on HiPerGator
 ```
@@ -277,11 +287,13 @@ The system will give you a Job ID (e.g., Submitted batch job 1234567).
 
 You can check if they are running by typing:
 
-```squeue -u YOUR_USERNAME```
+```squeue -u $USER```
+
+In the `ST` column, `PD` means the job is waiting and `R` means it is running. A waiting job is not an error; do not submit it again.
 
 ### 3. Verify Success
 
-FreeSurfer takes several hours (6-12 hours usually). Once the squeue command shows nothing, the job is done.
+FreeSurfer takes several hours (6-12 hours usually). Once the squeue command shows nothing, the job has either finished or failed. The next two checks tell you which.
 
 Check the Logs: Look for a file named recon-all_sub-6303_XXXXXXX.log in your directory. Open it (using cat or less) and scroll to the very bottom. You must see this line: recon-all -s sub-6303 finished without error
 
@@ -291,11 +303,21 @@ Check the Output Data: Check your BIDS derivatives folder:
 Ensure the data are populated.
 
 ## Troubleshooting / Common Errors
-**"Out of Memory" / Job Killed:**
+**The log stops without the "finished without error" message:**
 
-If the log stops abruptly without the "finished without error" message, you likely ran out of RAM.
+First find out why the job ended. Replace `JOBID` with the number in your log file's name:
 
-Edit your script: Change ```#SBATCH --mem=24gb``` to ```#SBATCH --mem=36gb```.
+```bash
+sacct -j JOBID --format=JobID,JobName,State,Elapsed,MaxRSS,ReqMem
+```
+
+Look at the `State` column:
+
+- `OUT_OF_MEMORY`: the job needed more than the 36 GB it asked for.
+- `TIMEOUT`: the job reached its time limit before FreeSurfer finished.
+- `FAILED`: FreeSurfer stopped with an error. The end of the log usually says why: `tail -n 20 recon-all_sub-6303_JOBID.log`
+
+In every case, send the instructor the `sacct` output and the last 20 lines of the log.
 
 Keep the log and ask the instructor whether the existing subject can be resumed. The script above deliberately stops when that subject directory already exists. Do not remove that check, rename the failed directory to make room for another copy, or delete a subject while a job is running. If a clean restart is needed, the instructor will help identify only the failed subject output that can be removed.
 
@@ -307,10 +329,19 @@ Did you ensure module load freesurfer/7.4.1 is in the script?
 
 **Path errors:**
 
-Double-check that you updated the BASE_DIR in the script to point to your folder, not jjtanner.
+Run `ls /blue/psb4353c/share/students/$USER/Module3/ADNI_bids` in a terminal. If that fails, your data are somewhere else, and `BASE_DIR` in the script must be changed to match.
+
+## Check your understanding
+
+1. Open one JSON sidecar (`cat` or `less` it). What are the field strength, the repetition time and the slice thickness? Why would a study that uses many scanners record them?
+2. Name two things `recon-all` produced that you could measure, and the folder inside the subject directory that holds each.
 
 ## Deliverables for Homework
-A screenshot of your ADNI_bids directory structure (showing the sub/ses/anat hierarchy).
+A screenshot of your ADNI_bids directory structure (showing the sub/ses/anat hierarchy). From your Module3 directory, this command lists your T1 images and their JSON files with their folders, and stays short even after FreeSurfer has filled `derivatives`:
+
+```bash
+find ADNI_bids -name '*T1w*'
+```
 
 The .log files generated by SLURM (the text files proving the job finished without error).
 
