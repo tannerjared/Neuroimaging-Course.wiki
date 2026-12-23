@@ -26,7 +26,7 @@ The examples use these locations:
 Every module on this wiki uses `/blue/psb4353c/share/students/$USER`. If the instructor has approved a different directory for you, keep using it and update the example paths. Do not create a second copy just to match a tutorial. In a Bash Terminal, `$USER` expands to your Gatorlink ID. In a GUI path field, type your actual ID.
 
 1. Run `pwd` and check where you are before copying, extracting, or running a script.
-2. Set up only the module you are starting. Do not copy the entire `imagingClass` directory or all `Module*` directories.
+2. Set up only the module you are starting. Do not copy the entire class directory or all `Module*` directories.
 3. Run a module's setup once. If a setup block says the destination already exists, inspect and reuse it. Do not rename it to `old`, `backup`, or `copy` just to rerun setup.
 4. If setup was interrupted, ask for help with that existing folder. A partially created folder is not proof that setup finished.
 5. Open an existing project when continuing work. Before resubmitting a job, check its log and `squeue -u "$USER"`.
