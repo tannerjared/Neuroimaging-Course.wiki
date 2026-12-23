@@ -23,15 +23,23 @@ First, the software tackles noise and basic artifacts. It removes random backgro
 
 Next, it fixes movement and scanner distortions. MRI scanners use rapidly switching magnetic fields, which creates "eddy currents" that stretch and skew the images. Furthermore, participants inevitably move their heads. The container uses a tool called Eddy to mathematically reverse these distortions and realign the brain frame-by-frame. If it finds a specific slice that is ruined by a sudden jerk, Eddy can discard the bad data and fill in its best estimate of what should have been there (outlier replacement), when the configuration file turns that option on.
 
-The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. By combining images acquired with opposite **phase-encoding directions** (the `dir-AP` and `dir-PA` you will see in the filenames), a tool called TOPUP figures out how to "un-squish" the brain back to its true anatomical shape.
+The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. By combining images acquired with opposite **phase-encoding directions** (`acq-AP` and `acq-PA` in the filenames), a tool called TOPUP figures out how to "un-squish" the brain back to its true anatomical shape.
 
-Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `--output-resolution 2` in the script). **This grid is aligned to the participant's own anatomy** (their T1 image, leveled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape.
+Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `acpc:res-2mm` on the `--output-spaces` line of the script). **This grid is aligned to the participant's own anatomy** (their T1 image, leveled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape. The same line of the script also names `MNI152NLin2009cAsym`. That only asks QSIPrep to work out how each brain maps onto the MNI template, for later use; the diffusion images themselves stay in the participant's own space.
+
+## The data
+
+You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. They come from the same public study as your Module 9 data (BTC_preop, OpenNeuro dataset ds001226), so the folder names will look familiar: each participant has one session, `ses-preop`. For each participant there are three images:
+
+- a T1-weighted anatomical image (`anat`);
+- the main diffusion scan, `acq-AP` (`dwi`): 102 volumes at 2.5 mm, made up of 6 volumes with no diffusion weighting (b=0) and 96 diffusion-weighted volumes at three strengths, called **shells** (b=700, 1200 and 2800);
+- a short scan, `acq-PA` (`dwi`): 2 b=0 volumes acquired with the opposite phase-encoding direction. TOPUP compares these with the b=0 volumes of the main scan to measure the distortion.
 
 ## Steps to accomplish
 
 1. **Create your own Module10 output directory; keep the raw data shared.**
 
-   QSIPrep accepts separate input, output, and work directories. We will mount the class Module10 data read-only and save results in your own Module10 directory. There is no need to copy `sub-004`, `sub-005`, or the container. See [Managing course storage](Managing-course-storage).
+   QSIPrep accepts separate input, output, and work directories. We will mount the class Module10 data read-only and save results in your own Module10 directory. There is no need to copy `sub-CON03`, `sub-CON04`, or the container. See [Managing course storage](Managing-course-storage).
 
    Paste this whole block into your Terminal once. It copies only the small Eddy configuration file needed by the command below. If you already started Module10, reuse your existing directory and inspect its outputs before resubmitting; do not create another copy or delete active work.
 
@@ -41,8 +49,8 @@ Finally, the software calculates how much the participant moved overall and writ
    source_dir=/blue/psb4353c/share/data/Module10
    base=/blue/psb4353c/share/students/$USER/Module10
    test -r "$source_dir/derivatives/eddy_params.json"
-   test -d "$source_dir/sub-004"
-   test -d "$source_dir/sub-005"
+   test -d "$source_dir/sub-CON03"
+   test -d "$source_dir/sub-CON04"
    if [ -e "$base" ] || [ -L "$base" ]; then
        echo "STOP: $base already exists. Reuse your existing workspace."
        exit 1
@@ -63,13 +71,13 @@ Finally, the software calculates how much the participant moved overall and writ
 
    Use the updated script here rather than an older copy on the class drive or in a video. `$USER` is expanded inside the Bash script. Replace the email placeholder yourself: `#SBATCH` directives do not expand `$USER`.
 
-   Here is the updated script for `sub-005`. This will use the GPU and CUDA to accelerate processing. It uses the `hpg-turin` partition, so it will grab an available GPU. It might take a little while for your job to start depending on cluster traffic, but once running, it should only take about 1 hour to finish.
+   Here is the script for `sub-CON03`. It uses a GPU to speed up the Eddy step, on the `hpg-turin` partition, so it will take an available GPU there. It might take a little while for your job to start depending on cluster traffic.
 
    ```bash
    #!/bin/bash
    #SBATCH --time=3:00:00
-   #SBATCH --job-name=Module10-005_qsiprep
-   #SBATCH --output=Module10-005_qsiprep_%j.log
+   #SBATCH --job-name=Module10-CON03_qsiprep
+   #SBATCH --output=Module10-CON03_qsiprep_%j.log
    #SBATCH --mem=64GB
    #SBATCH --ntasks=1
    #SBATCH --cpus-per-task=10
@@ -84,7 +92,7 @@ Finally, the software calculates how much the participant moved overall and writ
    pwd; hostname; date
    module load cuda gcc/5.2.0
 
-   subject=sub-005
+   subject=sub-CON03
    source_dir=/blue/psb4353c/share/data/Module10
    base=/blue/psb4353c/share/students/$USER/Module10
    work_dir="$base/work/$subject"
@@ -94,85 +102,87 @@ Finally, the software calculates how much the participant moved overall and writ
    # Never run two jobs for the same subject at the same time.
    mkdir -p "$work_dir/tmp" "$base/derivatives"
 
-   apptainer run --cleanenv --containall --nv \
+   apptainer run --cleanenv --containall --writable-tmpfs --nv \
        -B "$source_dir:/in:ro" \
        -B "$base/derivatives:/out" \
        -B "$base/code:/config:ro" \
        -B "$work_dir:/work" \
        -B "$work_dir/tmp:/tmp" \
        -B "$work_dir/tmp:/var/tmp" \
-       -B /apps/freesurfer/license/license.txt:/opt/freesurfer/license.txt:ro \
-       /blue/psb4353c/share/data/neurotools/qsiprep-1.1.1.sif /in /out/qsiprep participant \
+       /blue/psb4353c/share/data/neurotools/qsiprep-26.3.0.sif /in /out/qsiprep participant \
        --participant-label "$subject" \
        --skip-bids-validation \
        --nprocs 10 \
        --omp-nthreads 5 \
        --mem 60000 \
-       --fs-license-file /opt/freesurfer/license.txt \
-       --output-resolution 2 \
+       --output-spaces acpc:res-2mm MNI152NLin2009cAsym \
        --unringing-method mrdegibbs \
        --eddy-config /config/eddy_params.json \
+       --gpu eddy \
        --stop-on-first-crash \
        -w /work -v -v
 
    date
    ```
 
-   Update `base` if you have been using a different personal directory. `source_dir` must remain the instructor-provided dataset path. This input/output separation follows the [QSIPrep 1.1.1 usage documentation](https://qsiprep.readthedocs.io/en/1.1.1/usage.html).
+   Update `base` if you have been using a different personal directory. `source_dir` must remain the instructor-provided dataset path. The container is QSIPrep 26.3.0, run the way the [QSIPrep installation documentation](https://qsiprep.readthedocs.io/en/stable/installation.html) describes for Apptainer. Scripts written for the older 1.1.1 container do not work with it: several options were renamed or removed.
 
-4. **Save the file as `sub-005_ses-04_qsiprep.sh` in your own `code` directory.**
+<!-- INSTRUCTOR: changed for 26.3.0 on 2026-12-23. Removed: the FreeSurfer license bind and --fs-license-file (no longer an option). --output-resolution 2 became --output-spaces acpc:res-2mm MNI152NLin2009cAsym (the documented equivalent). Added: --gpu eddy (how 26.x asks for the GPU build of eddy) and --writable-tmpfs (as in the QSIPrep documentation). Checked: this exact option list is accepted by the 26.3.0 argument parser, and QSIPrep's planning tool (qsiplan 0.5.0) plans TOPUP + eddy for sub-CON03 and sub-CON04 with no errors. Not checked: a real run. The job has never been run with this container or these data, so the run time, the memory needed and the file names in steps 7 and "What to turn in" are unconfirmed. Run sub-CON03 once on HiPerGator before class, then adjust --time, --mem and --cpus-per-task (sacct shows what the job used). The scans are 2.5 mm; acpc:res-2mm keeps your earlier 2 mm setting, and acpc:res-nativemin would keep 2.5 mm. -->
+
+4. **Save the file as `sub-CON03_qsiprep.sh` in your own `code` directory.**
 
    Then, make a copy of that script in the same `code` directory and name it:
 
    ```bash
-   sub-004_ses-04_qsiprep.sh
+   sub-CON04_qsiprep.sh
    ```
 
-5. **Edit the new `sub-004_ses-04_qsiprep.sh` file so it runs the other participant.**  
-   Change `005` to `004` in these three places:
+5. **Edit the new `sub-CON04_qsiprep.sh` file so it runs the other participant.**
+   Change `CON03` to `CON04` in these three places:
 
    - two in the `#SBATCH` section at the top
-   - the `subject=sub-005` assignment (used for both the participant label and its work directory)
+   - the `subject=sub-CON03` assignment (used for both the participant label and its work directory)
 
 6. **Submit one subject, check it, then submit the other.** From within the `code` directory:
 
    ```bash
-   sbatch sub-005_ses-04_qsiprep.sh
+   sbatch sub-CON03_qsiprep.sh
    squeue -u "$USER"
    ```
 
-   Each job asks for 10 cores, 64 GB of memory and a GPU, and the whole class shares the allocation, so **jobs will often wait in the queue (state `PD`) before they start**. A waiting job is not an error. Do not submit it again; a second copy only makes everyone's wait longer. Once running, a job takes about 1 hour.
+   Each job asks for 10 cores, 64 GB of memory and a GPU, and the whole class shares the allocation, so **jobs will often wait in the queue (state `PD`) before they start**. A waiting job is not an error. Do not submit it again; a second copy only makes everyone's wait longer. Once running, a job has up to 3 hours to finish.
 
    When the first job has finished and its figure exists (see "What to turn in"), submit the second:
 
    ```bash
-   sbatch sub-004_ses-04_qsiprep.sh
+   sbatch sub-CON04_qsiprep.sh
    ```
 
    Before submitting anything, check `squeue -u "$USER"` and your existing logs. Submit each subject once; do not start another job for a subject that is running or already finished.
 
-7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-005.html` (download it together with the `sub-005` folder's `figures` if the pictures do not show). Look for:
+7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-CON03.html` (download it together with the `sub-CON03` folder if the pictures do not show). Look for:
 
+   - the **grouping summary** at the top, which lists the scans QSIPrep found and says that the `acq-PA` scan is used to correct the `acq-AP` scan;
    - the **before-and-after figures**. Several steps have one; each flickers between the image before and after that step, so you can see what changed. The figure you submit has `biascorrpost` in its name: it shows the bias-field correction, the step described above as evening out the "lighting";
    - the **distortion correction** figure, which shows the "un-squishing" done by TOPUP;
    - the **motion** plot (framewise displacement), which shows how much the head moved from one volume to the next;
    - any **color FA** image, in which color shows the main direction of the fibers: red is left to right, green is front to back, blue is up and down.
 
-<!-- INSTRUCTOR: I could not open a QSIPrep 1.1.1 report, so the list above is from the figure's file name and general knowledge of QSIPrep reports. Please check it against a real report and trim it to what is there. -->
+<!-- INSTRUCTOR: I could not open a QSIPrep 26.3.0 report. The list above comes from the report definition in the 26.3.0 source code (grouping, denoising, unringing, distortion correction, coregistration, bias correction, sampling scheme, summary plot). Please check it against a real report and trim it to what is there. -->
 
 ## What to turn in
 
-Submit the image files called:
+Submit two image files, one per participant: the bias-correction figure, whose name ends in `desc-biascorrpost_dwi.svg`.
 
-- `sub-004_ses-04_dir-AP_desc-biascorrpost_dwi.svg`
-- `sub-005_ses-04_dir-AP_desc-biascorrpost_dwi.svg`
-
-Because of the `$USER` variable, you can find these in your processed directories here:
+This command lists them with their full paths. Because of the `$USER` variable you can paste it as it is:
 
 ```bash
-/blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-004/ses-04/figures
-/blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-005/ses-04/figures
+find /blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep -name "*desc-biascorrpost_dwi.svg"
 ```
+
+You should see one file for `sub-CON03` and one for `sub-CON04`, each inside a folder named `figures`. If a participant's file is missing, that participant's job did not finish: see Troubleshooting below.
+
+<!-- INSTRUCTOR: the figure is found by the end of its name because 26.3.0 adds parts to figure names (for example the resolution) that I could not confirm without a real run. After your test run, you can replace the find command with the two exact file names. -->
 
 **Understanding check (part of this assignment).** Also complete the **Module 10 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after both participants have finished. Keep this page open while you answer, along with the two figures you are submitting and the QSIPrep report for each participant. The "Check your understanding" questions on this page are practice for it.
 
@@ -194,7 +204,16 @@ If your job started but the required `.svg` figures do not exist in your output 
 Double-check your scripts for any typos in the file paths, participant IDs, or missing spaces.
 
 ### Incomplete Data
-Check that you can read the shared `Module10/sub-004` and `Module10/sub-005` data and that your private `code/eddy_params.json` exists. Report missing shared files to the instructor; copying the dataset again will not fix a missing source file.
+Check that you can read the shared `Module10/sub-CON03` and `Module10/sub-CON04` data and that your private `code/eddy_params.json` exists. Report missing shared files to the instructor; copying the dataset again will not fix a missing source file.
+
+### The log says `unrecognized arguments`
+You are running an older copy of the script, written for the previous QSIPrep container. Replace it with the script on this page.
+
+### The log says `no CUDA device is visible`
+QSIPrep was asked to use the GPU but could not see one. Check that the `#SBATCH --gpus=1` line and the `--nv` option are still in your script exactly as shown on this page.
+
+### The log says `GroupingError`
+QSIPrep stopped before processing because it could not work out how the scans go together. Check the `subject=` line for a typo, then send the log to the instructor.
 
 ### Out of Memory (OOM) Errors
 Occasionally, the script can fail because the GPU ran out of memory during processing. You can check for this by opening the `.log` file created in your `code` directory.
@@ -215,4 +234,4 @@ If processing still fails after troubleshooting, send me both of your scripts, a
 
 ## After successful processing
 
-Keep the QSIPrep derivatives, HTML reports and figures, scripts, configuration, and logs through grading. Once a subject has completed successfully, you have inspected its reports, and no job for that subject is running, its `Module10/work/sub-004` or `Module10/work/sub-005` folder is a candidate for instructor-guided cleanup. Removing it discards cached work needed for a quick resume. Do not delete the shared input data or your `derivatives/qsiprep` results. No automatic deletion is performed by the script.
+Keep the QSIPrep derivatives, HTML reports and figures, scripts, configuration, and logs through grading. Once a subject has completed successfully, you have inspected its reports, and no job for that subject is running, its `Module10/work/sub-CON03` or `Module10/work/sub-CON04` folder is a candidate for instructor-guided cleanup. Removing it discards cached work needed for a quick resume. Do not delete the shared input data or your `derivatives/qsiprep` results. No automatic deletion is performed by the script.
