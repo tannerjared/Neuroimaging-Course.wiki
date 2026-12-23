@@ -16,7 +16,7 @@ Current FSL documentation for this tool: https://fsl.fmrib.ox.ac.uk/fsl/docs/str
 | 3 | FAST | Corrects uneven brightness across the image (bias field) |
 | 4 | FLIRT, then FNIRT | Registers the image to the MNI template: first linear, then non-linear |
 | 5 | FNIRT-based masking (BET is the alternative) | Removes the skull (brain extraction) |
-| 6 | FAST | Segments tissue into CSF, grey matter and white matter |
+| 6 | FAST | Segments tissue into CSF, gray matter and white matter |
 | 7 | FIRST | Segments subcortical structures such as the hippocampus |
 
 So one run gives you practice reading the output of BET-style brain extraction, FLIRT, FNIRT, FAST and FIRST.
@@ -91,7 +91,7 @@ When the run has finished, the output folder contains these files (all `.nii.gz`
 | `log.txt` | The record of every step. This is what you submit. |
 | `T1_biascorr` | The image after bias-field correction |
 | `T1_biascorr_brain`, `T1_biascorr_brain_mask` | The brain-extracted image and its mask |
-| `T1_fast_pve_0`, `T1_fast_pve_1`, `T1_fast_pve_2` | How much of each voxel is CSF, grey matter and white matter |
+| `T1_fast_pve_0`, `T1_fast_pve_1`, `T1_fast_pve_2` | How much of each voxel is CSF, gray matter and white matter |
 | `T1_to_MNI_lin`, `T1_to_MNI_nonlin` | The image after linear and after non-linear registration to MNI space |
 | `T1_subcort_seg`, `first_results/` | Subcortical structures found by FIRST |
 | `T1_vols.txt` | A scaling factor and brain volumes used for head-size correction |
@@ -104,13 +104,13 @@ cd /blue/psb4353c/share/students/$USER/Module6/sub-6303.anat
 fsleyes T1_biascorr T1_biascorr_brain_mask T1_subcort_seg &
 ```
 
-In FSLeyes, select an overlay in the list at the bottom and use the opacity slider and the colour-map menu at the top to make it see-through or coloured.
+In FSLeyes, select an overlay in the list at the bottom and use the opacity slider and the color-map menu at the top to make it see-through or colored.
 
 ### Check your understanding
 
 1. With the brain mask overlaid on `T1_biascorr`: did brain extraction remove any cortex, or leave any skull or membrane? Where?
 2. Open `T1_to_MNI_lin` and `T1_to_MNI_nonlin` in turn over the MNI template (`$FSLDIR/data/standard/MNI152_T1_2mm`). Where does the non-linear step help most in an older adult's brain?
-3. Get the hippocampus volumes from FIRST with the two commands below. The **second** number each prints is the volume in cubic millimetres. Compare the left value with the left hippocampus in your Module 5 FreeSurfer table. **Bring both numbers to class in week 7.**
+3. Get the hippocampus volumes from FIRST with the two commands below. The **second** number each prints is the volume in cubic millimeters. Compare the left value with the left hippocampus in your Module 5 FreeSurfer table. **Bring both numbers to class in week 7.**
 
 ```bash
 fslstats T1_subcort_seg -l 16.5 -u 17.5 -V    # left hippocampus (label 17)
@@ -123,3 +123,5 @@ fslstats T1_subcort_seg -l 52.5 -u 53.5 -V    # right hippocampus (label 53)
 Upload **the `log.txt` file** produced by your run.
 
 It is at the top level of your output folder: `/blue/psb4353c/share/students/$USER/Module6/sub-6303.anat/log.txt` (with your own subject ID).
+
+**Understanding check (part of this assignment).** Also complete the **Module 6 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after `fsl_anat` has finished. Keep this page open while you answer, along with FSLeyes, the two `fslstats` results and your Module 5 FreeSurfer table. The "Check your understanding" questions on this page are practice for it.

@@ -2,16 +2,16 @@
 
 ## What is a VBM analysis?
 
-Voxel-based morphometry (VBM) tests, at every voxel in the brain, whether the amount of grey matter differs between groups or goes with some measure such as age or a test score. (White matter can be analysed the same way but usually isn't.)
+Voxel-based morphometry (VBM) tests, at every voxel in the brain, whether the amount of gray matter differs between groups or goes with some measure such as age or a test score. (White matter can be analyzed the same way but usually isn't.)
 
 **Volume or "density"?** You will see both words in papers. Here is what they refer to:
 
-- After CAT12 segments a scan, each voxel of the grey matter map holds the fraction of that voxel that is grey matter, a number from 0 to 1.
+- After CAT12 segments a scan, each voxel of the gray matter map holds the fraction of that voxel that is gray matter, a number from 0 to 1.
 - To compare people, every brain is warped to match a template. Warping stretches some regions and shrinks others.
-- If nothing is done about that, the warped values describe the *concentration* (often called density) of grey matter: how much of the tissue in a region is grey matter, regardless of how big the region was.
-- CAT12 by default writes **modulated** maps, the files whose names start with `mwp1`. Modulation multiplies each voxel by how much it was stretched or shrunk, so the values once again reflect the actual **volume** of grey matter in that region.
+- If nothing is done about that, the warped values describe the *concentration* (often called density) of gray matter: how much of the tissue in a region is gray matter, regardless of how big the region was.
+- CAT12 by default writes **modulated** maps, the files whose names start with `mwp1`. Modulation multiplies each voxel by how much it was stretched or shrunk, so the values once again reflect the actual **volume** of gray matter in that region.
 
-So in this module we are analysing grey matter **volume**. Because modulated values still reflect how big each person's head is overall, we add total intracranial volume (TIV) to the statistical model. There is ongoing discussion of the best way to account for head size: [https://link.springer.com/article/10.1007/s11682-016-9656-9](https://link.springer.com/article/10.1007/s11682-016-9656-9)
+So in this module we are analyzing gray matter **volume**. Because modulated values still reflect how big each person's head is overall, we add total intracranial volume (TIV) to the statistical model. There is ongoing discussion of the best way to account for head size: [https://link.springer.com/article/10.1007/s11682-016-9656-9](https://link.springer.com/article/10.1007/s11682-016-9656-9)
 
 Watch this video comparing FreeSurfer with VBM:
 [https://www.youtube.com/watch?v=TT8FJUq-QKo](https://www.youtube.com/watch?v=TT8FJUq-QKo)
@@ -23,7 +23,7 @@ If you're interested in learning more about VBM, this review explains the modula
 - **Preprocessing takes about 6 hours or more** of computer time for the 40 scans. You do not need to be present; start it and come back.
 - Everything after preprocessing is relatively quick.
 - The most demanding parts conceptually are setting up the statistical model and reading the results.
-- You do not need to do a separate quality assessment for this assignment. T1-weighted images are provided, already organised into one folder per group (`Con` for controls and `Sz` for patients).
+- You do not need to do a separate quality assessment for this assignment. T1-weighted images are provided, already organized into one folder per group (`Con` for controls and `Sz` for patients).
 
 Data are stored in `/blue/psb4353c/share/data/Module7/vbm`. Use **Step 1 below once** to make a working copy of only the original T1 scans in `Module7/vbm`. Do not copy the full Module7 directory or repeat the setup. If you already started in a different folder, keep that location rather than creating a second copy.
 
@@ -536,7 +536,7 @@ Leave the remaining covariate defaults unchanged.
 
 ### Check the masking setting
 
-Under **Masking**, look at **Threshold masking**. The CAT12 manual recommends **Absolute** with a value of **0.1**, which keeps voxels with very little grey matter (outside the brain, or deep in white matter) out of the analysis. If it is set to something else, change it to Absolute, 0.1.
+Under **Masking**, look at **Threshold masking**. The CAT12 manual recommends **Absolute** with a value of **0.1**, which keeps voxels with very little gray matter (outside the brain, or deep in white matter) out of the analysis. If it is set to something else, change it to Absolute, 0.1.
 
 ### Check design orthogonality and homogeneity
 
@@ -649,10 +649,10 @@ Once the model is estimated and contrasts are run, open the results and review t
 
 With 20 people per group, it is common for few or no voxels to survive family-wise error (FWE) correction, which is strict. **That is a result, not a mistake.** Record what you see, then look again in a more lenient, exploratory way: click **Results** again and this time answer `none` for the p value adjustment, `0.001` for the p value, and `50` for the extent threshold. Anything that appears only at this uncorrected threshold should be described as exploratory.
 
-### What the colours and numbers mean
+### What the colors and numbers mean
 
-- For the contrast `Con-Sz` (weights `1 -1`), a cluster means **more** grey matter volume in controls than in patients at that location. `Sz-Con` shows the opposite direction.
-- In the results table, the **peak-level T** is the size of the group difference at the strongest voxel, **p(FWE-corr)** is its corrected p value, and **kE** is the cluster size in voxels. The three numbers at the right are the location in MNI coordinates (millimetres).
+- For the contrast `Con-Sz` (weights `1 -1`), a cluster means **more** gray matter volume in controls than in patients at that location. `Sz-Con` shows the opposite direction.
+- In the results table, the **peak-level T** is the size of the group difference at the strongest voxel, **p(FWE-corr)** is its corrected p value, and **kE** is the cluster size in voxels. The three numbers at the right are the location in MNI coordinates (millimeters).
 
 ### At minimum, check the following
 
@@ -774,9 +774,11 @@ If you stay organized and verify each step before moving on, you avoid most of t
 
 For this assignment, upload a screenshot of the SPM results for the contrast **`Con-Sz`**, showing the glass brain and the results table. In your submission comment, state the threshold you used (for example "FWE 0.05, extent 0" or "uncorrected 0.001, extent 50") and, in one sentence, what the result means.
 
+**Understanding check (part of this assignment).** Also complete the **Module 7 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after you have viewed your results. Keep this page open while you answer, along with the SPM results for `Con-Sz` at both thresholds described in the Results step (FWE 0.05, and uncorrected 0.001 with a 50-voxel extent). The "Check your understanding" questions on this page are practice for it.
+
 ## Check your understanding
 
-1. For `Con-Sz`, does a cluster mean more or less grey matter volume in patients?
+1. For `Con-Sz`, does a cluster mean more or less gray matter volume in patients?
 2. How many voxels survive FWE 0.05, and how many at uncorrected 0.001? Why are those numbers so different?
 3. The model has no age or sex covariate. How could that change your conclusion?
 

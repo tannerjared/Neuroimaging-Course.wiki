@@ -178,4 +178,6 @@ cat "$PY/predictions/predictions.csv"
 ## What you submit
 Predict the brain age of two brains (using our ADNI ones you processed with FreeSurfer is easiest). Upload the `logs.txt` and `predictions.csv` files created by the pyment.sif container.
 
+**Understanding check (part of this assignment).** Also complete the **Module 8 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after the prediction step. Keep this page open while you answer, along with your `predictions.csv` and `labels.csv` files. The "Check your understanding" questions on this page are practice for it.
+
 After successful prediction and grading, `tmp` and `in` are candidates for cleanup with the instructor. Keep the cropped images used for prediction, `labels.csv`, scripts, logs, and predictions, and keep your Module3 results for other assignments. Do not delete intermediates during processing.

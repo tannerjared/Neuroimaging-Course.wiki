@@ -580,7 +580,7 @@ echo $BIDS_DIR
 Two things to know about variables:
 
 - **They last only for the current terminal session.** If you close the terminal or log out, `BIDS_DIR` is gone and `echo $BIDS_DIR` prints an empty line. Set it again when you come back.
-- **`export` passes a variable on to the programs you start.** Writing `export SUBJECTS_DIR=/some/path` sets the variable and also makes it visible to any program you run afterwards, such as FreeSurfer. You will see `export` in Module 3.
+- **`export` passes a variable on to the programs you start.** Writing `export SUBJECTS_DIR=/some/path` sets the variable and also makes it visible to any program you run afterward, such as FreeSurfer. You will see `export` in Module 3.
 
 Use it:
 ```
@@ -896,6 +896,8 @@ Follow the list in Canvas. For this module it is:
 - your `scripts/hello_job.sh` script
 - the log file it produced (`hello_JOBID.log`)
 - your certificate or proof of completing the [HiPerGator New User Training](https://docs.rc.ufl.edu/training/new_user_training/)
+
+**Understanding check (part of this assignment).** Also complete the **Module 2 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after your `hello` job has finished. Keep this page open while you answer, along with your `scripts/hello_job.sh` script and its log file. The checkpoint questions on this page are practice for it.
 
 <!-- INSTRUCTOR: this list is drawn from the syllabus line "working Bash/HiPerGator submission script and HiPerGator New User Training". Edit it to match the Canvas assignment. -->
 

@@ -216,8 +216,8 @@ The file `sig.mgh` does not hold p values directly. Each vertex holds **−log10
 | 3 | p < 0.001 |
 | 4 | p < 0.0001 |
 
-- **Colour is direction.** With the default colours, red and yellow mean the contrast is positive (thickness goes up with age) and blue means it is negative (thickness goes down with age).
-- **`overlay_threshold=4,5`** shows only vertices with a value of at least 4 (p < 0.0001) and uses the brightest colour at 5 and above. This is the threshold the FreeSurfer tutorial uses. To try another, change the two numbers in the command, or use the threshold controls in Freeview's overlay panel.
+- **Color is direction.** With the default colors, red and yellow mean the contrast is positive (thickness goes up with age) and blue means it is negative (thickness goes down with age).
+- **`overlay_threshold=4,5`** shows only vertices with a value of at least 4 (p < 0.0001) and uses the brightest color at 5 and above. This is the threshold the FreeSurfer tutorial uses. To try another, change the two numbers in the command, or use the threshold controls in Freeview's overlay panel.
 - **These p values are not corrected for multiple comparisons.** With about 160,000 tests, roughly 8,000 vertices would pass p < 0.05 by chance alone if nothing real were going on. The full FreeSurfer tutorial goes on to a cluster-wise correction step, which a published analysis would need. We stop before that step in this assignment, so treat what you see as exploratory.
 # Stats and Group Cortex GLM Assignment
 1. Export aseg regional volumes and left and right aparc mean cortical thickness for both Module3 subjects. Combine the exports into one Excel or CSV table following the [export and formatting guidance above](#exporting-freesurfer-statsmetrics).
@@ -237,9 +237,9 @@ For this part of the assignment, you can refer to this tutorial video (start at 
 
 ## Check your understanding
 
-1. In the age analysis, is thickness higher or lower with age in the coloured regions? How can you tell from the colour?
+1. In the age analysis, is thickness higher or lower with age in the colored regions? How can you tell from the color?
 2. About how many vertices would pass p < 0.05 by chance alone in one hemisphere?
-3. Your invented variable produced some coloured patches at a threshold of 1.3. What would you need to do before believing them?
+3. Your invented variable produced some colored patches at a threshold of 1.3. What would you need to do before believing them?
 
 ## What you submit
 
@@ -247,3 +247,5 @@ For this part of the assignment, you can refer to this tutorial video (start at 
 2. The new fsgd file (sample one in buckner_data/tutorial_subjs/group_analysis_tutorial/glm/)
 3. The new contrasts file (sample one in the same location as above)
 4. Two screenshots of the results displayed in Freeview. In your submission comment, state the threshold shown in each.
+
+**Understanding check (part of this assignment).** Also complete the **Module 5 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after your own analysis has run. Keep this page open while you answer, along with your FSGD file, your contrast file and your map in Freeview, which you will need to view at thresholds 1.3, 2 and 4. The "Check your understanding" questions on this page are practice for it.

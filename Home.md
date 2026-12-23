@@ -20,7 +20,7 @@ All of your work goes in `/blue/psb4353c/share/students/$USER`. In a terminal, `
 | 4 | [Module 4: MRI QA and 3D Print Prep](Module-4-MRI-QA-and-3D-Print-Prep) | Check image and FreeSurfer quality with FSQC and CAT12; export a brain for 3D printing |
 | 5 | [Module 5: FreeSurfer GLM](Module-5-FreeSurfer-GLM) | Export FreeSurfer measurements and run a group analysis on the cortical surface |
 | 6–7 | [Module 6: FSL ANAT](Module-6-FSL-ANAT) | Run the FSL structural tools on one scan with `fsl_anat` |
-| 8 | [Module 7: CAT12 VBM](Module-7-CAT12-VBM) | Compare grey matter volume between two groups, voxel by voxel |
+| 8 | [Module 7: CAT12 VBM](Module-7-CAT12-VBM) | Compare gray matter volume between two groups, voxel by voxel |
 | 9 | [Module 8: Brain Age](Module-8-Brain-Age) | Predict age from a brain scan with a trained model |
 | 10–12 | [Module 9: Resting-State fMRI with CONN](Module-9-Resting-State-fMRI-with-CONN) | Preprocess resting-state fMRI and analyze functional connectivity |
 | 13 | [Module 10: Diffusion Imaging](Module-10-Diffusion-Imaging) | Preprocess diffusion MRI with QSIPrep |

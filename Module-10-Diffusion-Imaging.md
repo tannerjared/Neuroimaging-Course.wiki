@@ -25,7 +25,7 @@ Next, it fixes movement and scanner distortions. MRI scanners use rapidly switch
 
 The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. By combining images acquired with opposite **phase-encoding directions** (the `dir-AP` and `dir-PA` you will see in the filenames), a tool called TOPUP figures out how to "un-squish" the brain back to its true anatomical shape.
 
-Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `--output-resolution 2` in the script). **This grid is aligned to the participant's own anatomy** (their T1 image, levelled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape.
+Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `--output-resolution 2` in the script). **This grid is aligned to the participant's own anatomy** (their T1 image, leveled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape.
 
 ## Steps to accomplish
 
@@ -151,12 +151,12 @@ Finally, the software calculates how much the participant moved overall and writ
 
    Before submitting anything, check `squeue -u "$USER"` and your existing logs. Submit each subject once; do not start another job for a subject that is running or already finished.
 
-7. **Read the report.** QSIPrep writes a web page for each participant that summarises everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-005.html` (download it together with the `sub-005` folder's `figures` if the pictures do not show). Look for:
+7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-005.html` (download it together with the `sub-005` folder's `figures` if the pictures do not show). Look for:
 
    - the **before-and-after figures**. Several steps have one; each flickers between the image before and after that step, so you can see what changed. The figure you submit has `biascorrpost` in its name: it shows the bias-field correction, the step described above as evening out the "lighting";
    - the **distortion correction** figure, which shows the "un-squishing" done by TOPUP;
    - the **motion** plot (framewise displacement), which shows how much the head moved from one volume to the next;
-   - any **colour FA** image, in which colour shows the main direction of the fibres: red is left to right, green is front to back, blue is up and down.
+   - any **color FA** image, in which color shows the main direction of the fibers: red is left to right, green is front to back, blue is up and down.
 
 <!-- INSTRUCTOR: I could not open a QSIPrep 1.1.1 report, so the list above is from the figure's file name and general knowledge of QSIPrep reports. Please check it against a real report and trim it to what is there. -->
 
@@ -174,11 +174,13 @@ Because of the `$USER` variable, you can find these in your processed directorie
 /blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-005/ses-04/figures
 ```
 
+**Understanding check (part of this assignment).** Also complete the **Module 10 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after both participants have finished. Keep this page open while you answer, along with the two figures you are submitting and the QSIPrep report for each participant. The "Check your understanding" questions on this page are practice for it.
+
 ## Check your understanding
 
 1. In the before-and-after figure you are submitting, what changed between the two versions, and which processing step does it show? In the distortion correction figure, where did the image change most, and why there?
 2. From the report, did either participant move much? How can you tell?
-3. On a colour FA image (from your report or from class), name one structure that is red, one that is green and one that is blue.
+3. On a color FA image (from your report or from class), name one structure that is red, one that is green and one that is blue.
 
 ## Troubleshooting
 

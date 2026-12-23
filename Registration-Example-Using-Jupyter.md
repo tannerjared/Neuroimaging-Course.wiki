@@ -3,7 +3,7 @@
 ## Goal
 Learn how we align an individual brain to a shared "average" brain (**MNI space**) so we can compare neuroimaging and neuropsychological data across people.
 
-**In class, the instructor runs this notebook on the projector** and you predict what each cell will do. The setup steps below are for running it yourself afterwards. If you do, please share one session per team: the demonstration takes about 15 minutes and does not need 60 separate sessions.
+**In class, the instructor runs this notebook on the projector** and you predict what each cell will do. The setup steps below are for running it yourself afterward. If you do, please share one session per team: the demonstration takes about 15 minutes and does not need 60 separate sessions.
 
 ---
 
@@ -23,6 +23,10 @@ ln -s /blue/psb4353c/share ~/blue_psb4353c
 ```bash
 /blue/psb4353c/share/data/neurotools/envs/psb4353c/bin/python -m ipykernel install --user --name psb4353c --display-name "psb4353c Class Kernel"
 ```
+
+You should see a line that begins `Installed kernelspec psb4353c`. If you see `No such file or directory` instead, stop and tell the instructor: the class Python environment is not where this page expects it.
+
+<!-- INSTRUCTOR: last year's class data folder holds this environment as neurotools/envs/psy4930, and the notebook's file paths and kernel name still say psy4930. The cleanup script (cleanup_class_share.sh) adds neurotools/envs/psb4353c as a link to it and updates the notebook. Run every notebook cell once as a test student before class. -->
 
 ### C) Create a folder for this lab and copy the notebook
 This creates the folder (if needed) inside your class directory and copies the notebook you will run:
@@ -125,5 +129,6 @@ Rigid and affine are both called **linear** registration. They are not the same 
 
 ## Troubleshooting (quick)
 - **Kernel not found:** Re-run Phase 1B, then refresh JupyterLab.
+- **A cell fails with `No such file or directory`:** the notebook reads its images from the shared class folder (`/blue/psb4353c/share/data/registration` and `/blue/psb4353c/share/data/neurotools/templateflow`). Tell the instructor which path the error names.
 - **Permission/path issues:** Confirm you opened the notebook from your own `students/` folder and not from the read-only shared `data` folder.
 - **Out of memory/time:** Relaunch JupyterLab with the requested resources (or higher if instructed).
