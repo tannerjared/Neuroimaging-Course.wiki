@@ -210,15 +210,19 @@ The report gives several measures that you can use to judge a scan and, in resea
 
 This is more for fun, but it gives you more experience with scripting and with FreeSurfer output. You only need to prepare one brain for the homework.
 
-The job has two steps, and one script runs both:
+One short job turns a finished FreeSurfer subject into an STL file, the format 3D printers and slicers read. The job runs the class print-preparation container (`3dprintprep-2.0.0.sif`), which reads your FreeSurfer subject directly. It:
 
-1. **Make surface files.** FSQC, the tool you used above, has a `--shape` option. With it, FSQC also writes your subject's cortical surfaces and surfaces for the deep structures as `.vtk` files, in a folder called `brainprint`.
-2. **Build the printable model.** The class print-preparation container (`3dprintprep_latest.sif`) converts those surfaces to STL, the file format 3D printers and slicers read. It joins the two hemispheres and smooths the cortex. It then joins the cerebellum, brainstem, corpus callosum and deep structures (thalamus, caudate, putamen, accumbens, pallidum, hippocampus, amygdala and ventral diencephalon), smooths them, and merges everything into one file. The ventricles and CSF are left out on purpose: including them wraps an unwanted shell around the brain.
+- joins the left and right cortical (pial) surfaces and smooths them;
+- builds one surface around the cerebellum, brainstem, corpus callosum and deep structures (thalamus, caudate, putamen, accumbens, pallidum, hippocampus, amygdala and ventral diencephalon) from the `aseg` segmentation, and smooths it;
+- merges the two parts into one whole-brain model.
+
+The ventricles and CSF are left out on purpose: including them wraps an unwanted shell around the brain.
 
 **Before you start**
 
 - Use a FreeSurfer subject you already finished in Module 3. Do not copy the subject into Module 4 or run FreeSurfer again for this.
-- The subject's `surf` folder must contain files named `lh.pial` and `rh.pial`. If FSQC warned earlier on this page that it could not find them, make the copies described there (the `cp --remove-destination` lines) before you submit this job. The script checks for these files and stops if they are missing.
+- The job reads four files from the subject: `mri/orig.mgz`, `mri/aseg.mgz`, and the two cortical surfaces in `surf`. It accepts either `lh.pial` and `rh.pial` or `lh.pial.T1` and `rh.pial.T1`, so you do not need to rename or copy anything for this part.
+- Your subject is opened read-only. Nothing in it is changed, and the results go into a separate folder named `3dprint`.
 
 ## Step 1: Save the job script
 
@@ -230,8 +234,9 @@ Save the block below as `3dprep.sh` in your own Module 3 folder (or anywhere in 
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=YOUR_GATORLINK@ufl.edu
 #SBATCH --ntasks=1
-#SBATCH --mem=8gb
-#SBATCH --time=00:40:00
+#SBATCH --cpus-per-task=2
+#SBATCH --mem=4gb
+#SBATCH --time=00:15:00
 #SBATCH --account=psb4353c
 #SBATCH --qos=psb4353c
 #SBATCH --output=3dprintprep_%j.log
@@ -241,83 +246,56 @@ pwd; hostname; date
 # ====================== EDIT THESE THREE LINES (and the email address above) ======================
 # 1. Your GatorLink ID
 USERNAME="your_username"
-# 2. The subject to prepare. One brain is enough. For two, separate the names with a space.
-SUBJECTS="sub-6303"
+# 2. The subject to prepare. One brain is enough.
+SUBJECT="sub-6303"
 # 3. The folder that holds your FreeSurfer subjects
 BASE_DIR="/blue/psb4353c/share/students/${USERNAME}/Module3/ADNI_bids/derivatives/freesurfer"
 # ==================================================================================================
 
-TOOLS="/blue/psb4353c/share/data/neurotools"
+IMAGE="/blue/psb4353c/share/data/neurotools/3dprintprep-2.0.0.sif"
 OUT_DIR="${BASE_DIR}/3dprint"
 
 if [ "$USERNAME" = "your_username" ]; then
-    echo "STOP: Edit USERNAME, SUBJECTS and BASE_DIR, and the email address, before submitting."
+    echo "STOP: Edit USERNAME, SUBJECT and BASE_DIR, and the email address, before submitting."
     exit 1
 fi
-cd "$BASE_DIR" || { echo "STOP: Could not find $BASE_DIR"; exit 1; }
-for SUBJ in $SUBJECTS; do
-    if [ ! -e "$SUBJ/mri/aseg.mgz" ]; then
-        echo "STOP: $BASE_DIR/$SUBJ/mri/aseg.mgz is missing. Check the subject name and that recon-all finished."
-        exit 1
-    fi
-    for FILE in surf/lh.pial surf/rh.pial; do
-        if [ ! -e "$SUBJ/$FILE" ]; then
-            echo "STOP: $BASE_DIR/$SUBJ/$FILE is missing. See 'Before you start' in the 3D printing section of the Module 4 page."
-            exit 1
-        fi
-    done
-    if [ -e "$OUT_DIR/$SUBJ.stl" ]; then
-        echo "STOP: $OUT_DIR/$SUBJ.stl already exists. Look at it before running this again."
-        exit 1
-    fi
-done
+if [ ! -r "$IMAGE" ]; then
+    echo "STOP: The class container is missing: $IMAGE. Ask the instructor."
+    exit 1
+fi
+if [ ! -d "$BASE_DIR/$SUBJECT" ]; then
+    echo "STOP: Could not find $BASE_DIR/$SUBJECT. Check USERNAME, SUBJECT and BASE_DIR."
+    exit 1
+fi
+if [ -e "$OUT_DIR/$SUBJECT.stl" ]; then
+    echo "STOP: $OUT_DIR/$SUBJECT.stl already exists. Look at it before running this again."
+    exit 1
+fi
+
+echo "Checking that $SUBJECT has the files the export needs..."
+if ! apptainer run --cleanenv --containall --pwd /tmp \
+    --bind "$BASE_DIR:/in:ro" \
+    "$IMAGE" /in --subject "$SUBJECT" --check-input; then
+    echo "STOP: The check failed. Read the message above; it names what is missing."
+    exit 1
+fi
+
 mkdir -p "$OUT_DIR"
+echo "Building the STL model for $SUBJECT..."
+apptainer run --cleanenv --containall --pwd /tmp \
+    --bind "$BASE_DIR:/in:ro" \
+    --bind "$OUT_DIR:/out:rw" \
+    "$IMAGE" /in "/out/$SUBJECT.stl" --subject "$SUBJECT"
 
-# FSQC's shape option uses FreeSurfer programs, so FreeSurfer is loaded here
-# and made visible inside the FSQC container.
-module load freesurfer/7.4.1
-
-echo "Step 1: making surface files with FSQC (shape option)..."
-# -B /apps lets the container see the FreeSurfer license file
-apptainer run \
-    --env FREESURFER_HOME=/opt/freesurfer \
-    --env FS_LICENSE=/apps/freesurfer/license/license.txt \
-    --env PATH=/opt/freesurfer/bin:$PATH \
-    -B "$PWD":/in \
-    -B "$OUT_DIR":/out \
-    -B /apps \
-    -B "$FREESURFER_HOME":/opt/freesurfer \
-    "$TOOLS/fsqc.sif" \
-    --subjects_dir /in \
-    --subjects $SUBJECTS \
-    --output_dir /out \
-    --shape
-
-echo "Step 2: building the STL model..."
-for SUBJ in $SUBJECTS; do
-    SURFACES="$OUT_DIR/brainprint/$SUBJ/surfaces"
-    if [ ! -d "$SURFACES" ]; then
-        echo "STOP: $SURFACES was not created. Step 1 failed; read the messages above."
-        exit 1
-    fi
-    echo "Preparing $SUBJ..."
-    apptainer run \
-        -B "$SURFACES":/in \
-        -B "$OUT_DIR":/out \
-        "$TOOLS/3dprintprep_latest.sif" \
-        /in \
-        "/out/$SUBJ.stl"
-    if [ ! -s "$OUT_DIR/$SUBJ.stl" ]; then
-        echo "STOP: $OUT_DIR/$SUBJ.stl was not created. Step 2 failed; read the messages above."
-        exit 1
-    fi
-done
-
-echo "Finished. Your STL files are in $OUT_DIR"
+if [ ! -s "$OUT_DIR/$SUBJECT.stl" ]; then
+    echo "STOP: $OUT_DIR/$SUBJECT.stl was not created. Read the messages above."
+    exit 1
+fi
+echo "Finished. Your model is $OUT_DIR/$SUBJECT.stl"
 date
 ```
 
-<!-- INSTRUCTOR: this is your Spring 2026 student script (Module4/3dprep.sh on the class drive) with this year's account and paths, the container name changed to 3dprintprep_latest.sif, one subject by default, and checks added before the work starts. The container contents were inspected (it runs /app/3Dprintprep.py on a BrainPrint surfaces folder and an output file name), and FSQC 2.1.7 in fsqc.sif writes the file names that script expects. The whole job has not been run with this year's containers: run it once on one class subject on HiPerGator before students do. The course repository's tools/freesurfer-to-stl folder holds a different, "direct" exporter that this page no longer uses. -->
+<!-- INSTRUCTOR: this uses jjtanner/3dprintprep:2.0.0 (Docker Hub), which reads a FreeSurfer subject directly; FSQC is no longer part of the print step. The apptainer options are the ones in the 3DprintfromFreeSurfer README. Checked on 2026-12-23: the 2.0.0 source code exported the class subject Module4/sub-6303 from a read-only folder in 12 seconds with a peak of 1.1 GB of memory (a Linux test machine, not HiPerGator and not the container), and all saved surfaces were closed. This script's control flow ran with a stand-in for apptainer. Not checked: the container itself under Apptainer on HiPerGator. Build neurotools/3dprintprep-2.0.0.sif and run one class subject before students do; build_3dprintprep_sif.sh does both. -->
 
 ## Step 2: Submit the job
 
@@ -328,7 +306,7 @@ sbatch 3dprep.sh
 squeue -u $USER
 ```
 
-The job has a 40-minute time limit. When it no longer appears in `squeue`, read `3dprintprep_JOBID.log` (the number is the one `sbatch` printed). The last lines should say `Finished` and name your STL file. If the log says `STOP`, read that line: it tells you what to fix. Do not resubmit until you have read the log.
+The job is short: the export itself should take about a minute or less, and the time limit is 15 minutes. When it no longer appears in `squeue`, read `3dprintprep_JOBID.log` (the number is the one `sbatch` printed). The last lines should say `Finished` and name your STL file. If the log says `STOP`, read that line: it tells you what to fix. Do not resubmit until you have read the log.
 
 ## Step 3: Find and inspect your model
 
@@ -338,30 +316,33 @@ With the example settings, your model is:
 /blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/freesurfer/3dprint/sub-6303.stl
 ```
 
-The `3dprint` folder also holds:
+Beside it, the folder `sub-6303_surfaces` holds the pieces made along the way:
 
-- `brainprint/sub-6303/surfaces`: the surface files from step 1 and the pieces made along the way. `cortex.stl` and `non-cortex.stl` are the joined pieces before smoothing; `cortex_smoothed.stl` and `non-cortex_smoothed.stl` are the two halves of your final model.
-- FSQC's own results table and log from step 1. You do not need them for this part.
+- `cortex.stl` is the joined cortical surface before smoothing; `cortex_smoothed.stl` is the version used in your model.
+- `non-cortex.stl` and `non-cortex_smoothed.stl` are the cerebellum, brainstem and deep structures before and after smoothing. The `aseg.final.*.stl` files are the same structures one group at a time.
+- `source_manifest.json` records which input files were used, which structures were found, and the checks made on the saved surfaces.
+
+The model keeps its real size and position in millimeters. Nothing is rescaled or simplified.
 
 Open the STL in ParaView on HiPerGator, or download it and open it on your own computer (Preview on a Mac and 3D Viewer on Windows both work). Check that it looks like a brain: both hemispheres, the cerebellum and the brainstem, with no shell around the outside.
 
-The `brainprint` folder is large, about half a gigabyte for one brain. Keep it until your work is graded; after that the instructor can help you remove it, because only the final STL is needed.
+The `sub-6303_surfaces` folder is about 140 MB and the model itself about 35 MB. Keep both until your work is graded; after that only the STL is needed.
 
-A note if you want to print it (not needed for this assignment): the model is several anatomical pieces placed together, not one fused solid. Open it in a slicer, let the slicer repair it, choose how it should rest on the print bed, and add supports before printing.
+A note if you want to print it (not needed for this assignment): the model is several closed surfaces placed together (the two hemispheres and the deeper structures), not one fused solid. They can overlap. Open the model in a slicer, check the preview for missing or disconnected pieces, let the slicer repair it if needed, then choose the scale, how it rests on the print bed, and supports.
 
 ## Using the container on your own computer
 
-The same tool is published as a Docker image, [`jjtanner/3dprintprep`](https://hub.docker.com/r/jjtanner/3dprintprep), and its code is at [github.com/tannerjared/3DprintfromFreeSurfer](https://github.com/tannerjared/3DprintfromFreeSurfer). It still needs the surface files from step 1, so you need FSQC and FreeSurfer, or a `surfaces` folder you made on HiPerGator. From a folder that contains `surfaces` and an empty folder named `out`:
+The same tool is published as a Docker image, [`jjtanner/3dprintprep`](https://hub.docker.com/r/jjtanner/3dprintprep), and its code is at [github.com/tannerjared/3DprintfromFreeSurfer](https://github.com/tannerjared/3DprintfromFreeSurfer). You need a finished FreeSurfer subject folder, but not FreeSurfer itself or its license. From the folder that contains your subject (here `sub-6303`):
 
 ```bash
+mkdir -p exports
 docker run --rm \
-  -v "$PWD/surfaces:/in" \
-  -v "$PWD/out:/out" \
-  jjtanner/3dprintprep:latest \
-  /in /out/sub-6303.stl
+  -v "$PWD/sub-6303:/in:ro" \
+  -v "$PWD/exports:/out" \
+  jjtanner/3dprintprep:2.0.0 /in /out/sub-6303.stl
 ```
 
-The [print-preparation video](https://youtu.be/ROm5F_075ac) shows this workflow with paths from an earlier year. Where it differs from this page, use this page.
+The [older print-preparation video](https://youtu.be/ROm5F_075ac) shows the former workflow, which needed FSQC first. Follow the written steps on this page instead.
 
 # What you submit
 The goal of this module is to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.
