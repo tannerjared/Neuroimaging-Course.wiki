@@ -16,8 +16,8 @@ This assignment will take multiple hours to finish, although you do not need to 
 
 | Stage | Where in CONN | What you do | You are done when |
 | --- | --- | --- | --- |
-| 1. Setup | **Setup** tab | Enter the number of subjects and each subject's repetition time (see the box below); point CONN to each subject's structural and functional images; keep the default regions of interest; add the second-level covariates | Every subject shows a structural and a functional image, and the covariate has one value per subject |
-| 2. Preprocessing | **Preprocessing** button, lower left of Setup | Run the default preprocessing pipeline for volume-based analyses (direct normalization to MNI space) | The job finishes without errors and the functional images overlay correctly on the structural image in the quality plots |
+| 1. Setup | **Setup** tab | Enter the number of subjects and each subject's repetition time (see the box below); point CONN to each subject's structural and functional images; keep the default regions of interest (`networks` and `atlas`); add the second-level covariates | Every subject shows a structural and a functional image, and the covariate has one value per subject |
+| 2. Preprocessing | **Preprocessing** button, lower left of Setup | Run the default preprocessing pipeline for volume-based analyses (direct normalization to MNI space). When CONN asks for the slice order, choose **BIDS** (see the box below) | The job finishes without errors and the functional images overlay correctly on the structural image in the quality plots |
 | 3. Quality check | Quality assurance plots | Look at registration and motion for each subject | You can say which subject moved most and whether you would keep them |
 | 4. Denoising | **Denoising** tab | Keep the default confounds and band-pass filter; click **Done** | The histogram of connectivity values after denoising is narrower and centered near zero compared with before |
 | 5. First-level | **first-level Analysis** tab | Keep the default seed-to-voxel and ROI-to-ROI analyses; click **Done** | Each subject has a connectivity map for the seed you choose |
@@ -32,11 +32,11 @@ Use one writable `Module9` folder in your student directory: `/blue/psb4353c/sha
 ### The class dataset
 
 - **Shared data:** `/blue/psb4353c/share/data/Module9/rsfMRI_dataset.zip`
-- **What is inside:** a folder named `rsfMRI_Class` with 20 participants: 10 controls (IDs starting `sub-CON`) and 10 patients with a brain tumor, scanned before surgery (IDs starting `sub-PAT`). Each has one T1-weighted image in `ses-preop/anat` and one resting-state image in `ses-preop/func`.
-- **Subjects to use:** all 20, unless the instructor assigns you a smaller set.
+- **What is inside:** a folder named `rsfMRI_Class` with 14 participants: 7 controls (IDs starting `sub-CON`) and 7 patients with a brain tumor, scanned before surgery (IDs starting `sub-PAT`). Each has one T1-weighted image in `ses-preop/anat` and one resting-state image in `ses-preop/func`.
+- **Subjects to use:** all 14. Some ID numbers are skipped, because the class uses part of a larger public dataset.
 - **Covariates:** `rsfMRI_Class/participants.tsv`. It has one row per participant, in the same order as the folders, with age, sex and other measures. Group (control or patient) comes from the ID.
 
-<!-- INSTRUCTOR: the dataset facts above were read from rsfMRI_dataset.zip in the class data folder. If you assign a subset, list the IDs here. -->
+<!-- INSTRUCTOR: reduced from 20 to 14 participants on 2026-12-24 to save space (make_module9_14.sh). Kept: sub-CON01, 02, 03, 04, 07, 08, 11 and sub-PAT01, 02, 06, 08, 14, 15, 17. Both groups have a mean age of 59.1 and four scans at 2.1 s and three at 2.4 s. Left out: sub-CON05, 06, 09 and sub-PAT03, 10, 13. The original ZIP is in imagingClass_instructor/Module9. -->
 
 ### Copy the data once
 
@@ -60,11 +60,13 @@ ls "$base/rsfMRI_Class"
 BASH
 ```
 
-**Check:** the last command lists 20 folders whose names start with `sub-`, plus `participants.tsv`, an empty `derivatives` folder and a few small text files.
+**Check:** the last command lists 14 folders whose names start with `sub-`, plus `participants.tsv`, an empty `derivatives` folder and a few small text files.
 
 > **Repetition time is not the same for everyone.** In `participants.tsv`, the column `fmri TR` gives each participant's repetition time in milliseconds: 2100 for some and 2400 for others. CONN asks for it in **seconds** (2.1 or 2.4). In **Setup → Basic**, enter one value per subject, in subject order, instead of a single number.
 
-<!-- INSTRUCTOR: the two repetition times come from the "fmri TR" column of participants.tsv (2100 for sub-CON01 to 04 and sub-PAT01 to 08; 2400 for the rest). I could not check them against the image files or watch the video, so please confirm the values, check that the video handles this, and confirm that the Repetition Time field in your CONN version accepts one value per subject. -->
+> **Slice order: choose BIDS.** The scanner records a brain volume one slice at a time, so slices in the same volume are measured at slightly different moments. Preprocessing corrects for this, and CONN asks how the slices were collected. Choose **BIDS**: CONN then reads the exact slice times from the `.json` file beside each scan. Those times are not the same for every participant, so do not pick one of the named orders.
+
+<!-- INSTRUCTOR: repetition times are 2.1 s for sub-CON01 to 04 and sub-PAT01, 02, 06, 08, and 2.4 s for the rest. They agree across participants.tsv, the JSON files and the image headers. A CONN 25.b batch run with one value per subject and BIDS slice timing finished without errors on 2026-12-24 (20 participants). Not checked: whether the walk-through video shows the same slice-order choice. -->
 
 Do not copy preprocessed data, another student's project, or the entire course directory.
 
@@ -117,7 +119,7 @@ Type the text in the right-hand column into the field named on the left.
 
 ```text
 #SBATCH --time=20:00:00
-#SBATCH --mem=8gb
+#SBATCH --mem=16gb
 #SBATCH --account=psb4353c
 #SBATCH --qos=psb4353c-b
 ```
