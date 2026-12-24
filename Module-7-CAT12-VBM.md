@@ -13,8 +13,20 @@ Voxel-based morphometry (VBM) tests, at every voxel in the brain, whether the am
 
 So in this module we are analyzing gray matter **volume**. Because modulated values still reflect how big each person's head is overall, we add total intracranial volume (TIV) to the statistical model. There is ongoing discussion of the best way to account for head size: [https://link.springer.com/article/10.1007/s11682-016-9656-9](https://link.springer.com/article/10.1007/s11682-016-9656-9)
 
-Watch this video comparing FreeSurfer with VBM:
-[https://www.youtube.com/watch?v=TT8FJUq-QKo](https://www.youtube.com/watch?v=TT8FJUq-QKo)
+## How VBM differs from what you did with FreeSurfer
+
+In Modules 3 to 5 you measured the brain with FreeSurfer. VBM asks a similar question in a different way. Both are widely used, and they often point to the same regions, but they are not interchangeable.
+
+| | FreeSurfer (surface-based) | VBM with CAT12 (voxel-based) |
+| --- | --- | --- |
+| What is measured | Cortical thickness, surface area and curvature at each point on the cortical surface; volumes of labeled structures | The amount of gray matter at each voxel of the image |
+| How brains are lined up | Each person's cortical surface is matched to an average surface by its folding pattern | Each person's whole image is warped to a template in MNI space |
+| Unit of the statistics | A vertex on the surface (about 160,000 per hemisphere), or a region | A voxel (several hundred thousand in the brain) |
+| What is covered | The cortex in detail; deep structures only as one volume each | The whole brain, including deep gray matter and the cerebellum |
+| Computer time for one brain | Many hours | Around an hour |
+| How results are shown | Colored patches on an inflated surface | Clusters on slices or a "glass brain" |
+
+Two things follow. First, a VBM difference in the cortex does not say *why* there is less gray matter: thinner cortex, smaller surface area, a different folding pattern and small errors in lining up the brains can all produce it. FreeSurfer measures thickness and area separately. Second, VBM tests the deep structures and cerebellum voxel by voxel, which the surface analysis in Module 5 did not.
 
 If you're interested in learning more about VBM, this review explains the modulated and unmodulated approaches in detail (Mechelli, Price, Friston and Ashburner, 2005): [https://www.fil.ion.ucl.ac.uk/spm/doc/papers/am_vbmreview.pdf](https://www.fil.ion.ucl.ac.uk/spm/doc/papers/am_vbmreview.pdf)
 
@@ -32,8 +44,7 @@ My tutorial is mostly based on one created by Dr. Jahn. We are using different d
 - Preprocessing: [https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html)
 - Group analysis: [https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_04_Analysis.html](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_04_Analysis.html)
 
-Here is the walk-through video. Where its paths or MATLAB version differ from this page, follow this page:
-https://youtu.be/02gFRDUjlhY
+**Everything you need is written on this page.** The optional videos are listed at the end.
 
 # Tutorial: Running a VBM Analysis with CAT12, SPM12, and MATLAB
 
@@ -43,7 +54,7 @@ This tutorial explains how to run a **voxel-based morphometry (VBM)** analysis o
 
 Voxel-based morphometry (VBM) is a method for testing whether local gray matter volume or concentration differs across the brain. In a typical study, you start with T1-weighted structural MRI scans, preprocess them, and then test for voxelwise differences between groups.
 
-In the example shown in the video, the goal is to compare **two groups**:
+In this module, the goal is to compare **two groups**:
 
 - controls
 - people with schizophrenia
@@ -166,7 +177,7 @@ MATLAB does not expand `$USER` when you paste it into a path field. Use your act
 
 Launch MATLAB through an interactive session.
 
-The video noted that **MATLAB 2025b appeared unstable** for this workflow, so use **MATLAB R2024b**, the same version as in Module 4.
+**MATLAB 2025b appeared unstable** for this workflow when it was tried, so use **MATLAB R2024b**, the same version as in Module 4.
 
 In Open OnDemand (`ood.rc.ufl.edu`), open **Interactive Apps** and choose **MATLAB**. In the form, enter the settings below. The QoS is typed into the QoS field, and the cluster partition should be left at "default".
 
@@ -256,12 +267,18 @@ This is the main preprocessing step for the VBM analysis. **Make sure you are in
 
 In CAT12:
 
-1. click **Segment**
-2. choose **Volumes**
-3. navigate to **your copied VBM folder**, not the shared original
-4. go to the top-level folder that contains **both groups**
-5. use the file filter `^sub-.*_T1w\.nii$` to select the original scans, not the generated images
-6. use **recursive selection** so CAT12 searches through subfolders
+1. Click **Segment**. The Batch Editor window opens, listing the settings for this step.
+2. Double-click **Volumes**. The SPM file selector opens. You will use this same window several times in this module.
+3. Navigate to **your copied VBM folder**, not the shared original: in the folder list at the left, click a folder name to move into it, or type the path in the **Dir** box at the top and press Enter.
+4. Stop at the top-level folder that contains **both groups** (`Con` and `Sz`).
+5. In the **Filter** box, replace what is there with `^sub-.*_T1w\.nii$` and press Enter. This filter matches the original scans and not the images CAT12 will generate.
+6. Click **Rec** (when the window is small the button shows only `R...`; it is the third small button under the folder list, after `?` and `Ed`). This is the recursive selection: SPM searches every folder below the one you are in and puts every matching file in the list of selected files at the bottom. The line above that list reports the count, for example `Selected 40/[1-...] files`.
+
+![Screenshot of the SPM file selector. At the top are the Dir, Up and Prev boxes showing the current folder. Below them, the list at the left holds the folders Con and Sz and the list at the right is for files. Under the lists are the small buttons question mark, Ed and R (Rec), the Done button, and the Filter box holding the filter typed in step 5. A line reports how many files are selected, and the selected files are listed at the bottom.](images/m7-spm-file-selector.png)
+
+*Taken in the shared class folder, where the scans are still compressed, so Rec found no files there ("Added 0/0 files"). In your own copy it finds 40.*
+
+How to read the filter: `^` means "the name starts with", `.*` means "anything", `\.` is a real period, and `$` means "the name ends here". So `^sub-.*_T1w\.nii$` is "starts with `sub-`, ends with `_T1w.nii`".
 
 ### What you should see
 
@@ -283,13 +300,14 @@ If CAT12 does **not** find the expected number of files, stop and fix the proble
 
 After all expected files are selected:
 
-1. click **Done**
-2. confirm the file list looks correct, and that **Split job into separate processes** shows the number of cores you requested (8)
-3. under **Writing options**, set **Surface and thickness estimation** to **No** for this volume-based assignment; we do not use cortical surfaces here
-4. retain the modulated normalized gray matter maps (`mwp1*`), reports, and XML information needed for TIV and quality checks
-5. save your batch in your Module7 directory, then click **Run**
+1. Click **Done** in the file selector. You are back in the Batch Editor, and **Volumes** now shows 40 files.
+2. Confirm that **Split job into separate processes** shows the number of cores you requested (8). To change a setting, click it once and then click the **Specify** button below the list (or double-click the setting).
+3. Under **Writing options**, set **Surface and thickness estimation** to **No** for this volume-based assignment; we do not use cortical surfaces here.
+4. Leave everything else at its default. The defaults already write what you need: the modulated normalized gray matter maps (`mwp1*`), the reports, and the XML information used for TIV and quality checks.
+5. Save your batch so that you have a record of the settings: in the Batch Editor choose **File**, then **Save Batch**, and save it in your Module7 directory as `segment_batch.mat`.
+6. Click the green **Run** arrow at the top of the Batch Editor.
 
-CAT12 will then process each subject. Leave the other settings as demonstrated in the tutorial. The [CAT documentation](https://neuro-jena.github.io/cat12-help/) describes surface estimation as an additional analysis; it is not needed for this VBM exercise. If you already completed preprocessing with surfaces enabled, reuse those results rather than processing again just to change this setting.
+CAT12 will then process each subject. The [CAT documentation](https://neuro-jena.github.io/cat12-help/) describes surface estimation as an additional analysis; it is not needed for this VBM exercise. If you already completed preprocessing with surfaces enabled, reuse those results rather than processing again just to change this setting.
 
 ---
 
@@ -309,7 +327,7 @@ A practical approach is to come back later and check the MATLAB session directly
 
 This is one of the most important parts of the workflow.
 
-In the video example, only **27 of 40** subjects finished on the first attempt. The remaining **13** were incomplete or unknown. That means those subjects were **not ready** for group-level analysis.
+Do not assume that all 40 finished. In one earlier run of this dataset, only **27 of 40** subjects finished on the first attempt, and the remaining **13** had to be run again. A subject that did not finish is **not ready** for group-level analysis.
 
 ### How to tell whether a subject finished
 
@@ -395,18 +413,20 @@ For this tutorial, we are working with volumetric data, so we will use a smoothi
 
 ### How to smooth the images in SPM12
 
-Check the video [and here](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html) if you have any questions about the smoothing process.
+Dr. Jahn's [preprocessing page](https://andysbrainbook.readthedocs.io/en/latest/CAT12/CAT12_03_Preprocessing.html) has real screenshots of this step if you want to compare.
 
 In the SPM12 GUI:
 
-1. click **Smooth**
+1. click **Smooth** in the SPM menu window (the window with the rows of buttons, not the CAT12 window)
 2. double-click **Images to smooth**
 3. navigate to your own `Module7/vbm` directory
-4. enter `^mwp1.*\.nii$` in the **Filter** field (this excludes already-smoothed `smwp1` images)
-5. click **Rec** to recursively find the files
+4. enter `^mwp1.*\.nii$` in the **Filter** field and press Enter (this excludes already-smoothed `smwp1` images)
+5. click **Rec** to recursively find the files; the count of selected files should be 40
 6. once the images are loaded, click **Done**
-7. keep the default smoothing kernel at `[8 8 8]`
-8. click the green **Go** button to run the job
+7. keep the default smoothing kernel (**FWHM**) at `[8 8 8]`
+8. click the green **Run** arrow to run the job
+
+Each smoothed image is written beside the image it came from, with an `s` added to the front of its name (`smwp1...`).
 
 Run smoothing once for this kernel. If the expected `smwp1` images already exist, inspect and reuse them; do not smooth them again or copy the whole dataset for another model.
 
@@ -435,7 +455,7 @@ From the CAT12 window:
 1. click **Get TIV** (in some CAT12 versions the button is called **Estimate TIV**, under Statistical Analysis)
 2. double-click **XML files**; the filter is already set to find `.xml` files
 3. navigate to your top-level `vbm` folder, the one that contains both `Con` and `Sz`, and click **Rec** to search all subfolders
-4. click **Done**, leave the output setting on TIV only, then click the green **Go** button
+4. click **Done**, leave the output setting on TIV only, then click the green **Run** arrow
 
 CAT12 writes one small XML file per subject (named `cat_sub-..._T1w.xml`, in each subject's `report` folder) that records the volumes it measured. Selecting from the top-level folder lists the `Con` subjects first and the `Sz` subjects second, which is the same order you will use for the scans in Step 11.
 
@@ -486,9 +506,15 @@ This directory will store the design matrix and model outputs for the group anal
 
 In the CAT12 GUI:
 
-1. click **Basic Models**
+1. click **Basic Models**; the Batch Editor opens with the modules for this step listed at the left
 2. double-click **Directory**
-3. select the new folder you just created: `2ndLevel`
+3. select the new folder you just created: `2ndLevel` (select it so that it appears in the list of selected items at the bottom, then click **Done**; if clicking the name moves you into the folder instead, click the single dot `.` in the right-hand list, which stands for "the folder I am in")
+
+![Screenshot of the SPM Batch Editor, here for the Smooth step. The Module List at the left holds one module, Smooth, marked with an X because a setting is missing. At the right, the settings of the current module: Images to smooth (marked with an X), FWHM 8 8 8, Data Type, Implicit masking and Filename prefix. Below is the Specify button, and at the bottom a box that explains the selected setting.](images/m7-batch-editor.jpg)
+
+*The Batch Editor for the Smooth step (Step 9). Every SPM and CAT12 step uses this same window. Its menu bar and the green Run arrow are at the top of the window, above the part shown.*
+
+How to read the Batch Editor: the **module list** at the left shows the steps that will run, in order. Clicking a module shows its settings at the right. A setting marked **<-X** still needs a value, and the green **Run** arrow stays gray until none are left. To fill in a setting, double-click it (or click it once and then click **Specify**).
 
 ### Define the factor
 
@@ -588,7 +614,7 @@ This links the contrast manager to the model that was just estimated.
 
 ### Define the group contrasts
 
-Click on **Contrast Sessions** and create **two new T-contrasts**.
+Click on **Contrast Sessions**, then click **New: T-contrast** in the box below the settings. Do this twice, so that there are **two new T-contrasts**. Each one has a **Name** and a **Weights vector** to fill in.
 
 Because the **Con** group was entered first and the **Sz** group was entered second, the first contrast weight corresponds to **Con** and the second corresponds to **Sz**.
 
@@ -614,10 +640,11 @@ This tests for regions in which the Sz group shows greater gray matter values th
 
 Once everything is connected:
 
-1. review the batch carefully
+1. review the batch carefully: click each module in the module list and check that no setting is still marked **<-X**
 2. confirm that the correct scans are in each group
 3. confirm that the TIV values are in the correct subject order
-4. click the green **Go** button
+4. save the batch (**File**, then **Save Batch**) in your `2ndLevel` folder as `group_batch.mat`
+5. click the green **Run** arrow
 
 SPM/CAT12 will then:
 
@@ -643,7 +670,9 @@ Once the model is estimated and contrasts are run, open the results and review t
    - **p value adjustment to control:** `FWE`
    - **p value (FWE):** `0.05`
    - **extent threshold {voxels}:** `0`
-5. The glass brain (upper right) and the results table (lower right) appear. To see clusters on anatomy, use the **overlays** menu, choose **sections**, and select `single_subj_T1.nii` from the `spm12/canonical` folder.
+5. The Graphics window now shows the **glass brain** (a see-through brain viewed from the side, the back and the top, with every surviving voxel drawn in gray or black) and, beside it, the design matrix.
+6. To list the clusters in a table, click **whole brain** in the results panel at the lower left of the screen (under **p-values**). The table appears below the glass brain.
+7. To see clusters on anatomy, use the **overlays...** menu in the same panel, choose **sections**, and select `single_subj_T1.nii` from the `spm12/canonical` folder.
 
 ### If little or nothing appears
 
@@ -740,7 +769,7 @@ Use this checklist before trusting your results.
 
 ### Problem 6: MATLAB 2025b crashes or behaves unpredictably
 
-**Cause:** There might be a compatibility problem with that version, as mentioned in the video.
+**Cause:** There might be a compatibility problem with that version.
 
 **Fix:** Use MATLAB 2024b unless you know a newer version works in your setup.
 
@@ -772,7 +801,7 @@ If you stay organized and verify each step before moving on, you avoid most of t
 
 ## What You Turn In
 
-For this assignment, upload a screenshot of the SPM results for the contrast **`Con-Sz`**, showing the glass brain and the results table. In your submission comment, state the threshold you used (for example "FWE 0.05, extent 0" or "uncorrected 0.001, extent 50") and, in one sentence, what the result means.
+For this assignment, upload a screenshot of the SPM results for the contrast **`Con-Sz`**, showing the glass brain and the results table (Step 13, items 5 and 6). Take it with your own computer's screenshot tool (on Windows, Windows key + Shift + S; on a Mac, Command + Shift + 4); MATLAB is running inside your browser, so this captures it like any other web page. In your submission comment, state the threshold you used (for example "FWE 0.05, extent 0" or "uncorrected 0.001, extent 50") and, in one sentence, what the result means.
 
 **Understanding check (part of this assignment).** Also complete the **Module 7 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after you have viewed your results. Keep this page open while you answer, along with the SPM results for `Con-Sz` at both thresholds described in the Results step (FWE 0.05, and uncorrected 0.001 with a 50-voxel extent). The "Check your understanding" questions on this page are practice for it.
 
@@ -781,6 +810,13 @@ For this assignment, upload a screenshot of the SPM results for the contrast **`
 1. For `Con-Sz`, does a cluster mean more or less gray matter volume in patients?
 2. How many voxels survive FWE 0.05, and how many at uncorrected 0.001? Why are those numbers so different?
 3. The model has no age or sex covariate. How could that change your conclusion?
+
+## Optional videos
+
+You do not need these. Where a video's paths or MATLAB version differ from this page, follow this page.
+
+- Walk-through of this module, recorded in an earlier year: https://youtu.be/02gFRDUjlhY
+- A comparison of FreeSurfer with VBM: [https://www.youtube.com/watch?v=TT8FJUq-QKo](https://www.youtube.com/watch?v=TT8FJUq-QKo)
 
 ## Keep one set of preprocessing results
 

@@ -1,12 +1,12 @@
 > **Storage:** Reuse the FreeSurfer subjects you already created in Module3. Do not copy the whole Module3 or Module4 folder. Run the shared `.sif` containers from their existing paths. CAT12 needs only the two T1 images copied into your own CAT12 working folder, once. See [Managing course storage](Managing-course-storage).
 
+**Everything you need is written on this page.** The optional videos are listed at the end.
+
+This module has four parts: look at your FreeSurfer results in Freeview; check their quality with FSQC; check the quality of the original scans with CAT12; and turn one brain into a file for 3D printing.
+
 # View FreeSurfer Output
 
-If you do not know how to view the FreeSurfer output on HiPerGator, watch this video for an extended walk-through (I recommend watching at 1.5 speed). This was recorded in a previous semester so update paths accordingly! Also, logging in to HiPerGator and interacting with files and applications has changed somewhat, but this should be close enough to figure out. 
-
-https://youtu.be/kEZKqIcwIKE
-
-The written steps, for this year's paths:
+Freeview is FreeSurfer's viewer. It needs a graphical desktop, so you run it in a HiPerGator Desktop session:
 
 1. In Open OnDemand (`ood.rc.ufl.edu`), open **Interactive Apps** and choose **HiPerGator Desktop**. Request 2 cores, 8 GB of memory and 2 hours with the class account. See [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator).
 2. When the desktop opens, start a terminal from the Applications menu.
@@ -21,7 +21,47 @@ freeview -v sub-6303/mri/T1.mgz sub-6303/mri/brainmask.mgz \
      sub-6303/surf/rh.white:edgecolor=blue sub-6303/surf/rh.pial:edgecolor=red
 ```
 
-The blue line is the boundary between white and gray matter; the red line is the outer surface of the cortex. Cortical thickness is the distance between them. Scroll through the slices (Page Up and Page Down, or the arrow keys) and check that the red line follows the edge of the brain and does not include skull or membrane.
+The command has two parts. After `-v` come the image **volumes** to load (the T1 image and the skull-stripped brain). After `-f` come the **surfaces**, each with a line color. The backslash at the end of a line means "the command continues on the next line"; paste all three lines together.
+
+The blue line is the boundary between white and gray matter; the red line is the outer surface of the cortex. Cortical thickness is the distance between them. Move through the slices (Page Up and Page Down, or the up and down arrow keys) and check that the red line follows the edge of the brain and does not include skull or membrane.
+
+![Screenshot of Freeview with one of the class subjects. Four views are shown: three slices through the brain with the white surface drawn in blue and the pial surface in red, and a 3D view of the cortex. At the left is the layer panel listing the volumes brainmask and T1 and the four surfaces, each with a checkbox, and below it the settings of the selected layer. A row of buttons across the top sets the layout and the view. A panel at the bottom gives the coordinates and values at the point clicked.](images/m4-freeview-volume.jpg)
+
+Freeview may open with four views at once, as in the picture, or with one.
+
+**Finding your way around Freeview:**
+
+| To do this | Do this |
+| --- | --- |
+| Move to the next or previous slice | Page Up or Page Down, or the up and down arrow keys |
+| Zoom in or out | Scroll with the mouse wheel or trackpad |
+| Slide the image around when zoomed in | Hold the middle mouse button (press the scroll wheel) and drag |
+| Look from the side, the front or the top | The three buttons in the toolbar with small pictures of a head seen from the side, the front and the top (sagittal, coronal, axial) |
+| See the surfaces as 3D objects | The button beside those three, with a picture of a whole head (3D); then drag with the left button to turn the brain |
+| See one view large, or four at once | The layout buttons in the toolbar, to the left of the view buttons (one square, or a square divided in four) |
+| Hide or show an image or a surface | The checkbox beside its name in the layer panel at the left |
+| See through the top image to the one below | Click the image's name in the layer panel, then move its **Opacity** slider |
+| Read the value at a point | Click the point; the panel under the view shows its coordinates and the value in each image |
+| Start over if the view is lost | **View** menu, then **Reset View** |
+
+Try this: uncheck `brainmask` in the layer panel to see the T1 image with the skull still on, then check it again. The difference is what FreeSurfer's skull stripping removed.
+
+To look at the other subject, close Freeview and run the command again with `sub-6367` in place of `sub-6303` (six places).
+
+### Copying and pasting into HiPerGator Desktop
+
+The desktop runs inside your browser and has its own clipboard, separate from your computer's. Text you copy on your computer has to be handed across:
+
+1. Copy the text on your own computer as usual.
+2. At the left edge of the desktop's browser window is a small tab with an arrow. Click it to slide out a control bar, then click the **clipboard** icon (the second one down).
+3. Click in the clipboard box that appears and paste (Ctrl+V, or Command+V on a Mac). The text is now on the desktop's clipboard. Click the tab again to hide the bar.
+4. Click in the terminal on the desktop and paste with **Ctrl+Shift+V**, or right-click and choose **Paste**. (Plain Ctrl+V does not paste in a Linux terminal.)
+
+![Screenshot of the control bar at the left edge of the HiPerGator Desktop window, with the clipboard icon selected and the Clipboard box open beside it, holding the pasted text module load freesurfer/7.4.1.](images/m4-desktop-clipboard.jpg)
+
+To copy *out of* the desktop, do the reverse: select the text in the terminal, copy it with **Ctrl+Shift+C**, open the clipboard box, and copy the text from the box with your computer's usual shortcut.
+
+If you would rather not use the clipboard, you can avoid pasting altogether: save the commands in a text file with the Open OnDemand **Files** editor (as in Module 3) and run the file with `bash filename.sh` in the desktop's terminal.
 
 # FreeSurfer Quality Assessment
 
@@ -35,13 +75,17 @@ The processed brains are in `/blue/psb4353c/share/data/Module4`
 
 Again, only copy those if your processing for Module 3 failed and I already gave you credit for it.
 
-1. This tutorial will cover the two quality checking methods: [https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv](https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv)
+The two tools are **FSQC**, which checks FreeSurfer's results (this section), and **CAT12**, which checks the original T1 images (the next section).
 
-Key commands are as follows (this assumes you are in your freesurfer output directory where the recon-all command saved the processed images). This will need to be changed to match what you called your subjects (some of you have done 011_S_6303 or sub-6303 or something like that -- pay attention to names and paths). Again, **remember that where files are in the video might not match where yours are. Update paths to match where your data are**.
+## Running FSQC
+
+FSQC reads your finished FreeSurfer subjects and writes a web page of pictures (the skull strip, the surfaces on a set of slices, and more) and a table of quality numbers, so that you can check many brains quickly without opening each one in Freeview. It is run from a container, like the tools in later modules.
+
+The commands below assume you are in your FreeSurfer output directory, where `recon-all` saved the processed subjects. Change the subject names to match what you called yours in Module 3 (for example `011_S_6303` rather than `sub-6303`), and **change the paths if your data are somewhere else**.
 
 Do not run this on the login node. Use the terminal in your HiPerGator Desktop session, or start an `srun` session with 8 GB of memory (see [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator)).
 
-If you want to copy and paste commands or text to and from HiPerGator Desktop, watch this video for a guide: [https://youtu.be/ySCf4VEERMk](https://youtu.be/ySCf4VEERMk). I also go through that briefly in the video linked previously.
+To paste the commands into HiPerGator Desktop, see "Copying and pasting into HiPerGator Desktop" above.
 
 ```
 #This mkdir command assumes you are where you want to make this directory. I was in my freesurfer output directory so you'll want to run something like this first (update as appropriate to match where your freesurfer output directory is):
@@ -56,6 +100,20 @@ apptainer run -B $PWD:/in -B $PWD/fsqc_out:/out /blue/psb4353c/share/data/neurot
 
 #Pay attention to spaces in the apptainer command. There are places where there are no spaces. Also, pay attention to the dashes. Some of them are single and some are double.
 ```
+
+What the parts of the `apptainer` command mean:
+
+| Part | Meaning |
+| --- | --- |
+| `apptainer run ... fsqc.sif` | Run the FSQC container |
+| `-B $PWD:/in` | Make the folder you are in visible inside the container under the name `/in` |
+| `-B $PWD/fsqc_out:/out` | Make your new `fsqc_out` folder visible inside the container as `/out` |
+| `--subjects_dir /in` | The FreeSurfer subjects are in `/in` |
+| `--subjects sub-6303 sub-6367` | The subjects to check, separated by spaces |
+| `--output_dir /out` | Write the results to `/out`, which is your `fsqc_out` folder |
+| `--skullstrip-html`, `--surfaces-html`, `--screenshots-html`, `--fornix-html` | Which sets of pictures to add to the web page |
+
+FSQC prints messages while it works. Wait until the prompt comes back. **Check:** `ls fsqc_out` should list `fsqc-results.html` and `fsqc-results.csv`, along with folders of pictures.
 **Important**: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
 
 ```
@@ -83,8 +141,6 @@ Open `fsqc_out/fsqc-results.html` (in the Open OnDemand **Files** view, or downl
 - **Signal-to-noise columns:** higher is better; compare your two subjects with each other.
 
 # Assessing Structural MRI Image Quality with CAT12
-
-**If you follow along with the video [https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv](https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv), update paths accordingly. Also, do Step 1 below first.**
 
 This tutorial covers how to assess T1-weighted image quality using the CAT12 toolbox. This process runs on MATLAB using SPM12 (Statistical Parametric Mapping) and should be performed on NIfTI files that have been converted from DICOMs. You can run this pipeline either in parallel with FreeSurfer or prior to it, using the output to decide if the data quality is sufficient for further processing.
 
@@ -177,9 +233,9 @@ A path or permissions error usually should be fixed in the shared installation, 
 3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
 4. Click on **Segment**. The Batch Editor window will open.
 5. In the Batch Editor, find the setting **Split job into separate processes**. It should show the number of cores you requested (6).
-6. Under the **Volumes** section, double-click to specify your files.
-7. Navigate to your CAT12 folder. Type your actual Gatorlink ID in the path: `/blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/CAT12`. Make sure you are where you have the data!
-8. Select the two T1 NIfTI files you copied earlier (Shift-click to select multiple) and click **Done**.
+6. Under the **Volumes** section, double-click to specify your files. The SPM file selector opens.
+7. Navigate to your CAT12 folder: click in the **Dir** box at the top of the file selector, type the path with your actual Gatorlink ID, and press Enter: `/blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/CAT12`. Make sure you are where you have the data!
+8. The two T1 NIfTI files you copied earlier appear in the list of files at the right. Click each one; it moves to the list of selected files at the bottom. When both are there, click **Done**.
 9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
 10. Leave all other settings as default.
 11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
@@ -342,7 +398,14 @@ docker run --rm \
   jjtanner/3dprintprep:2.0.0 /in /out/sub-6303.stl
 ```
 
-The [older print-preparation video](https://youtu.be/ROm5F_075ac) shows the former workflow, which needed FSQC first. Follow the written steps on this page instead.
+# Optional videos
+
+You do not need any of these. They were recorded in earlier semesters, so their paths, MATLAB version and the way you log in to HiPerGator differ from this page. Where a video and this page disagree, follow this page.
+
+- Viewing FreeSurfer output on HiPerGator (long; 1.5 speed is fine): https://youtu.be/kEZKqIcwIKE
+- The two quality-checking methods, FSQC and CAT12: [https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv](https://youtu.be/Ws_hHB8We4A?si=f8ZXF8q3-asGkfpv)
+- Copying and pasting to and from HiPerGator Desktop: [https://youtu.be/ySCf4VEERMk](https://youtu.be/ySCf4VEERMk)
+- [Older print-preparation video](https://youtu.be/ROm5F_075ac). **Do not follow this one:** it shows the former workflow, which needed FSQC first and a different container.
 
 # What you submit
 The goal of this module is to use two semi-automated software packages to run quality assessment on T1 NIfTI files and on FreeSurfer processed images.

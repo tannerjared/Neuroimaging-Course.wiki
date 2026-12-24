@@ -29,10 +29,17 @@ I've taken the code and made a container from it. I also made another container 
 - Use one `pyment` working directory. If it already contains converted images or predictions, inspect and reuse them before running the same steps again. See [Managing course storage](Managing-course-storage).
 - **Do not run this on the login node.** Start a HiPerGator Desktop session (2 cores, 8 GB of memory, 2 hours is enough) and open a terminal, or use an `srun` session. See [Getting a compute session](Getting-a-compute-session-on-HiPerGator).
 
-Here is the walk-through video. Paths in the video are from an earlier year; use the commands on this page:
-[https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM](https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM)
+**Everything you need is written on this page.** You paste five blocks of commands into a terminal, one after another, and check the result of each before going on. The whole process shouldn't take more than about 30 to 40 minutes, but leave time for troubleshooting.
 
-The whole process shouldn't take more than about 30 to 40 minutes, but leave time for troubleshooting.
+Here is what the five steps do to each brain:
+
+| Step | What happens | Why |
+| --- | --- | --- |
+| 1 | Load the software and name your folders | So the later commands are short and cannot point to the wrong place |
+| 2 | Convert the FreeSurfer brain image to NIfTI, turn it to the standard orientation, and line it up with the MNI template | The model was trained on brains in this position; a brain that is tilted or off-center looks unfamiliar to it |
+| 3 | Crop the image to a fixed size | The model accepts only one image size |
+| 4 | Write down each person's actual age | So the output can report the gap between predicted and actual age |
+| 5 | Run the model | It reads each cropped image and returns one number: the predicted age |
 
 ## Step 1: Load the software and set your paths
 
@@ -162,12 +169,20 @@ ls -lh "$PY/predictions"
 cat "$PY/predictions/predictions.csv"
 ```
 
+The file has one row per brain, identified by the image name from Step 4, with the age the model predicted. The predicted age has decimals; that is expected. Compare it with the actual age you typed into `labels.csv`.
+
+<!-- INSTRUCTOR: I could not see a real predictions.csv, so the sentence above does not name its columns. If you paste the header line here, the description can be exact. -->
+
 ## Troubleshooting
 
 - **`mri_convert: command not found` or `flirt: command not found`:** the modules are not loaded in this terminal. Run Step 1 again.
 - **A path error mentioning an empty folder name, such as `/in: No such file`:** the `$PY` variable is empty because this is a new terminal. Run Step 1 again.
 - **"STOP: Aligned images already exist":** Step 2 already ran. Go on to Step 3.
 - **Subject names differ:** if you named your FreeSurfer subjects something other than `sub-6303` and `sub-6367`, change those names in Steps 1, 2 and 4.
+
+## Optional video
+
+You do not need it. It was recorded in an earlier year, so its paths differ from this page; where they disagree, follow this page: [https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM](https://youtu.be/wlRk8krLdCI?si=04TRrug6dT16_gjM)
 
 ## Check your understanding
 

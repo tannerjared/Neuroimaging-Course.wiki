@@ -1,11 +1,66 @@
-Watch these videos for an introduction to diffusion MRI. This will also be covered in class.
+# Module 10: Diffusion Imaging
 
-Intro:
-[https://youtu.be/l5XtngIbehg](https://youtu.be/l5XtngIbehg)
+**Everything you need is written on this page.** The videos listed at the end are optional.
 
+## Background: what diffusion MRI measures
 
-Another resource for those interested:
-[https://youtu.be/1shFshj5Tgc](https://youtu.be/1shFshj5Tgc)
+### Water moves, and tissue gets in its way
+
+Water molecules in the brain are in constant random motion, called **diffusion**. How far they get in a given time depends on what surrounds them:
+
+- In **cerebrospinal fluid (CSF)** nothing is in the way, so water spreads quickly and equally in every direction. This is called **isotropic** diffusion.
+- In **white matter**, axons run side by side in bundles. Their membranes and myelin block water from moving *across* the bundle, but it can move easily *along* it. Diffusion that is faster in one direction than in others is called **anisotropic**.
+- **Gray matter** is in between: water is hindered, but about equally in all directions.
+
+So if we can measure how easily water moves in each direction, we learn which way the fibers run at that spot, and something about how tightly packed and intact they are. That is the idea behind diffusion MRI.
+
+![Three panels. Panel A: water spreading equally in all directions in fluid, and mostly along the fibers in a white matter bundle. Panel B: the tensor drawn as a sphere with FA near 0 and as a long ellipsoid with FA near 0.8. Panel C: the color code of a color FA map, with red for left-right, green for front-back and blue for up-down.](images/m10-diffusion-basics.png)
+
+### How the scanner makes an image sensitive to diffusion
+
+For each volume, the scanner switches on a strong extra magnetic field gradient along **one chosen direction**, twice, a short time apart. Water that has moved along that direction between the two pulses loses signal. The result:
+
+- where water moves easily along the chosen direction, the image is **dark**;
+- where water barely moves along it, the image stays **bright**.
+
+One volume tells us about one direction, so the scan is repeated with many directions. Two numbers describe each volume, and the scanner saves them in two small text files beside the image:
+
+- the **b-vector** (file ending `.bvec`): the direction of the gradient;
+- the **b-value** (file ending `.bval`): how strong the diffusion weighting was, in s/mm². A volume with **b = 0** has no diffusion weighting and looks like an ordinary T2-weighted image. Higher b-values make the image more sensitive to diffusion, and also darker and noisier.
+
+All the volumes that share one b-value are called a **shell**, because their directions are spread over a sphere. A scan with more than one non-zero b-value is called **multi-shell**. The class data have three shells (see "The data" below).
+
+### From many volumes to one picture: the tensor, FA and MD
+
+The simplest way to summarize all those volumes is the **diffusion tensor** (the "T" in DTI). At each voxel it describes diffusion as an ellipsoid: a ball if water moves equally in all directions, a cigar shape if it moves mostly along one. Several numbers are read off that shape:
+
+| Measure | What it says | Typical pattern |
+| --- | --- | --- |
+| **Fractional anisotropy (FA)**, from 0 to 1 | How strongly diffusion prefers one direction | Near 0 in CSF, low in gray matter, high (about 0.6 to 0.8) in compact white matter such as the corpus callosum |
+| **Mean diffusivity (MD)** | How much water moves overall, whatever the direction | Highest in CSF; rises in tissue when cells or fibers are lost |
+| **Principal direction** | The long axis of the ellipsoid | Follows the fibers in a tract |
+
+A **color FA map** shows FA and direction together. Brightness is FA; color is the principal direction:
+
+- **red:** left to right (for example, the corpus callosum crossing the midline);
+- **green:** front to back (for example, the cingulum and the long association tracts);
+- **blue:** up and down (for example, the corticospinal tract through the internal capsule and brainstem).
+
+**Tractography** goes one step further: starting from a point, it follows the principal direction from voxel to voxel to draw the likely path of a fiber bundle. The lines it draws are a model of pathways, not pictures of real axons.
+
+Two cautions. First, lower FA or higher MD in a white matter region is often read as damage, but it is not specific: a voxel where two healthy tracts cross also has low FA. Second, the tensor can describe only one direction per voxel. That is one reason for multi-shell scans like ours, which support newer models that can separate crossing fibers.
+
+### Why diffusion scans need so much cleaning
+
+Diffusion images are collected with a very fast method (echo-planar imaging) that is sensitive to anything that disturbs the magnetic field, and the scan lasts many minutes. Three problems follow, and this module's pipeline addresses each:
+
+- **Distortion near air:** the image is stretched or squashed near the sinuses and ear canals, mostly at the front and bottom of the brain.
+- **Eddy currents:** the strong diffusion gradients induce stray currents in the scanner that shear and stretch each volume slightly differently.
+- **Motion:** the head moves between volumes, and sometimes during one.
+
+In this module you run the preprocessing that corrects these. You do not fit a tensor or run tractography; those come after preprocessing and are covered in class.
+
+## This assignment
 
 For this assignment, you will use an automated and containerized pipeline to preprocess diffusion data. [QSIPrep](https://qsiprep.readthedocs.io/en/latest/index.html) is a pipeline developed at the University of Pennsylvania, which has a rich history with MRI development and analyses. 
 
@@ -13,7 +68,7 @@ For this assignment, you will use an automated and containerized pipeline to pre
 
 QSIPrep does not replace the tools named in the syllabus for this week; it runs them for you. Inside the container it calls MRtrix (denoising, removal of ringing), FSL (TOPUP and Eddy) and ANTs (registration) in the right order.
 
-I do not have a walk-through video for this. You will use skills from earlier modules: saving a script in a folder (Module 3), submitting it with `sbatch`, checking it with `squeue`, and reading a log (Modules 2 and 3).
+You will use skills from earlier modules: saving a script in a folder (Module 3), submitting it with `sbatch`, checking it with `squeue`, and reading a log (Modules 2 and 3). If you want a reminder of how to create and save a script file, see "Upload and Fix Format" in [Module 3](Module-3-FreeSurfer-on-HiPerGator).
 
 First, a description of what will happen to the diffusion data.
 
@@ -23,7 +78,9 @@ First, the software tackles noise and basic artifacts. It removes random backgro
 
 Next, it fixes movement and scanner distortions. MRI scanners use rapidly switching magnetic fields, which creates "eddy currents" that stretch and skew the images. Furthermore, participants inevitably move their heads. The container uses a tool called Eddy to mathematically reverse these distortions and realign the brain frame-by-frame. If it finds a specific slice that is ruined by a sudden jerk, Eddy can discard the bad data and fill in its best estimate of what should have been there (outlier replacement), when the configuration file turns that option on.
 
-The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. By combining images acquired with opposite **phase-encoding directions** (`acq-AP` and `acq-PA` in the filenames), a tool called TOPUP figures out how to "un-squish" the brain back to its true anatomical shape.
+The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. The squashing happens along one axis of the image, called the **phase-encoding direction**, and it reverses when the scan is repeated with that direction flipped: what was squashed is now stretched. By combining images acquired with opposite phase-encoding directions (`acq-AP`, front to back, and `acq-PA`, back to front, in the filenames), a tool called TOPUP works out where the true anatomy must lie, halfway between the two, and "un-squishes" the brain back to its true shape.
+
+![Three outlines of a brain seen from above. In the scan with one phase-encoding direction the front of the brain is squashed inward. In the scan with the opposite direction the front is stretched outward. TOPUP combines the two to give the corrected shape in between.](images/m10-topup.png)
 
 Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `acpc:res-2mm` on the `--output-spaces` line of the script). **This grid is aligned to the participant's own anatomy** (their T1 image, leveled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape. The same line of the script also names `MNI152NLin2009cAsym`. That only asks QSIPrep to work out how each brain maps onto the MNI template, for later use; the diffusion images themselves stay in the participant's own space.
 
@@ -69,7 +126,7 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
 
 3. **Save the script below in your own `code` directory.**
 
-   Use the updated script here rather than an older copy on the class drive or in a video. `$USER` is expanded inside the Bash script. Replace the email placeholder yourself: `#SBATCH` directives do not expand `$USER`.
+   Use the script on this page rather than an older copy on the class drive. `$USER` is expanded inside the Bash script. Replace the email placeholder yourself: `#SBATCH` directives do not expand `$USER`.
 
    Here is the script for `sub-CON03`. It uses a GPU to speed up the Eddy step, on the `hpg-turin` partition, so it will take an available GPU there. It might take a little while for your job to start depending on cluster traffic.
 
@@ -193,7 +250,7 @@ If a participant's file is missing, that participant's job did not finish: see T
 
 1. In the before-and-after figure you are submitting, what changed between the two versions, and which processing step does it show? In the distortion correction figure, where did the image change most, and why there?
 2. From the `framewise_displacement` line in the DWI Summary plot, did either participant move much? How can you tell?
-3. On the color FA image from class, name one structure that is red, one that is green and one that is blue.
+3. On a color FA image (see the background section at the top of this page), name one structure that is red, one that is green and one that is blue.
 
 ## Troubleshooting
 
@@ -234,6 +291,13 @@ Keep the log and the subject-specific work directory and ask the instructor abou
 Send the log and script to the instructor. A CUDA memory error concerns GPU memory; increasing the host RAM request (`--mem`) does not increase GPU memory. If the log instead reports a host-memory limit, the instructor can help adjust both the Slurm RAM request and QSIPrep's memory setting before resuming.
 
 If processing still fails after troubleshooting, send me both of your scripts, and I will give you credit for the assignment.
+
+## Optional videos
+
+You do not need these; the background section at the top of this page covers the same ideas.
+
+- Introduction to diffusion MRI: [https://youtu.be/l5XtngIbehg](https://youtu.be/l5XtngIbehg)
+- Another introduction, for those interested: [https://youtu.be/1shFshj5Tgc](https://youtu.be/1shFshj5Tgc)
 
 ## After successful processing
 

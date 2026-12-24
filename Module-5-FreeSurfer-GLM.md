@@ -1,11 +1,25 @@
 > **Storage:** Export statistics directly from your existing Module3 FreeSurfer directory, with output tables in your own working folder. Keep one copy of the group tutorial inputs for all your models. See [Managing course storage](Managing-course-storage).
 
+**Everything you need is written on this page.** The optional videos are listed at the end.
+
+This module has two parts. In the first you collect the measurements FreeSurfer made for your two Module 3 subjects into one table. In the second you run a group analysis across the whole cortical surface, using a prepared set of 40 subjects.
+
 # Exporting FreeSurfer stats/metrics
 
-Walk-through video here (most of this is repeated in the Zoom link below, if you prefer). I recommend watching this and then skipping the first part of the Zoom meeting.
+### Where the numbers are
 
-[https://youtu.be/nqWz6PY7XrQ](https://youtu.be/nqWz6PY7XrQ)
+When `recon-all` finished in Module 3, it wrote a set of plain text tables for each subject in that subject's `stats` folder. Look at one before you export anything (press `q` to leave `less`):
 
+```bash
+cd /blue/psb4353c/share/students/$USER/Module3/ADNI_bids/derivatives/freesurfer
+ls sub-6303/stats
+less sub-6303/stats/aseg.stats
+less sub-6303/stats/lh.aparc.stats
+```
+
+Lines that start with `#` are notes and whole-brain summary values. Below them is a table with one row per structure. In `aseg.stats` the column `Volume_mm3` is the volume of each structure in the segmentation (hippocampus, thalamus, ventricles and so on). In `lh.aparc.stats` each row is one region of the left hemisphere's cortex, and the column `ThickAvg` is its average thickness.
+
+Each subject has its own files, which is awkward for statistics. FreeSurfer has two commands that read these files for any number of subjects and write **one table with one row per subject**: `asegstats2table` for the `aseg` volumes and `aparcstats2table` for the cortical regions.
 
 ### What to export
 
@@ -23,9 +37,26 @@ Use the standard `aparc` parcellation consistently for both subjects and hemisph
 
 ### Work out the export commands
 
-Use the video and the documentation for [asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table) and [aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table) to decide how to specify the subjects, measurement, hemisphere, output filename, and delimiter. The commands' `--help` output is also useful. Check the measurement option carefully: `aparcstats2table` exports surface area by default, while this assignment asks for thickness.
+You will run three commands: `asegstats2table` once, and `aparcstats2table` twice (once for each hemisphere). Both read the subjects from the folder named in `SUBJECTS_DIR`. These are the options you need:
 
-Working out the exact commands is a deliberate part of this assignment: reading a tool's help text and choosing its options is a skill you will use constantly. To get started, in a terminal on a compute node:
+| Option | What it sets | Used by | If you leave it out |
+| --- | --- | --- | --- |
+| `--subjects` | The subject folder names, separated by spaces | both | The command stops; it is required |
+| `--meas` | Which measurement to export | both | `asegstats2table` exports `volume`; `aparcstats2table` exports `area` |
+| `--hemi` | The hemisphere, `lh` or `rh` | `aparcstats2table` only | The command stops; it is required |
+| `--parc` | Which parcellation (atlas) of the cortex | `aparcstats2table` only | `aparc`, which is the one to use |
+| `--tablefile` | The name of the output file | both | The command stops; it is required |
+| `--delimiter` | What separates the columns: `tab`, `comma`, `space` or `semicolon` | both | `tab` |
+
+Every command therefore has this shape, with your own choices in place of the words in capitals:
+
+```text
+COMMAND --subjects SUBJECT1 SUBJECT2 --meas MEASUREMENT --tablefile OUTPUT_FILE
+```
+
+Check the measurement option carefully: `aparcstats2table` exports surface area by default, while this assignment asks for **thickness**.
+
+Working out the exact three commands from this table is a deliberate part of the assignment: reading a tool's options and choosing among them is a skill you will use constantly. The full list of options is in the documentation for [asegstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/asegstats2table) and [aparcstats2table](https://surfer.nmr.mgh.harvard.edu/fswiki/aparcstats2table), and each command prints the same information with `--help`. To get started, in a terminal on a compute node:
 
 ```bash
 module load freesurfer/7.4.1
@@ -34,7 +65,15 @@ asegstats2table --help
 aparcstats2table --help
 ```
 
-Write your output tables to your own working folder (for example a `Module5` folder), not into the FreeSurfer subject directories.
+Write your output tables to your own working folder, not into the FreeSurfer subject directories. If you have not yet made your `Module5` folder (the group analysis setup below creates it), write them to your `Module3` folder for now, for example with `--tablefile /blue/psb4353c/share/students/$USER/Module3/aseg_volume.tsv`.
+
+**Check each export** as soon as you have made it. With the file name above:
+
+```bash
+head -n 3 /blue/psb4353c/share/students/$USER/Module3/aseg_volume.tsv | cut -c1-200
+```
+
+You should see a header line with structure names, then one line for each of your two subjects. If the command printed an error instead of writing a file, read the last line of the error: it usually names the option or the subject it could not understand. To open a table in Excel or Google Sheets, download it from the Open OnDemand **Files** view and import it as a tab-separated file.
 
 Three things the exports do that you will need to handle when you combine them:
 
@@ -69,18 +108,25 @@ Before submitting, confirm that both subjects have aseg volumes and left and rig
 
 # Group Analysis
 
-<!-- INSTRUCTOR: this Zoom link may expire or require sign-in; consider hosting the recording with the other videos. -->
-A previous recorded class Zoom recording (watch at 1.5 speed) will provide an overview of FreeSurfer stats exporting and what a GLM is: [https://ufl.zoom.us/rec/share/Sj4uL2Vl9dtC5S7alkZj6sfRJGdRnSVZsO7KfUBWm_5H64hmxaoU1NIhgUTsvfG3.LUeIv6Wuzs9hQ3BW](https://ufl.zoom.us/rec/share/Sj4uL2Vl9dtC5S7alkZj6sfRJGdRnSVZsO7KfUBWm_5H64hmxaoU1NIhgUTsvfG3.LUeIv6Wuzs9hQ3BW)
+### What a GLM is
 
-Follow along with the tutorial to learn how to perform a group analysis (first 26 minutes or so): [https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G](https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G)
+GLM stands for **general linear model**. It is the family of statistics that includes the t-test, ANOVA and linear regression. All of them describe a measurement as a sum of parts:
 
-Link to the tutorial that I follow in the above video: https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/GroupAnalysis 
+```text
+measurement = (number 1 x predictor 1) + (number 2 x predictor 2) + ... + what is left over
+```
 
-Below are the steps I use in the video (with some modifications to match the 2026 class data structure).
+For example, "thickness = intercept + slope x age + error" is a regression line. Fitting the model means finding the numbers (FreeSurfer calls them **betas**) that make the leftover part as small as possible. A **contrast** then asks a question about those numbers, such as "is the slope different from zero?", and the answer is a p value.
+
+In a group analysis of the cortex, the measurement is thickness at one point on the surface, and the same model is fitted separately at every point. The result is a map of p values over the whole cortex. The in-class activity [Age vs Thickness GLM Simulation](Age-vs-Thickness-GLM-Simulation) does one such regression by hand in a spreadsheet.
+
+Before a surface group analysis can run, three things must have been done to every subject's thickness map: it is moved onto a shared average surface (`fsaverage`) so that point 1 means the same place in everyone; all subjects are stacked into one file; and the maps are smoothed. **For this assignment that preparation has already been done for you**, so you start at the model.
+
+The steps below follow the FreeSurfer project's own [group analysis tutorial](https://surfer.nmr.mgh.harvard.edu/fswiki/FsTutorial/GroupAnalysis), adapted to the class data and to HiPerGator. You do not need to read that tutorial; it is linked for anyone who wants the full version, which also covers the preparation steps and correction for multiple comparisons.
 
 ### Steps to run through the FreeSurfer GLM tutorial in a HiPerGator Desktop session.
 
-**Some of the paths and will be different from year to year. Make sure the paths match where the data are this year and where your directory is.**
+The paths below are for this year's class. If your Module5 folder is somewhere else, change them to match.
 
 I recommend running this in a HiPerGator Desktop session, because you will view results in Freeview. In Open OnDemand choose **Interactive Apps**, then **HiPerGator Desktop**; request 2 cores, 8 GB of memory and 3 hours with the class account, then open a terminal from the Applications menu. See [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator).
 
@@ -146,7 +192,7 @@ cd glm && ls
 
 ### Preprocessing for the analysis has already been done.
 
-The file `lh.gender_age.thickness.10.mgh` already contains the 40 subjects' left-hemisphere thickness data mapped to `fsaverage` and smoothed at 10 mm FWHM. **Skip the `mris_preproc` and `mri_surf2surf` steps shown in the video or the full FreeSurfer tutorial.** Start with `mri_glmfit` below; it will create your analysis results.
+The file `lh.gender_age.thickness.10.mgh` already contains the 40 subjects' left-hemisphere thickness data mapped to `fsaverage` and smoothed at 10 mm FWHM. If you read the full FreeSurfer tutorial, **skip its `mris_preproc` and `mri_surf2surf` steps**; those are the preparation that is already done. Start with `mri_glmfit` below; it will create your analysis results.
 
 ### What the model is asking
 
@@ -157,22 +203,22 @@ cat gender_age.fsgd
 cat lh-Avg-thickness-age-Cor.mtx
 ```
 
-**The FSGD file** (FreeSurfer Group Descriptor) lists who is in the study. Its layout is:
+**The FSGD file** (FreeSurfer Group Descriptor) lists who is in the study. The tutorial's file begins like this:
 
 ```text
 GroupDescriptorFile 1
-Title MyStudy
-Class Group1
-Class Group2
-Variables Age
-Input subject01 Group1 23
-Input subject02 Group2 31
+Title lh.gender_age.glmdir
+MeasurementName thickness
+Class genderFemale
+Class genderMale
+Variables age
+Input 140 genderFemale 18.000000
 ...
 ```
 
-- Each `Class` line names a group. In the tutorial file the two classes are the two sexes.
-- The names after `Variables` are continuous measures. Here there is one: age.
-- Each `Input` line gives one subject, the class it belongs to, and its value for each variable. **The order of the `Input` lines must match the order of the subjects in the thickness file.**
+- Each `Class` line names a group. Here the two classes are the two sexes: `genderFemale` is class 1 and `genderMale` is class 2.
+- The names after `Variables` are continuous measures. Here there is one: `age`.
+- Each `Input` line gives one subject (`140`), the class it belongs to, and its value for each variable (18 years). There are 40 `Input` lines. **Their order must match the order of the subjects in the thickness file.**
 
 **The design.** The `dods` at the end of the `--fsgd` option below means "different offset, different slope": each class gets its own intercept and its own slope. With two classes and one variable that makes four numbers to estimate at every vertex, in this order:
 
@@ -181,6 +227,8 @@ Input subject02 Group2 31
 | Class 1 intercept | Class 2 intercept | Class 1 slope for the variable | Class 2 slope for the variable |
 
 Classes are numbered in the order their `Class` lines appear in the FSGD file.
+
+![A scatter plot of cortical thickness against age for two groups, each with its own fitted line. Labels mark the four numbers the model estimates: an intercept and a slope for each group. A table under the plot shows three contrasts and the question each one asks.](images/m5-dods-model.png)
 
 **The contrast file** holds one number for each of those four, and defines the question:
 
@@ -200,10 +248,42 @@ mri_glmfit \
 --glmdir lh.gender_age.glmdir
 ```
 
+What each line means:
+
+| Option | Meaning |
+| --- | --- |
+| `--y` | The data: the stacked, smoothed thickness maps of all 40 subjects |
+| `--fsgd` | The FSGD file that describes the subjects, and the design type (`dods`) |
+| `--C` | The contrast file. You can give `--C` more than once to test several contrasts in one run |
+| `--surf fsaverage lh` | The data are on the left hemisphere of the average surface |
+| `--cortex` | Analyze only points that are cortex (this leaves out the middle wall where the hemispheres join) |
+| `--glmdir` | The name of the output folder to create |
+
+The backslash at the end of each line means "the command continues on the next line". Paste all seven lines together. It takes less than a minute and prints many lines; it has worked if the last line is `mri_glmfit done` and this lists a file:
+
+```bash
+ls lh.gender_age.glmdir/lh-Avg-thickness-age-Cor/sig.mgh
+```
+
+`mri_glmfit` makes one output folder (`lh.gender_age.glmdir`) and, inside it, one folder for each contrast, named after the contrast file. The file `sig.mgh` in the contrast folder is the map of significance you will look at.
+
 ### View the analysis results
 ```
 freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_outline=1:overlay=lh.gender_age.glmdir/lh-Avg-thickness-age-Cor/sig.mgh:overlay_threshold=4,5 -viewport 3d -layout 1
 ```
+
+One long line, no spaces inside it. The parts between the colons mean: load the inflated left hemisphere of `fsaverage`; draw the outlines of the `aparc` regions on it (so you can name where a patch is); lay the significance map over it; show only values between the two threshold numbers. `-viewport 3d` opens the 3D view.
+
+![Screenshot of Freeview showing the inflated left hemisphere of the average brain with the significance map laid over it. Large light-blue and dark-blue patches cover much of the surface. In the panel at the left, the surface lh.inflated is listed, and below it are the Overlay setting showing sig.mgh with its Configure and Remove buttons, and the Annotation setting showing aparc.annot.](images/m5-freeview-surface.jpg)
+
+*The tutorial's age analysis at a threshold of 4, on HiPerGator. Blue means thickness goes down as age goes up.*
+
+**Using Freeview for this module:**
+
+- **Turn the brain:** hold the left mouse button and drag. **Zoom:** scroll. Look at both the outer (lateral) and the inner (medial) side before you decide what the map shows. **View**, then **Reset View** puts it back.
+- **Read a value:** click a point on the surface. The information panel under the view shows the value of `sig.mgh` there and the name of the `aparc` region.
+- **Change the threshold without closing Freeview:** in the panel at the left, under **Overlay**, click **Configure**. In the window that opens, set the lower and upper threshold values and apply them. The other way, which always works, is to close Freeview and run the command again with different numbers after `overlay_threshold=`.
+- **Save a picture:** choose **File**, then **Save Screenshot**, and save a `.png` file in your Module5 folder. Download it from the Open OnDemand **Files** view. (A screenshot taken with your own computer works too.)
 
 ### How to read the map
 
@@ -232,8 +312,80 @@ If your Module3 processing did not complete or the required statistics files are
 
 Reuse the tutorial data you set up above. Copy only the small FSGD and contrast text files when creating your new analysis, and choose a distinct `--glmdir` for the new model. Both models can read the same thickness images and surfaces. Keep the same 40 subjects in the same order in your new FSGD file so its rows still match the frames in the prepared thickness file.
 
-For this part of the assignment, you can refer to this tutorial video (start at about 26 minutes):
-[https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G](https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G)
+### Step by step: your own model
+
+These steps use "running speed" as the invented variable and `speed` in the file names. Choose your own variable and names; whatever you choose, use the same names in every step.
+
+1. **Go to the `glm` folder and load FreeSurfer**, if this is a new terminal:
+
+   ```bash
+   cd "/blue/psb4353c/share/students/$USER/Module5/tutorial_data_20190918_1558/buckner_data/tutorial_subjs/group_analysis_tutorial"
+   module load freesurfer/7.4.1
+   export SUBJECTS_DIR=$PWD
+   cd glm
+   ```
+
+2. **Copy the two small text files** under new names:
+
+   ```bash
+   cp gender_age.fsgd gender_speed.fsgd
+   cp lh-Avg-thickness-age-Cor.mtx lh-Avg-thickness-speed-Cor.mtx
+   ```
+
+3. **Edit your new FSGD file.** Open it with `nano gender_speed.fsgd` (as in Module 2: Ctrl+O then Enter saves, Ctrl+X leaves), or in the Open OnDemand **Files** view with **Edit**. Make exactly these changes:
+   - on the `Variables` line, replace `age` with your variable's name, as one word with no spaces (for example `speed`);
+   - on each of the 40 `Input` lines, replace the **last** item (the age) with a value you invent for that person;
+   - if you like, change the text after `Title`.
+
+   Leave everything else alone: the first line, the `MeasurementName` line, the `Class` lines, and on every `Input` line the subject name and the class. Do not reorder, add or remove `Input` lines.
+
+4. **Decide on your contrast.** Your copy of the contrast file contains `0 0 0.5 0.5`, which asks "does thickness change with my variable, averaged over the two classes?" You can keep it. To ask a different question, edit the file so that it holds the four numbers for that question (see "The contrast file" above), keeping them on one line separated by spaces.
+
+5. **Check your FSGD file:**
+
+   ```bash
+   grep -c '^Input' gender_speed.fsgd
+   head -n 8 gender_speed.fsgd
+   ```
+
+   The first command must print `40`.
+
+6. **Run the model** with your file names and a new output folder:
+
+   ```bash
+   mri_glmfit \
+   --y lh.gender_age.thickness.10.mgh \
+   --fsgd gender_speed.fsgd dods \
+   --C lh-Avg-thickness-speed-Cor.mtx \
+   --surf fsaverage lh \
+   --cortex \
+   --glmdir lh.gender_speed.glmdir
+   ```
+
+   The `--y` file stays the same: it is the thickness data, which has not changed.
+
+7. **View the result** at three thresholds. Run this, look, close Freeview, then run it again with `2,5` and with `4,5` in place of `1.3,5`:
+
+   ```bash
+   freeview -f $SUBJECTS_DIR/fsaverage/surf/lh.inflated:annot=aparc.annot:annot_outline=1:overlay=lh.gender_speed.glmdir/lh-Avg-thickness-speed-Cor/sig.mgh:overlay_threshold=1.3,5 -viewport 3d -layout 1
+   ```
+
+8. **Save two screenshots** (see "Using Freeview for this module" above) and note the threshold shown in each.
+
+**If `mri_glmfit` stops with an error:**
+
+- *It mentions the number of inputs, frames or rows not matching:* your FSGD file no longer has exactly 40 `Input` lines in the original order. Compare it with `gender_age.fsgd`.
+- *It cannot read or parse the FSGD file:* look for a missing value at the end of an `Input` line, a variable name with a space in it, or Windows line endings (see the `dos2unix` note above).
+- *It complains about the contrast matrix dimensions:* the contrast file must contain exactly four numbers for this design.
+- *The output folder already exists from a failed try:* that is fine; running the command again overwrites it.
+
+## Optional videos
+
+You do not need these. They were recorded in earlier years, so paths and some steps differ; where a video and this page disagree, follow this page.
+
+- Exporting FreeSurfer statistics: [https://youtu.be/nqWz6PY7XrQ](https://youtu.be/nqWz6PY7XrQ)
+- The group analysis (the first 26 minutes cover the tutorial model; the rest covers making a new model): [https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G](https://youtu.be/pEwirpN_3-Q?si=KNm83ogdXEiZWk4G)
+- A recorded class meeting with an overview of exporting statistics and of the GLM. The link may ask you to sign in and may expire: [https://ufl.zoom.us/rec/share/Sj4uL2Vl9dtC5S7alkZj6sfRJGdRnSVZsO7KfUBWm_5H64hmxaoU1NIhgUTsvfG3.LUeIv6Wuzs9hQ3BW](https://ufl.zoom.us/rec/share/Sj4uL2Vl9dtC5S7alkZj6sfRJGdRnSVZsO7KfUBWm_5H64hmxaoU1NIhgUTsvfG3.LUeIv6Wuzs9hQ3BW)
 
 ## Check your understanding
 

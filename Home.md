@@ -5,9 +5,13 @@ These work with data provided in the course and are specific to our high perform
 ## Read these two pages first
 
 - [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator): what a login node is, and the three ways to get somewhere you are allowed to run things.
-- [Managing course storage](Managing-course-storage): where your files go. Set up each module once, reuse existing results, and use the current written instructions when an older video shows different copying steps.
+- [Managing course storage](Managing-course-storage): where your files go. Set up each module once and reuse existing results.
 
 All of your work goes in `/blue/psb4353c/share/students/$USER`. In a terminal, `$USER` is replaced by your Gatorlink ID automatically.
+
+## The written pages are complete
+
+Every module page contains everything you need to finish that module: the background, each step, what you should see, and what to do when something goes wrong. **You never need to watch a video.** Some pages end with a short list of optional videos recorded in earlier years. They can be helpful if you like to see someone click through a program, but their paths, software versions and data are often out of date. Where a video and a page disagree, the page is right.
 
 ## Modules
 

@@ -21,6 +21,18 @@ Keep shared inputs and software versions stable during the course. Shared-input 
 - **Registration:** The notebook needs the class Python environment at `neurotools/envs/psb4353c`, the template folder `neurotools/templateflow`, and `registration/ds001233` and `registration/figures`. Open the notebook once as a test student and run every cell: its file paths and its kernel name must match the current class allocation.
 - **All modules:** Run the revised workflow as a test student with student permissions and the actual installed software. Verify outputs, grading requirements, and peak storage before rolling it out to 60 students. Shell/setup checks alone do not validate the neuroimaging pipelines.
 
+## Written instructions, videos and pictures
+
+Since December 2026 every module page is meant to be complete without any video. The videos are kept only in an "Optional videos" list at the end of each page. Background that used to be given only in a video (what a GLM is, how VBM differs from FreeSurfer, what diffusion MRI measures) is now written on the page.
+
+On 2026-12-24 the names of windows, tabs and buttons were checked in the software itself, in a MATLAB R2024b session on HiPerGator (CONN 25.b, SPM12, Freeview 7.4.1), and the screenshots in Modules 4, 5, 7 and 9 were taken there. They show your own account's data: the finished 20-subject CONN test project, the class Module 4 subject `sub-6303` (ADNI), the FreeSurfer tutorial group analysis, and the class Module 7 folder. Still to confirm, because doing them would have changed the test project or needed results that were not at hand:
+
+- **Module 9:** creating a new project; **Find** and **Import** in the file panel (Find listed nothing in the one test made); the questions asked after **Start** (students answer 14 for the number of parallel jobs); the QA plots window; switching to ROI-to-ROI in the results tab. Students keep CONN's default analyses, Voxel-to-Voxel included.
+- **Module 7:** CAT12's own windows (Segment, Basic Models, Get TIV) and the SPM results display with the **whole brain** table; no finished VBM analysis was opened.
+- **Module 8:** the column names in `predictions.csv`, which the page does not state.
+
+Pictures are stored in the wiki's `images` folder and linked from a page as `![description](images/NAME.jpg)`. Three of them (in Modules 5 and 10) are concept diagrams, not screenshots.
+
 ## Copies that share storage
 
 Where the setup uses `cp --reflink=auto`, it requests independent copies that share unchanged storage blocks if supported. Otherwise, GNU `cp` makes ordinary copies. Do not budget on reflink savings without RC confirmation for the actual source/destination filesystems and quota accounting. Copies from Orange to Blue should be budgeted as full copies unless RC confirms otherwise.

@@ -32,7 +32,7 @@ Every module on this wiki uses `/blue/psb4353c/share/students/$USER`. If the ins
 5. Open an existing project when continuing work. Before resubmitting a job, check its log and `squeue -u "$USER"`.
 6. Copy small scripts and design files when you need to edit them. Use shared containers and software from their existing locations.
 
-Older videos may show whole-folder copying or different paths. Follow the current written setup instructions on the module page.
+The written setup instructions on each module page are complete and current. The optional videos linked on some pages were recorded in earlier years and may show whole-folder copying or different paths; do not follow them for setup.
 
 ## What needs a private copy?
 
