@@ -9,7 +9,7 @@
 Water molecules in the brain are in constant random motion, called **diffusion**. How far they get in a given time depends on what surrounds them:
 
 - In **cerebrospinal fluid (CSF)** nothing is in the way, so water spreads quickly and equally in every direction. This is called **isotropic** diffusion.
-- In **white matter**, axons run side by side in bundles. Their membranes and myelin block water from moving *across* the bundle, but it can move easily *along* it. Diffusion that is faster in one direction than in others is called **anisotropic**.
+- In **white matter**, axons run side by side in bundles. Their membranes and myelin block water from moving *across* the bundle, but it can move easily *along* it. Diffusion that is faster in one direction than in others is called **anisotropic** (with one metric we can calculate called fractional anisotropy [FA]).
 - **Gray matter** is in between: water is hindered, but about equally in all directions.
 
 So if we can measure how easily water moves in each direction, we learn which way the fibers run at that spot, and something about how tightly packed and intact they are. That is the idea behind diffusion MRI.
