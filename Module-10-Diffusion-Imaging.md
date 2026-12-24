@@ -127,7 +127,7 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
 
    Update `base` if you have been using a different personal directory. `source_dir` must remain the instructor-provided dataset path. The container is QSIPrep 26.3.0, run the way the [QSIPrep installation documentation](https://qsiprep.readthedocs.io/en/stable/installation.html) describes for Apptainer. Scripts written for the older 1.1.1 container do not work with it: several options were renamed or removed.
 
-<!-- INSTRUCTOR: changed for 26.3.0 on 2026-12-23. Removed: the FreeSurfer license bind and --fs-license-file (no longer an option). --output-resolution 2 became --output-spaces acpc:res-2mm MNI152NLin2009cAsym (the documented equivalent). Added: --gpu eddy (how 26.x asks for the GPU build of eddy). The QSIPrep documentation also shows --writable-tmpfs, but HiPerGator does not allow that option and the job stops if it is there; it is only needed to download extra templates, and the adult templates used here are inside the container. Checked: this exact option list is accepted by the 26.3.0 argument parser, and QSIPrep's planning tool (qsiplan 0.5.0) plans TOPUP + eddy for sub-CON03 and sub-CON04 with no errors. Not checked: a real run. The job has never been run with this container or these data, so the run time, the memory needed and the file names in steps 7 and "What to turn in" are unconfirmed. Run sub-CON03 once on HiPerGator before class, then adjust --time, --mem and --cpus-per-task (sacct shows what the job used). The scans are 2.5 mm; acpc:res-2mm keeps your earlier 2 mm setting, and acpc:res-nativemin would keep 2.5 mm. -->
+<!-- INSTRUCTOR: changed for 26.3.0 on 2026-12-23. Removed: the FreeSurfer license bind and --fs-license-file (no longer an option). --output-resolution 2 became --output-spaces acpc:res-2mm MNI152NLin2009cAsym (the documented equivalent). Added: --gpu eddy (how 26.x asks for the GPU build of eddy). The QSIPrep documentation also shows --writable-tmpfs, but HiPerGator does not allow that option and the job stops if it is there; it is only needed to download extra templates, and the adult templates used here are inside the container. Checked: this exact option list is accepted by the 26.3.0 argument parser, and QSIPrep's planning tool (qsiplan 0.5.0) plans TOPUP + eddy for sub-CON03 and sub-CON04 with no errors. Real run: sub-CON03 finished with no errors on 2026-12-23 using --gpu none, 8 cores and 32 GB, in about 2 hours 10 minutes, so the options, data, memory (on CPU) and file names are confirmed. Not checked: the GPU version on this page (--nv and --gpu eddy). Run it once when you have GPU access, then set --time, --mem and --cpus-per-task from sacct. If GPUs are scarce, the job can run without one: remove the --partition and --gpus lines and --nv, change --gpu eddy to --gpu none, and set --time to 4 hours. The scans are 2.5 mm; acpc:res-2mm keeps your earlier 2 mm setting, and acpc:res-nativemin would keep 2.5 mm. -->
 
 4. **Save the file as `sub-CON03_qsiprep.sh` in your own `code` directory.**
 
@@ -162,35 +162,38 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
 
 7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-CON03.html` (download it together with the `sub-CON03` folder if the pictures do not show). Look for:
 
-   - the **grouping summary** at the top, which lists the scans QSIPrep found and says that the `acq-PA` scan is used to correct the `acq-AP` scan;
-   - the **before-and-after figures**. Several steps have one; each flickers between the image before and after that step, so you can see what changed. The figure you submit has `biascorrpost` in its name: it shows the bias-field correction, the step described above as evening out the "lighting";
-   - the **distortion correction** figure, which shows the "un-squishing" done by TOPUP;
-   - the **motion** plot (framewise displacement), which shows how much the head moved from one volume to the next;
-   - any **color FA** image, in which color shows the main direction of the fibers: red is left to right, green is front to back, blue is up and down.
+   - the **DWI Grouping** section at the top, which lists the scans QSIPrep found and says that the `acq-AP` and `acq-PA` scans were compared to measure the distortion. One warning there, `maxb-mismatch`, is expected: it only says that the short scan has no diffusion weighting;
+   - the **before-and-after figures**. Each starts on one version; rest your mouse pointer on the picture and it switches back and forth, so you can see what changed. Look at **DWI Denoising**, **Gibbs Ringing Removal** and **B1 Bias Correction**. The last one is the figure you submit: it shows the bias-field correction, the step described above as evening out the "lighting". The change is subtle, so watch the labels in the corner (`Uncorrected` and `Bias corrected`). The top three rows are images with no diffusion weighting; the bottom three are strongly diffusion-weighted;
+   - **Susceptibility distortion correction**, which shows the "un-squishing" done by TOPUP. Watch the front of the brain and the eyes. The figure below it draws the same correction as arrows, colored by how many millimeters the image was moved;
+   - the **DWI Summary** plot. The line named `framewise_displacement` shows how much the head moved from one volume to the next, in millimeters, with the largest and average values printed at the right. In the colored grid below it, each column is a volume and each row is a slice; isolated bright squares are slices that Eddy found unusual;
+   - the **Errors** section at the very bottom, which should say `No errors to report!`.
 
-<!-- INSTRUCTOR: I could not open a QSIPrep 26.3.0 report. The list above comes from the report definition in the 26.3.0 source code (grouping, denoising, unringing, distortion correction, coregistration, bias correction, sampling scheme, summary plot). Please check it against a real report and trim it to what is there. -->
+<!-- INSTRUCTOR: checked on 2026-12-24 against the real report from your CPU test of sub-CON03 (QSIPrep 26.3.0). This version's report has no color FA image, so that item was removed. In that run framewise displacement averaged 0.79 mm with a maximum of 1.54 mm. -->
 
 ## What to turn in
 
-Submit two image files, one per participant: the bias-correction figure, whose name ends in `desc-biascorrpost_dwi.svg`.
+Submit two image files, one per participant. Each is the bias-correction figure from that participant's report:
 
-This command lists them with their full paths. Because of the `$USER` variable you can paste it as it is:
-
-```bash
-find /blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep -name "*desc-biascorrpost_dwi.svg"
+```text
+sub-CON03_ses-preop_res-2mm_desc-biascorrpost_dwi.svg
+sub-CON04_ses-preop_res-2mm_desc-biascorrpost_dwi.svg
 ```
 
-You should see one file for `sub-CON03` and one for `sub-CON04`, each inside a folder named `figures`. If a participant's file is missing, that participant's job did not finish: see Troubleshooting below.
+Each file is in that participant's `ses-preop/figures` folder. This command lists both with their full paths. Because of the `$USER` variable you can paste it as it is:
 
-<!-- INSTRUCTOR: the figure is found by the end of its name because 26.3.0 adds parts to figure names (for example the resolution) that I could not confirm without a real run. After your test run, you can replace the find command with the two exact file names. -->
+```bash
+ls /blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep/sub-CON0[34]/ses-preop/figures/*biascorrpost_dwi.svg
+```
+
+If a participant's file is missing, that participant's job did not finish: see Troubleshooting below.
 
 **Understanding check (part of this assignment).** Also complete the **Module 10 understanding check** in Canvas by the same due date. It has five multiple-choice questions on the main ideas of this page and two short answers about your own results, so do it after both participants have finished. Keep this page open while you answer, along with the two figures you are submitting and the QSIPrep report for each participant. The "Check your understanding" questions on this page are practice for it.
 
 ## Check your understanding
 
 1. In the before-and-after figure you are submitting, what changed between the two versions, and which processing step does it show? In the distortion correction figure, where did the image change most, and why there?
-2. From the report, did either participant move much? How can you tell?
-3. On a color FA image (from your report or from class), name one structure that is red, one that is green and one that is blue.
+2. From the `framewise_displacement` line in the DWI Summary plot, did either participant move much? How can you tell?
+3. On the color FA image from class, name one structure that is red, one that is green and one that is blue.
 
 ## Troubleshooting
 
