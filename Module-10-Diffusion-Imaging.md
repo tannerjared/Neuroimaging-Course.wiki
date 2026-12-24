@@ -28,6 +28,20 @@ One volume tells us about one direction, so the scan is repeated with many direc
 - the **b-vector** (file ending `.bvec`): the direction of the gradient;
 - the **b-value** (file ending `.bval`): how strong the diffusion weighting was, in s/mm². A volume with **b = 0** has no diffusion weighting and looks like an ordinary T2-weighted image. Higher b-values make the image more sensitive to diffusion, and also darker and noisier.
 
+Here are two volumes from the class data, `sub-CON03`, opened in FSLeyes. The first is a b = 0 volume:
+
+![Screenshot of FSLeyes showing the first volume of the main diffusion scan of sub-CON03 in side, front and top views. It looks like a coarse T2-weighted image: the fluid in the ventricles and around the brain is bright, the brain tissue is gray, and the individual voxels are visible as small squares. The Volume box at the lower right reads 0 and the display range at the top reads 0 to 1300.](images/m10-fsleyes-b0.jpg)
+
+*Volume 0 of `sub-CON03_ses-preop_acq-AP_dwi.nii.gz`: b = 0, no diffusion weighting. Fluid is bright. The picture is blocky because the voxels are 2.5 mm, much larger than in a T1 image.*
+
+The second is a volume with b = 2800, the strongest weighting in this scan:
+
+![Screenshot of FSLeyes showing volume 3 of the same scan. The image is much darker and grainier. The fluid is now black, and the brightest parts are bands of white matter, including the arch of the corpus callosum in the side view. The Volume box reads 3 and the display range at the top reads 0 to 250.](images/m10-fsleyes-b2800.jpg)
+
+*Volume 3 of the same file: b = 2800. Two things changed. First, the whole image lost most of its signal: to make anything visible, the top of the display range had to be lowered from 1300 to 250 (the "Max." box at the top). Second, the contrast reversed: fluid, where water moves freely, is now black, and the brightest places are white matter bundles that happen to run **across** this volume's gradient direction, so that their water moved little along it. A volume with a different direction lights up different bundles.*
+
+To look for yourself (optional, in a HiPerGator Desktop terminal): `module load fsl`, then `fsleyes /blue/psb4353c/share/data/Module10/sub-CON03/ses-preop/dwi/sub-CON03_ses-preop_acq-AP_dwi.nii.gz &`. Step through the volumes with the **Volume** box at the lower right. The b-value of each volume is in the `.bval` file beside the image, in the same order: `cat` it to see them.
+
 All the volumes that share one b-value are called a **shell**, because their directions are spread over a sphere. A scan with more than one non-zero b-value is called **multi-shell**. The class data have three shells (see "The data" below).
 
 ### From many volumes to one picture: the tensor, FA and MD
@@ -81,6 +95,12 @@ Next, it fixes movement and scanner distortions. MRI scanners use rapidly switch
 The pipeline also performs un-warping. Because the brain sits near air pockets (like your sinuses), the magnetic field bends, causing the nearby brain regions to look squished like a funhouse mirror. The squashing happens along one axis of the image, called the **phase-encoding direction**, and it reverses when the scan is repeated with that direction flipped: what was squashed is now stretched. By combining images acquired with opposite phase-encoding directions (`acq-AP`, front to back, and `acq-PA`, back to front, in the filenames), a tool called TOPUP works out where the true anatomy must lie, halfway between the two, and "un-squishes" the brain back to its true shape.
 
 ![Three outlines of a brain seen from above. In the scan with one phase-encoding direction the front of the brain is squashed inward. In the scan with the opposite direction the front is stretched outward. TOPUP combines the two to give the corrected shape in between.](images/m10-topup.png)
+
+The drawing above shows the idea. Here it is in the class data, before any correction:
+
+![Four pictures from FSLeyes in two rows. The top row, labeled acq-AP (main scan), first b=0 volume, shows a side view and a top view of the brain of sub-CON03. The bottom row, labeled acq-PA (short scan), first b=0 volume, shows the same two views from the other scan. In the acq-PA row the brain is longer from front to back, and its front reaches farther forward, than in the acq-AP row.](images/m10-ap-pa-b0.jpg)
+
+*The same person and the same slices in one scanning session: only the phase-encoding direction differs. Compare the front of the brain (right side of the side views, top of the top views) between the two rows. Neither shape is the true one. TOPUP uses the difference between them to work out the shape in between.*
 
 Finally, the software calculates how much the participant moved overall and writes the cleaned data on a tidy, upright 3D grid with uniform 2 mm voxels (set by `acpc:res-2mm` on the `--output-spaces` line of the script). **This grid is aligned to the participant's own anatomy** (their T1 image, leveled along the line between two landmarks called the anterior and posterior commissures). It is *not* warped to a template such as MNI, so each person's brain keeps its own size and shape. The same line of the script also names `MNI152NLin2009cAsym`. That only asks QSIPrep to work out how each brain maps onto the MNI template, for later use; the diffusion images themselves stay in the participant's own space.
 
@@ -217,7 +237,22 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
 
    Before submitting anything, check `squeue -u "$USER"` and your existing logs. Submit each subject once; do not start another job for a subject that is running or already finished.
 
-7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, and open `sub-CON03.html` (download it together with the `sub-CON03` folder if the pictures do not show). Look for:
+7. **Read the report.** QSIPrep writes a web page for each participant that summarizes everything it did. The Open OnDemand Files view cannot display it: clicking an `.html` file there shows the page's code as plain text. So download it and open it on your own computer:
+
+   1. The report needs its pictures, which are in folders named `figures` inside `sub-CON03`. That folder also holds the processed images, which are large, so pack only the report and its pictures into one small file. In a HiPerGator terminal:
+
+      ```bash
+      cd /blue/psb4353c/share/students/$USER/Module10/derivatives/qsiprep
+      zip -r -q sub-CON03_report.zip sub-CON03.html $(find sub-CON03 -type d -name figures)
+      ls -lh sub-CON03_report.zip
+      ```
+
+   2. In Open OnDemand, choose **Files**, go to your `Module10/derivatives/qsiprep` folder, tick the box beside `sub-CON03_report.zip` and click **Download**.
+   3. On your computer, unzip it. You get `sub-CON03.html` with a `sub-CON03` folder beside it. Open `sub-CON03.html` in your browser.
+
+   If the pictures in the report are missing, the `sub-CON03` folder is not beside the `.html` file: unzip the whole file into one place and do not move the pieces apart. For the second participant, replace `CON03` with `CON04` everywhere in the three commands.
+
+   Look for:
 
    - the **DWI Grouping** section at the top, which lists the scans QSIPrep found and says that the `acq-AP` and `acq-PA` scans were compared to measure the distortion. One warning there, `maxb-mismatch`, is expected: it only says that the short scan has no diffusion weighting;
    - the **before-and-after figures**. Each starts on one version; rest your mouse pointer on the picture and it switches back and forth, so you can see what changed. Look at **DWI Denoising**, **Gibbs Ringing Removal** and **B1 Bias Correction**. The last one is the figure you submit: it shows the bias-field correction, the step described above as evening out the "lighting". The change is subtle, so watch the labels in the corner (`Uncorrected` and `Bias corrected`). The top three rows are images with no diffusion weighting; the bottom three are strongly diffusion-weighted;

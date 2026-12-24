@@ -94,6 +94,12 @@ BASH
 
 **Check:** the listing at the end shows two files, `sub-6303_brain2mni.nii.gz` and `sub-6367_brain2mni.nii.gz`.
 
+The block takes a few minutes; most of that is the alignment, during which nothing is printed. A complete run looks like this:
+
+![Screenshot of a terminal after Step 2. For each subject it prints Converting and the subject name, the mri_convert command with a few lines about the image, then Final result followed by four rows of four numbers. At the end, a listing shows two files of about 1.5 MB and 1.3 MB: sub-6303_brain2mni.nii.gz and sub-6367_brain2mni.nii.gz.](images/m8-step2-output.jpg)
+
+*Step 2 in the instructor's test. The four rows of numbers under "Final result" are printed by `flirt`: they are the rotation and shift it applied to line that brain up with the template, and you do not need to do anything with them. The two files in the listing at the bottom are the check. (The folder names differ from yours because this was run in a test folder.)*
+
 If you changed the `BIDS=` line in Step 1, make the same change on the `BIDS=` line inside this block.
 
 ## Step 3: Crop the images
@@ -163,15 +169,27 @@ apptainer run --cleanenv \
 ls -lh "$PY/predictions"
 ```
 
-**Check:** `predictions` now holds `predictions.csv` and `logs.txt`. Open the predictions with:
+**Check:** `predictions` now holds `predictions.csv` and `logs.txt`.
+
+While the model runs, the screen fills with long lines that look like errors. **They are not.** The model is built to use a graphics card (GPU) if one is present; your session has none, so it says so several times and then runs on the ordinary processor, which takes a few seconds per brain:
+
+![Screenshot of a terminal after Step 5. About ten long lines begin with a date and the word tensorflow. They include Could not load dynamic library libcudart.so.11.0, Ignore above cudart dlerror if you do not have a GPU set up on your machine, failed call to cuInit: UNKNOWN ERROR (303), and no NVIDIA GPU device is present. Then a progress bar reaches 100 percent, 2/2, and a listing shows logs.txt and predictions.csv.](images/m8-step5-output.jpg)
+
+*Step 5 in the instructor's test. Every line that mentions `tensorflow`, `libcudart`, `libcuda`, `cuInit` or `NVIDIA GPU` can be ignored. What matters is the progress bar reaching `100%` with `2/2` (two brains done) and the two files in the listing. The same messages are saved in `logs.txt`, so the file you submit will contain them too.*
+
+Open the predictions with:
 
 ```bash
 cat "$PY/predictions/predictions.csv"
 ```
 
-The file has one row per brain, identified by the image name from Step 4, with the age the model predicted. The predicted age has decimals; that is expected. Compare it with the actual age you typed into `labels.csv`.
+![Screenshot of a terminal showing the three lines of labels.csv, which are id,age, then sub-6303_brain2mni_crop,75 and sub-6367_brain2mni_crop,70, followed by the first line of predictions.csv, which is ,age,prediction.](images/m8-predictions.jpg)
 
-<!-- INSTRUCTOR: I could not see a real predictions.csv, so the sentence above does not name its columns. If you paste the header line here, the description can be exact. -->
+*`labels.csv` (the first three lines) and the header line of `predictions.csv` (the fourth), from the instructor's test. The result rows are left out of this picture on purpose.*
+
+Under the header, the file has one row per brain. Each row holds three things separated by commas: the image name from Step 4, the actual age you typed into `labels.csv` (column `age`), and the age the model predicted (column `prediction`). The first column has no name in the header, which is why the header line starts with a comma. A row looks like `sub-6303_brain2mni_crop,75,` followed by the predicted age. The predicted age has decimals; that is expected. Compare it with the actual age.
+
+<!-- INSTRUCTOR: run on 2026-12-24 in a 2-core HiPerGator Desktop session with the archive copies of both subjects and the class containers; all five steps ran as written, about 5 minutes in total. The predicted ages are not written on this page because they are what students hand in; they are in the course review notes. ~/.pyment/models already held the weights, so the copy in Step 5 was skipped; the first-time copy was not exercised. -->
 
 ## Troubleshooting
 
@@ -179,6 +197,7 @@ The file has one row per brain, identified by the image name from Step 4, with t
 - **A path error mentioning an empty folder name, such as `/in: No such file`:** the `$PY` variable is empty because this is a new terminal. Run Step 1 again.
 - **"STOP: Aligned images already exist":** Step 2 already ran. Go on to Step 3.
 - **Subject names differ:** if you named your FreeSurfer subjects something other than `sub-6303` and `sub-6367`, change those names in Steps 1, 2 and 4.
+- **Lines about `tensorflow`, `libcudart`, `cuInit` or "no NVIDIA GPU device" in Step 5:** not an error. See the picture in Step 5.
 
 ## Optional video
 

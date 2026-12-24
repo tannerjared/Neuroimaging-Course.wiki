@@ -27,9 +27,13 @@ For this course, you will typically run commands on **UF’s Open OnDemand (OOD)
 Choose the option that applies to you:
 
 1) **UF Open OnDemand (recommended for this class)**  
-   Log in at `ood.rc.ufl.edu`, choose **Clusters**, then **HiPerGator Shell Access**. A terminal opens in a new browser tab.  
+   Log in at `ood.rc.ufl.edu`, choose **Clusters**, then **HiperGator Shell Access** (that is how the menu spells it). A terminal opens in a new browser tab.  
    - This is the **default** workflow for nearly everyone in this class.
    - You will be running commands on a UF server, not your personal computer.
+
+   ![Screenshot of the top of the Open OnDemand page. The orange menu bar holds Apps, Files, Jobs, Clusters and Interactive Apps. The Clusters menu is open and shows one entry, HiperGator Shell Access.](images/gs-ood-clusters-menu.jpg)
+
+   *Where to click on the Open OnDemand dashboard.*
 
 2) **macOS Terminal (local terminal)**  
    Open **Terminal** (Applications → Utilities → Terminal).  
@@ -42,7 +46,11 @@ Choose the option that applies to you:
    - An **SSH client** to connect to UF systems (if/when you need it)  
    For this class, you will usually still work in **OOD**, but MobaXterm is a reasonable local option if you want one.
 
-**What you should see:** a terminal window with a cursor where you can type.
+**What you should see:** a terminal window with a cursor where you can type. On HiPerGator it looks like this:
+
+![Screenshot of the HiPerGator terminal in a browser tab, with white text on a black background. Three short notices are headed Welcome to UFIT Research Computing, Backup Policy and UFIT Policy Notice. The last line is the prompt, which reads jjtanner@login11 and a tilde inside square brackets, then a dollar sign and a cursor.](images/m2-ood-shell.jpg)
+
+*The HiPerGator terminal just after it opens. The notices are printed every time. The last line is the **prompt**: it shows your username (here the instructor's, `jjtanner`), the computer you are on (`login11`, a login node) and the folder you are in (`~`, your home folder). Type after the `$`.*
 
 ---
 
@@ -163,6 +171,12 @@ ls -lah
 ```
 whoami
 ```
+
+Here is what `pwd`, `whoami` and three kinds of `ls` print in a real HiPerGator terminal. This example was run inside a practice folder like the one you will make in Section 5, which is why there is something to list. Your own output will show your username and your folders.
+
+![Screenshot of a HiPerGator terminal. The command pwd prints the path of the current folder, which ends in bash_mri_tutorial. The command whoami prints jjtanner. The command ls prints four names in a row: data, participants.csv, results and scripts. The command ls -lah prints the same items one per line with permissions, owner, size and date, plus two extra entries named dot and dot-dot. The command cat participants.csv prints two lines of comma-separated text.](images/m2-shell-commands.jpg)
+
+*Reading the `ls -lah` lines from left to right: the permissions (a leading `d` marks a directory), the number of links, the owner, the group, the size, the date last changed, and the name. The entries `.` and `..` are the folder itself and the folder above it; `-a` is what makes them show.*
 **What it does:** prints the account name you are logged in as.
 
 ---
@@ -876,6 +890,12 @@ cat hello_*.log
 ```
 
 You should see a computer name that is **not** a login node, the date, and your greeting.
+
+The whole sequence looks like this (run with the instructor's account in a test folder):
+
+![Screenshot of a HiPerGator terminal. The command sbatch scripts/hello_job.sh prints Submitted batch job 56791521. The first squeue -u $USER lists two jobs: the hello job with PD in the ST column, and a second job named ondemand with R. The second squeue lists only the ondemand job. The command ls hello_*.log prints hello_56791521.log, and cat of that file prints a node name, c0709a-s20.ufhpc, the date, and Hello from jjtanner on a compute node.](images/m2-hello-job.jpg)
+
+*What to notice: `sbatch` answers with the job number. In the first `squeue` the `hello` job is waiting (`PD`); in the second, a few seconds later, it is gone because it has already finished. The log is named after the job number, and its first line, `c0709a-s20.ufhpc`, is the compute node that ran the job, not `login11`. The other job in the list, `ondemand`, is a HiPerGator Desktop session the instructor had open at the time; any Open OnDemand app you start appears in `squeue` the same way.*
 
 ### Loading software and containers
 

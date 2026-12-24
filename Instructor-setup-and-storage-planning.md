@@ -28,10 +28,29 @@ Since December 2026 every module page is meant to be complete without any video.
 On 2026-12-24 the names of windows, tabs and buttons were checked in the software itself, in a MATLAB R2024b session on HiPerGator (CONN 25.b, SPM12, Freeview 7.4.1), and the screenshots in Modules 4, 5, 7 and 9 were taken there. They show your own account's data: the finished 20-subject CONN test project, the class Module 4 subject `sub-6303` (ADNI), the FreeSurfer tutorial group analysis, and the class Module 7 folder. Still to confirm, because doing them would have changed the test project or needed results that were not at hand:
 
 - **Module 9:** creating a new project; **Find** and **Import** in the file panel (Find listed nothing in the one test made); the questions asked after **Start** (students answer 14 for the number of parallel jobs); the QA plots window; switching to ROI-to-ROI in the results tab. Students keep CONN's default analyses, Voxel-to-Voxel included.
-- **Module 7:** CAT12's own windows (Segment, Basic Models, Get TIV) and the SPM results display with the **whole brain** table; no finished VBM analysis was opened.
-- **Module 8:** the column names in `predictions.csv`, which the page does not state.
+- **Module 7:** the SPM results display with the **whole brain** table, and the Basic Models and Get TIV batches; no finished VBM analysis was opened.
 
-Pictures are stored in the wiki's `images` folder and linked from a page as `![description](images/NAME.jpg)`. Three of them (in Modules 5 and 10) are concept diagrams, not screenshots.
+Later the same day a second round was made in a HiPerGator Desktop session (2 cores, 24 GB) and in the Open OnDemand shell and Files pages, for the pages that had no screenshots. Everything was run on copies or read-only links in a test folder, `/blue/jjtanner/wiki_shots`, using the archive in `/orange/jjtanner/imagingClass`:
+
+| Page | What was run or opened | Result |
+| --- | --- | --- |
+| Getting a compute session, Module 2 | The Clusters menu, the shell, the Desktop form and session card, the Applications menu; `pwd`, `ls`, `cat`; a 5-minute `hello` job under account `jjtanner` | All as written. Menu spellings corrected to the real ones (**HiperGator Shell Access**, **Hipergator Desktop**, **Matlab**, **Jupyter Notebook**). |
+| Module 3 | The DICOM conversion block on the class DICOMs; the end of the archived `recon-all.log` | Conversion took 17 seconds and gave the two expected images. `recon-all` itself was not run. |
+| Module 4 | FSQC with the class container on both subjects; the SPM Toolbox menu, the cat12 window and the Segment batch in MATLAB R2024b; CAT12 segmentation of both T1 images, started but not seen to finish | FSQC took about 2 minutes. CAT12 was 24 minutes into its run, on the surfaces of both brains, when the browser's Open OnDemand sign-in ended, so its reports were not seen. Two corrections: an `.html` file opened from the Open OnDemand Files view is shown as code, so the page now says to open the `.png` pictures there or download the folder; and the atlas setting is named **hammers (free academic use)** under **Process Volume ROIs**. |
+| Module 6 | `fsl_anat` on `sub-6303`, then FSLeyes | 22 minutes. The scaling factor in `T1_vols.txt` came out at 0.38 for this scan, which is unusually low; that file is not used for grading. |
+| Module 8 | All five steps on both subjects | Ran as written in about 5 minutes. `predictions.csv` has the header `,age,prediction`. The TensorFlow GPU messages are harmless and are now explained on the page. |
+| Module 10 | The two raw diffusion scans of `sub-CON03` in FSLeyes | Pictures of a b = 0 volume, a b = 2800 volume, and the AP and PA b = 0 volumes. QSIPrep was not run, so there is no picture of its report. |
+
+Things noticed along the way that are yours to decide:
+
+- **ParaView from a terminal failed** in your account with `failed to retrieve information for /home/jjtanner/.singularity ... no such file or directory`. Module 4 tells students to open the STL in ParaView on HiPerGator; it is worth trying that from a student-like account, or pointing students to the Paraview entry under Interactive Apps.
+- **`module load matlab` with no version loads R2026a.** The pages tell students to choose R2024b in the MATLAB app, which is where it matters. In a terminal, `module load matlab/2024b` is needed, and loading MATLAB unloads FreeSurfer in that terminal.
+- **MATLAB started from a terminal with its output sent to a file exits as soon as its start-up command finishes** unless `-desktop` is given. This does not affect students, who use the MATLAB app.
+- **Results that students hand in are not shown on the wiki** (confirmed 2026-12-24). The predicted ages (Module 8) and the numbers in `T1_vols.txt` (Module 6) were cropped out of the pictures; they are recorded in the course review notes. The same applies to the quality ratings in a CAT12 report.
+
+Still not captured: the JupyterLab pages (Alternative Module 2 and the registration example), which would have needed a new Jupyter session; the CAT12 report; the QSIPrep report; the SPM results for Module 7; and the STL in a viewer.
+
+Pictures are stored in the wiki's `images` folder and linked from a page as `![description](images/NAME.jpg)`. Three of them (in Modules 5 and 10) are concept diagrams, not screenshots; one (`m10-ap-pa-b0.jpg`) is four real FSLeyes views placed side by side with a label added above each pair.
 
 ## Copies that share storage
 

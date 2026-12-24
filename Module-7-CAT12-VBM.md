@@ -247,8 +247,18 @@ If SPM opens without an error, the path is working.
 
 After SPM opens:
 
-1. click **Toolbox**
-2. choose **CAT12**
+1. in the **SPM12: Menu** window, click the **Toolbox:** dropdown menu (lower left). If the list does not open on the first click, click again;
+2. choose **cat12**, the last entry in the list.
+
+![Screenshot of the SPM12 Menu window, titled SPM12 (7771): Menu and labeled SPM for PET and VBM. The upper part has buttons such as Realign, Coregister, Normalise, Smooth, Segment, Basic models, Review, Estimate, Bayesian and Results. In the lower part the Toolbox menu is open and lists DAiSS, DEM, FieldMap, MEEGtools and cat12.](images/m4-spm-toolbox-menu.jpg)
+
+*The Toolbox menu in the SPM12 Menu window. Two buttons you will use later in this module are in this same window: **Smooth** (Step 9) and **Results** (Step 13).*
+
+The **cat12** window opens. A help page and a poster also open in two other windows; you can ignore or close those.
+
+![Screenshot of the cat12 window, headed Computational Anatomy Toolbox. Under Preprocessing are the buttons Segment, Segment Longitudinal, Volume Tools, ROI Tools, Surface Tools, Surface Calculator, Resamp. and Smooth Surf. and Display Surfaces. Under Statistical Analysis are Data Quality, TFCE, Basic Models, Estimate (Surface) Models, ROI Analysis and Get TIV. Under Result Presentation are Transf. SPM Maps and View Results. Under Tools are Help, Updates/Add-Ons, Quick Start Guide and Switch to Expert Mode.](images/m4-cat12-window.jpg)
+
+*The cat12 window (CAT12.9). **Segment** (Step 5) is at the top left; **Get TIV** (Step 10) and **Basic Models** (Step 11) are under Statistical Analysis.*
 
 If CAT12 does not appear, one of two things is usually wrong:
 
@@ -268,7 +278,7 @@ This is the main preprocessing step for the VBM analysis. **Make sure you are in
 In CAT12:
 
 1. Click **Segment**. The Batch Editor window opens, listing the settings for this step.
-2. Double-click **Volumes**. The SPM file selector opens. You will use this same window several times in this module.
+2. Click the **Volumes** line (it is marked `<-X`, meaning "nothing chosen yet"), then click the **Specify...** button below the list of settings. The SPM file selector opens. You will use this same window several times in this module.
 3. Navigate to **your copied VBM folder**, not the shared original: in the folder list at the left, click a folder name to move into it, or type the path in the **Dir** box at the top and press Enter.
 4. Stop at the top-level folder that contains **both groups** (`Con` and `Sz`).
 5. In the **Filter** box, replace what is there with `^sub-.*_T1w\.nii$` and press Enter. This filter matches the original scans and not the images CAT12 will generate.
@@ -301,8 +311,12 @@ If CAT12 does **not** find the expected number of files, stop and fix the proble
 After all expected files are selected:
 
 1. Click **Done** in the file selector. You are back in the Batch Editor, and **Volumes** now shows 40 files.
-2. Confirm that **Split job into separate processes** shows the number of cores you requested (8). To change a setting, click it once and then click the **Specify** button below the list (or double-click the setting).
-3. Under **Writing options**, set **Surface and thickness estimation** to **No** for this volume-based assignment; we do not use cortical surfaces here.
+2. Confirm that **Split job into separate processes** shows the number of cores you requested (8). To change a setting, click it once and then click the **Specify...** button below the list.
+3. Scroll down the list of settings to **Writing options** and set **Surface and thickness estimation** to **No** for this volume-based assignment (it starts as **Yes**); we do not use cortical surfaces here.
+
+   ![Screenshot of the Batch Editor for CAT12 segmentation. The Module List at the left holds CAT12: Segmentation. The settings at the right begin with Volumes, 2 files, and Split job into separate processes, 2, followed by Options for initial SPM12 preprocessing and Extended options for CAT12 preprocessing. Under Current Item: Volumes the selected file paths are listed. Below is the Specify button and a help box. In the toolbar the Run arrow is green.](images/m4-cat12-batch.jpg)
+
+   *The Batch Editor with files chosen, taken from the two-brain run of Module 4 (2 files, 2 processes); yours shows 40 files and 8 processes. **Writing options** is farther down the same list. The Run arrow in the toolbar turns green once every required setting is filled in.*
 4. Leave everything else at its default. The defaults already write what you need: the modulated normalized gray matter maps (`mwp1*`), the reports, and the XML information used for TIV and quality checks.
 5. Save your batch so that you have a record of the settings: in the Batch Editor choose **File**, then **Save Batch**, and save it in your Module7 directory as `segment_batch.mat`.
 6. Click the green **Run** arrow at the top of the Batch Editor.
@@ -318,6 +332,10 @@ CAT12 preprocessing takes time. Do not assume it is finished just because MATLAB
 ### How to monitor progress
 
 CAT12 runs several subjects at once, each in its own background process, so the main MATLAB window can look idle while work is going on. Progress messages appear in the MATLAB command window, and CAT12 writes a log file for each background process in your working directory; these logs help you identify failures.
+
+![Screenshot of the MATLAB window just after a CAT12 batch was started. The Command Window at the bottom reads Running job 1 with the path of an image and Check catlog_main_20261224_143632_log01.txt for logging information, then the same for job 2 and log02. Above it, the MATLAB Editor has opened the log files as tabs; the one in front shows the MATLAB start-up banner and the line CAT parallel processing with MATLAB PID.](images/m4-cat12-running.jpg)
+
+*Just after pressing Run, from the two-brain run of Module 4. With 8 processes you get eight jobs and eight logs, `catlog_main_DATE_TIME_log01.txt` to `..._log08.txt`, saved in MATLAB's current folder and opened as tabs in the MATLAB Editor. The `>>` prompt coming back does not mean the work is done. A small window titled **CAT-Preprocessing** with a progress bar also opens; do not judge progress by it alone. In this two-brain test it still read 0% twelve minutes after the start, while the logs showed both brains well under way.*
 
 A practical approach is to come back later and check the MATLAB session directly rather than expecting an email notification.
 
@@ -514,7 +532,7 @@ In the CAT12 GUI:
 
 *The Batch Editor for the Smooth step (Step 9). Every SPM and CAT12 step uses this same window. Its menu bar and the green Run arrow are at the top of the window, above the part shown.*
 
-How to read the Batch Editor: the **module list** at the left shows the steps that will run, in order. Clicking a module shows its settings at the right. A setting marked **<-X** still needs a value, and the green **Run** arrow stays gray until none are left. To fill in a setting, double-click it (or click it once and then click **Specify**).
+How to read the Batch Editor: the **module list** at the left shows the steps that will run, in order. Clicking a module shows its settings at the right. A setting marked **<-X** still needs a value, and the green **Run** arrow stays gray until none are left. To fill in a setting, click it once and then click **Specify...**. Double-clicking the setting does the same thing, but over the remote connection a double-click is sometimes not recognized; if nothing happens, use **Specify...**.
 
 ### Define the factor
 

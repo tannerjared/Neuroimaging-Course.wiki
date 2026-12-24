@@ -36,7 +36,7 @@ So one run gives you practice reading the output of BET-style brain extraction, 
 - **Input file:** your Module 3 T1-weighted NIfTI file for one subject (`.nii.gz`).
 - **Compute request:**
   - **RAM:** 6 GB or more
-  - **Time:** 3 hours. FSL's documentation gives 30 to 90 minutes as typical; the extra time covers a slow start.
+  - **Time:** 3 hours. FSL's documentation gives 30 to 90 minutes as typical (the instructor's test of `sub-6303` took about 22 minutes); the extra time covers a slow start.
 - **Output naming:** use your BIDS subject ID as the output name.
 
 ---
@@ -84,7 +84,17 @@ fsl_anat -i /blue/psb4353c/share/students/$USER/Module3/ADNI_bids/sub-6303/ses-0
 
 ### Step 3: Look at what it made
 
-When the run has finished, the output folder contains these files (all `.nii.gz` unless noted):
+When the run has finished, list the output folder:
+
+```bash
+ls /blue/psb4353c/share/students/$USER/Module6/sub-6303.anat
+```
+
+![Screenshot of a terminal listing the sub-6303.anat folder: about forty files, among them log.txt, T1.nii.gz, T1_biascorr.nii.gz, T1_biascorr_brain.nii.gz, T1_biascorr_brain_mask.nii.gz, T1_fast_pve_0, 1 and 2, T1_fast_pveseg.nii.gz, T1_subcort_seg.nii.gz, T1_to_MNI_lin.nii.gz, T1_to_MNI_nonlin.nii.gz, T1_vols.txt and the folder first_results.](images/m6-anat-folder.jpg)
+
+*A finished `sub-6303.anat` folder. (The listing was one wide block on screen; it is shown here in two halves, one above the other, so that the names stay readable.) If yours has far fewer files, or no `T1_subcort_seg.nii.gz`, the run stopped early: read the end of `log.txt`.*
+
+The files that matter most (all `.nii.gz` unless noted):
 
 | File in `sub-6303.anat` | What it is |
 | --- | --- |
@@ -96,6 +106,8 @@ When the run has finished, the output folder contains these files (all `.nii.gz`
 | `T1_subcort_seg`, `first_results/` | Subcortical structures found by FIRST |
 | `T1_vols.txt` | A scaling factor and brain volumes used for head-size correction |
 
+<!-- INSTRUCTOR: checked on 2026-12-24 with a real run of sub-6303 (FSL 6.0.7, about 22 minutes on 1 core). T1_vols.txt is not used for grading (decided 2026-12-24). -->
+
 In a HiPerGator Desktop session, view the brain mask and the subcortical segmentation on top of the corrected image:
 
 ```bash
@@ -104,7 +116,27 @@ cd /blue/psb4353c/share/students/$USER/Module6/sub-6303.anat
 fsleyes T1_biascorr T1_biascorr_brain_mask T1_subcort_seg &
 ```
 
-In FSLeyes, select an overlay in the list at the bottom and use the opacity slider and the color-map menu at the top to make it see-through or colored.
+FSLeyes takes up to a minute to open. At first the brain mask hides the brain, because it is a solid white layer on top of the image:
+
+![Screenshot of FSLeyes just after opening the three images. Side, front and top views of the head are shown; the whole brain is covered by a solid white area, and a few gray shapes lie in the middle where the deep structures are. The Overlay list at the bottom left holds T1_subcort_seg, T1_biascorr_brain_mask and T1_biascorr. The Location panel at the bottom right gives the position of the green crosshair and the value of each image there.](images/m6-fsleyes-first-view.jpg)
+
+*What you see first. Nothing is wrong: the white area is the brain mask, drawn at full strength over the T1 image.*
+
+Each image you opened is an **overlay**, listed at the bottom left with the last one you named on top. To change how one is drawn, first click its name in the **Overlay list**, then use the controls in the bar at the top, which always act on the selected overlay:
+
+1. Click `T1_biascorr_brain_mask` in the Overlay list.
+2. Drag the **Opacity** slider (top, toward the left) to about a quarter. The brain shows through the mask.
+3. Open the color-map menu (top, toward the right; it says **Greyscale**) and choose a color such as **Blue**.
+
+   ![Screenshot of FSLeyes with the color-map menu open. The menu lists Greyscale, Red-Yellow, Blue-Light blue, Red, Blue, Green, Yellow, Pink, Hot, Cool, Copper, HSV, Freesurfer HSV, Render1, Render1t, Render2, Render2t, Render3, MGH Sub-cortical, MGH Cortical, Random, and a group of names ending in Brain colours. Behind the menu the brain is now visible through a gray see-through mask.](images/m6-fsleyes-colormap-menu.jpg)
+
+   *The color-map menu, opened after the opacity of the mask was lowered (the brain now shows through).*
+
+4. Click `T1_subcort_seg` in the Overlay list, open the color-map menu again and choose **MGH Sub-cortical**. Each deep structure gets its own color.
+
+![Screenshot of FSLeyes after the changes. The brain is tinted see-through blue up to the inside of the skull, and the deep structures found by FIRST, including the thalamus, caudate, putamen, hippocampus and brainstem, are filled with different colors on both sides.](images/m6-fsleyes-overlays.jpg)
+
+*The result. The blue tint is the brain mask: check that it covers the brain and stops at the skull. The colored shapes are the subcortical segmentation: check that each lies on the structure it is meant to be, on both sides. Click anywhere in a view to move the crosshair there, and use the **Zoom** slider in the toolbar to enlarge the views. The eye button beside an overlay's name hides or shows it.*
 
 ### Check your understanding
 

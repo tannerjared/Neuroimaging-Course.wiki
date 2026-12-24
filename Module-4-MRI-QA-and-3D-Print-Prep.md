@@ -113,7 +113,7 @@ What the parts of the `apptainer` command mean:
 | `--output_dir /out` | Write the results to `/out`, which is your `fsqc_out` folder |
 | `--skullstrip-html`, `--surfaces-html`, `--screenshots-html`, `--fornix-html` | Which sets of pictures to add to the web page |
 
-FSQC prints messages while it works. Wait until the prompt comes back. **Check:** `ls fsqc_out` should list `fsqc-results.html` and `fsqc-results.csv`, along with folders of pictures.
+FSQC prints messages while it works. Wait until the prompt comes back; for the two class subjects this took about two minutes in the instructor's test. **Check:** `ls fsqc_out` should list `fsqc-results.html` and `fsqc-results.csv`, along with folders of pictures.
 **Important**: If you receive an error like this when trying to run the fsqc.sif container, you either have an incomplete FreeSurfer processing or your lh.pial and rh.pial files are named something different.
 
 ```
@@ -133,12 +133,41 @@ Then run the `apptainer` command again.
 
 ### Reading the FSQC report
 
-Open `fsqc_out/fsqc-results.html` (in the Open OnDemand **Files** view, or download it). For each subject, look at:
+FSQC's pictures are ordinary image files, and its report, `fsqc-results.html`, is a web page that shows them all together. There are two ways to look at them.
 
-- **Skull strip:** the outline should follow the brain, with no skull or eye included and no brain cut off.
-- **Surfaces:** the white and pial lines should follow the anatomy on every slice shown.
-- **Holes and defects** (in `fsqc-results.csv`): counts of topological errors in the first-pass surface. More defects usually mean more motion or noise in the scan.
-- **Signal-to-noise columns:** higher is better; compare your two subjects with each other.
+**In your browser, one picture at a time.** On the Open OnDemand dashboard, choose **Files**, then go to your `fsqc_out` folder (click **Change directory** and paste the path, or click down through the folders).
+
+![Screenshot of the Open OnDemand Files page showing the fsqc_out folder. It lists six folders, named fornix, metrics, screenshots, skullstrip, status and surfaces, and three files: fsqc-results.csv, fsqc-results.html and logfile.txt.](images/m4-ood-files-fsqc.jpg)
+
+*The `fsqc_out` folder in the Files view.*
+
+Open a picture folder, then the folder with the subject's name, then click the `.png` file. For example `screenshots` → `sub-6303` → `sub-6303.png`. The picture opens in the browser.
+
+**Do not click `fsqc-results.html` here.** The Files view shows a web page's code as plain text instead of the page, so you would see lines beginning with `<html>` and `<img src=...>`. That is not an error in your results.
+
+**As one report, on your own computer.** In the Files view, go up one level, tick the box beside `fsqc_out`, and click **Download**. Unzip the download and open `fsqc-results.html` from inside it. The report finds its pictures in the folders beside it, which is why you download the whole folder and not the one file.
+
+For each subject, look at:
+
+- **Screenshots** (the `screenshots` folder): FreeSurfer's labeling of the deep structures in color, with the two cortical surfaces drawn as lines, on four views of the brain.
+
+  ![FSQC screenshot picture for subject sub-6303 on a black background: two side views, one view from the front and one from above. The white matter is light, deep structures such as the ventricles, thalamus and cerebellum are filled with different colors, a yellow line follows the boundary between white and gray matter, and a red line follows the outer surface of the cortex.](images/m4-fsqc-screenshot.jpg)
+
+  *`screenshots/sub-6303/sub-6303.png` for the class subject. The yellow line is the white surface (where white matter meets gray matter) and the red line is the pial surface (the outside of the cortex). On a good result the two lines follow the folds closely and the cortex lies between them all the way round.*
+
+- **Skull strip** (the `skullstrip` folder): the blue area is what FreeSurfer kept as brain. It should cover the whole brain, with no skull or eye included and no brain cut off.
+
+  ![FSQC skull strip picture for subject sub-6303: four views of the head in gray with the brain covered by a see-through blue area. The blue covers the cerebrum, cerebellum and brainstem and stops at the inside of the skull.](images/m4-fsqc-skullstrip.jpg)
+
+  *`skullstrip/sub-6303/sub-6303.png`. Look along the edge of the blue area: here it stays inside the skull and leaves out the eyes.*
+
+- **Surfaces** (the `surfaces` folder): each hemisphere's pial and inflated surface seen from several directions. Look for holes, spikes, or parts that are clearly missing.
+- **Holes and defects** (in `fsqc-results.csv`, columns `holes_lh`, `holes_rh`, `defects_lh`, `defects_rh`): counts of topological errors in the first-pass surface of each hemisphere. More defects usually mean more motion or noise in the scan.
+- **Signal-to-noise columns** (`wm_snr_orig`, `gm_snr_orig`, `wm_snr_norm`, `gm_snr_norm`): higher is better; compare your two subjects with each other.
+
+`fsqc-results.csv` has one row per subject. The Files view shows it as text; to see it in the terminal, use `cat fsqc_out/fsqc-results.csv`. Its other columns are `cc_size` (the relative size of the corpus callosum), `topo_lh` and `topo_rh` (how long FreeSurfer spent repairing each surface), `con_snr_lh` and `con_snr_rh` (the contrast between gray and white matter), and `rot_tal_x`, `rot_tal_y`, `rot_tal_z` (how far the head was rotated from the standard position).
+
+<!-- INSTRUCTOR: run on 2026-12-24 with the class fsqc.sif on the archive copies of sub-6303 and sub-6367 (Module4 folder), output in /blue/jjtanner/wiki_shots/fsqc_out. Checked in Open OnDemand: fsqc-results.html is served as text/plain, so it shows as code; the .png files open as pictures. Not checked: the Download button on a folder (it should give a .zip), and the short descriptions of the cc_size, topo, con_snr and rot_tal columns, which follow the FSQC documentation from memory rather than a source I read today. -->
 
 # Assessing Structural MRI Image Quality with CAT12
 
@@ -229,19 +258,45 @@ A path or permissions error usually should be fixed in the shared installation, 
 
 ## Step 4: Running the CAT12 Pipeline
 1. In the MATLAB Command Window, type `spm` (all lowercase) and press Enter.
-2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background.
-3. In the new SPM12 window, click the **Toolbox** dropdown menu and select **cat12**.
-4. Click on **Segment**. The Batch Editor window will open.
+2. When the SPM menu appears, click on **PET & VBM**. SPM12 will initialize in the background. Three windows open: **SPM12: Menu** (the one with the buttons), a gray window, and **SPM12: Graphics**.
+3. In the **SPM12: Menu** window, click the **Toolbox:** dropdown menu (lower left) and select **cat12**. If the list does not open on the first click, the click only brought the window to the front; click again.
+
+   ![Screenshot of the SPM12 Menu window, titled SPM12 (7771): Menu and labeled SPM for PET and VBM. The upper part has buttons such as Realign, Coregister, Normalise, Smooth, Segment, Basic models, Review, Estimate, Bayesian and Results. In the lower part the Toolbox menu is open and lists DAiSS, DEM, FieldMap, MEEGtools and cat12.](images/m4-spm-toolbox-menu.jpg)
+
+   *The Toolbox menu in the SPM12 Menu window. `cat12` is the last entry.*
+
+   The **cat12** window opens, and a help page and a poster appear in two other windows; you can ignore those.
+
+   ![Screenshot of the cat12 window, headed Computational Anatomy Toolbox. Under Preprocessing are the buttons Segment, Segment Longitudinal, Volume Tools, ROI Tools, Surface Tools, Surface Calculator, Resamp. and Smooth Surf. and Display Surfaces. Under Statistical Analysis are Data Quality, TFCE, Basic Models, Estimate (Surface) Models, ROI Analysis and Get TIV. Under Result Presentation are Transf. SPM Maps and View Results. Under Tools are Help, Updates/Add-Ons, Quick Start Guide and Switch to Expert Mode.](images/m4-cat12-window.jpg)
+
+   *The cat12 window (CAT12.9). **Segment** is at the top left. You will use **Get TIV** and **Basic Models** from this same window in Module 7.*
+
+4. Click on **Segment**. The Batch Editor window will open with one module, **CAT12: Segmentation**.
 5. In the Batch Editor, find the setting **Split job into separate processes**. It should show the number of cores you requested (6).
-6. Under the **Volumes** section, double-click to specify your files. The SPM file selector opens.
-7. Navigate to your CAT12 folder: click in the **Dir** box at the top of the file selector, type the path with your actual Gatorlink ID, and press Enter: `/blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/CAT12`. Make sure you are where you have the data!
-8. The two T1 NIfTI files you copied earlier appear in the list of files at the right. Click each one; it moves to the list of selected files at the bottom. When both are there, click **Done**.
-9. *(Optional but recommended)* Scroll down to the Atlas settings and change **Atlas: Hammers - Free Academic Use** to **Yes**.
+6. Click the **Volumes** line (it is marked `<-X`, meaning "nothing chosen yet"), then click the **Specify...** button below the list. The SPM file selector opens, titled **Volumes**.
+7. Navigate to your CAT12 folder: click in the **Dir** box at the top of the file selector, type the path with your actual Gatorlink ID, and press Enter: `/blue/psb4353c/share/students/YOUR_GATORLINK/Module3/ADNI_bids/derivatives/CAT12`. Make sure you are where you have the data! (You can also get there by clicking folder names in the list at the left: one click opens a folder, and `..` goes up one level.)
+8. The two T1 NIfTI files you copied earlier appear in the list of files at the right. Click each one; it moves to the list of selected files at the bottom, and the line above that list counts them ("Selected 2/[1-...] files"). When both are there, click **Done**.
+
+   ![Screenshot of the SPM file selector, titled Volumes. The Dir, Up and Prev boxes at the top show a path ending in derivatives/CAT12. The list at the left holds only two dots. The list at the right holds two files, sub-6303_ses-01_T1w.nii.gz and sub-6367_ses-01_T1w.nii.gz. Below are the buttons with a question mark, Ed, Rec and Done, the Filter box, and a line saying that 0 files are selected.](images/m4-cat12-file-selector.jpg)
+
+   *The file selector in the CAT12 folder, before any file is clicked. The two compressed images (`.nii.gz`) are listed at the right; CAT12 reads them directly.*
+
+9. *(Optional but recommended)* Scroll down the list of settings to **Process Volume ROIs**, then **Atlases**, and change the line **hammers (free academic use)** from **No** to **Yes**: click the line, click **Specify...**, and choose **Yes**.
 10. Leave all other settings as default.
-11. Click the green **Play** button (Run Batch) at the top of the window to start processing.
+11. The **Volumes** line now says `2 files`, and the arrow at the top left of the window has turned green. Click that green **Play** button (Run Batch) to start processing.
+
+    ![Screenshot of the Batch Editor. The Module List at the left holds CAT12: Segmentation. At the right, the first settings are Volumes, 2 files, and Split job into separate processes, 2, followed by Options for initial SPM12 preprocessing and Extended options for CAT12 preprocessing. Under Current Item: Volumes the two selected file paths are listed. Below is the Specify button and a help box that explains the selected setting. In the toolbar, the Run arrow is green.](images/m4-cat12-batch.jpg)
+
+    *The Batch Editor ready to run. (This picture is from a test session with 2 cores, so "Split job into separate processes" shows 2; yours should show 6.) The box at the bottom explains whichever setting is selected.*
 
 ## Step 5: Monitoring and Reviewing Results
-1. Processing begins. CAT12 starts one background process per brain, so your two brains run at the same time, and the main MATLAB window may look idle while they work.
+1. Processing begins. CAT12 starts one background process per brain, so your two brains run at the same time, and the main MATLAB window may look idle while they work. MATLAB shows this:
+
+   ![Screenshot of the MATLAB window just after the batch was started. The Command Window at the bottom reads Running job 1 with the path of the first image and Check catlog_main_20261224_143632_log01.txt for logging information, then the same for job 2 and log02. Above it, the MATLAB Editor has opened the two log files as tabs; the one in front shows the MATLAB start-up banner and the line CAT parallel processing with MATLAB PID.](images/m4-cat12-running.jpg)
+
+   *Just after pressing Play. The Command Window names one log file per brain, `catlog_main_DATE_TIME_log01.txt` and `..._log02.txt`, and MATLAB opens both in its Editor. They are saved in MATLAB's current folder (the path shown in the address bar under the toolbar). The `>>` prompt returning does **not** mean the work is finished: the brains are being processed in the background, and the progress is written to those two log files.*
+
+   <!-- INSTRUCTOR: in the test of 2026-12-24 (2 cores, 2 processes, surface estimation on) both brains had finished the volume stage and were on their second and first hemisphere 24 minutes after the start. The run was not watched to the end, so the "50 to 60 minutes" below is unconfirmed, and the report files were not seen. The test output is in /blue/jjtanner/wiki_shots/Module3/ADNI_bids/derivatives/CAT12. -->
 2. This process takes approximately 50 to 60 minutes per brain. You can safely close your browser tab, leave the job running, and return later to check the progress via the MATLAB output logs.
 3. **Once the job finishes successfully**, close MATLAB. **Closing MATLAB will automatically end the HiPerGator session and free up resources.**
 4. To view your visual reports, log on to ood.rc.ufl.edu.

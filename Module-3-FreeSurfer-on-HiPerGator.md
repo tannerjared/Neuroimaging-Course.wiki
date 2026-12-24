@@ -23,7 +23,7 @@ Instead of queuing a job immediately, we will do our file setup in an "Interacti
     ```
     srun --account=psb4353c --qos=psb4353c --mem=4gb --time=02:00:00 --pty bash -i
     ```
-    *Wait for the prompt to change (e.g., from `user@login` to `user@c0123`).*
+    *Wait for the prompt to change (e.g., from `user@login` to `user@c0123`). This can take a minute or more; while you wait, the terminal says `queued and waiting for resources`. There is a picture of the whole sequence on the page [Getting a compute session on HiPerGator](Getting-a-compute-session-on-HiPerGator).*
 
 ### 2. Define Your Directories
 
@@ -111,6 +111,12 @@ BASH
 ```
 
 `-z y` creates compressed `.nii.gz` images. `-o` sets the output directory, and `-f` sets the filename. Check that the output contains the expected scans for subjects 6303 and 6367 before continuing. Do not run conversion again just because the output names differ from the examples.
+
+This is what a successful conversion prints (the instructor's run of the same block on the class DICOMs):
+
+![Screenshot of a terminal after dcm2niix has run. It reports its version, Found 416 DICOM file(s), then Convert 208 DICOM as nifti_output/Accelerated_Sagittal_MPRAGE_011_S_6367 (240x256x208x1) and the same for 011_S_6303, each followed by a Compress line, and Conversion required 16.6 seconds. The listing below shows four files: a .json and a .nii.gz of about 13 MB for each of the two subjects.](images/m3-dcm2niix.jpg)
+
+*Reading it: 416 DICOM files were found, 208 for each person (one file per slice). `240x256x208x1` is the size of each image in voxels: 240 by 256 by 208, and one volume. The "Compress" lines are the `-z y` option at work. The listing at the bottom is the check: one `.nii.gz` image of about 13 MB and one small `.json` sidecar for each subject, with the subject number (`6303`, `6367`) in the name.*
 
 ## Part 3: BIDS Formatting
 BIDS (Brain Imaging Data Structure) is the standard for organizing data. We will create a simplified version: Subject -> Session -> Type -> File.
@@ -289,13 +295,23 @@ You can check if they are running by typing:
 
 ```squeue -u $USER```
 
-In the `ST` column, `PD` means the job is waiting and `R` means it is running. A waiting job is not an error; do not submit it again.
+In the `ST` column, `PD` means the job is waiting and `R` means it is running. A waiting job is not an error; do not submit it again. If you want to see what `sbatch` and `squeue` print, there is a picture at the end of [Module 2](Module-2:-Bash-Basics-for-MRI-Neuroimaging), Section 18.
 
 ### 3. Verify Success
 
 FreeSurfer takes several hours (6-12 hours usually). Once the squeue command shows nothing, the job has either finished or failed. The next two checks tell you which.
 
 Check the Logs: Look for a file named recon-all_sub-6303_XXXXXXX.log in your directory. Open it (using cat or less) and scroll to the very bottom. You must see this line: recon-all -s sub-6303 finished without error
+
+A quicker way to see only the end of a long log is `tail`, which you met in Module 2. FreeSurfer also keeps its own copy of the log inside the subject's `scripts` folder:
+
+```bash
+tail -n 4 ADNI_bids/derivatives/freesurfer/sub-6303/scripts/recon-all.log
+```
+
+![Screenshot of a terminal. The tail command prints four lines: Started at, Ended at, recon-all-run-time-hours 2.627, and recon-all -s sub-011S6303 finished without error with a date. Below, ls of the subject folder prints label, mri, scripts, stats, surf, tmp, touch and trash, and ls of the scripts folder prints about fifteen files, among them recon-all.log, recon-all.done and recon-all-status.log.](images/m3-recon-all-log.jpg)
+
+*The end of a finished run, from the instructor's copy of the class subject. The last line is the one you are looking for. (In this older run the subject was named `sub-011S6303`; yours will say `sub-6303`.) The two listings show what "the data are populated" means in the next check: the subject folder holds `label`, `mri`, `scripts`, `stats`, `surf` and a few others, and `scripts` holds the logs, including a file named `recon-all.done`.*
 
 Check the Output Data: Check your BIDS derivatives folder:
 
