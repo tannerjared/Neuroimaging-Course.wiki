@@ -102,7 +102,7 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
    # Never run two jobs for the same subject at the same time.
    mkdir -p "$work_dir/tmp" "$base/derivatives"
 
-   apptainer run --cleanenv --containall --writable-tmpfs --nv \
+   apptainer run --cleanenv --containall --nv \
        -B "$source_dir:/in:ro" \
        -B "$base/derivatives:/out" \
        -B "$base/code:/config:ro" \
@@ -127,7 +127,7 @@ You will process two healthy adult participants, `sub-CON03` and `sub-CON04`. Th
 
    Update `base` if you have been using a different personal directory. `source_dir` must remain the instructor-provided dataset path. The container is QSIPrep 26.3.0, run the way the [QSIPrep installation documentation](https://qsiprep.readthedocs.io/en/stable/installation.html) describes for Apptainer. Scripts written for the older 1.1.1 container do not work with it: several options were renamed or removed.
 
-<!-- INSTRUCTOR: changed for 26.3.0 on 2026-12-23. Removed: the FreeSurfer license bind and --fs-license-file (no longer an option). --output-resolution 2 became --output-spaces acpc:res-2mm MNI152NLin2009cAsym (the documented equivalent). Added: --gpu eddy (how 26.x asks for the GPU build of eddy) and --writable-tmpfs (as in the QSIPrep documentation). Checked: this exact option list is accepted by the 26.3.0 argument parser, and QSIPrep's planning tool (qsiplan 0.5.0) plans TOPUP + eddy for sub-CON03 and sub-CON04 with no errors. Not checked: a real run. The job has never been run with this container or these data, so the run time, the memory needed and the file names in steps 7 and "What to turn in" are unconfirmed. Run sub-CON03 once on HiPerGator before class, then adjust --time, --mem and --cpus-per-task (sacct shows what the job used). The scans are 2.5 mm; acpc:res-2mm keeps your earlier 2 mm setting, and acpc:res-nativemin would keep 2.5 mm. -->
+<!-- INSTRUCTOR: changed for 26.3.0 on 2026-12-23. Removed: the FreeSurfer license bind and --fs-license-file (no longer an option). --output-resolution 2 became --output-spaces acpc:res-2mm MNI152NLin2009cAsym (the documented equivalent). Added: --gpu eddy (how 26.x asks for the GPU build of eddy). The QSIPrep documentation also shows --writable-tmpfs, but HiPerGator does not allow that option and the job stops if it is there; it is only needed to download extra templates, and the adult templates used here are inside the container. Checked: this exact option list is accepted by the 26.3.0 argument parser, and QSIPrep's planning tool (qsiplan 0.5.0) plans TOPUP + eddy for sub-CON03 and sub-CON04 with no errors. Not checked: a real run. The job has never been run with this container or these data, so the run time, the memory needed and the file names in steps 7 and "What to turn in" are unconfirmed. Run sub-CON03 once on HiPerGator before class, then adjust --time, --mem and --cpus-per-task (sacct shows what the job used). The scans are 2.5 mm; acpc:res-2mm keeps your earlier 2 mm setting, and acpc:res-nativemin would keep 2.5 mm. -->
 
 4. **Save the file as `sub-CON03_qsiprep.sh` in your own `code` directory.**
 
